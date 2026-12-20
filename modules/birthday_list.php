@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -103,23 +103,23 @@ class birthday_list extends module_base
 				break;
 			}
 
-			$sql_array = array(
+			$sql_array = [
 				'SELECT'		=> 'u.user_id, u.username, u.user_colour, u.user_birthday',
-				'FROM'		=> array(USERS_TABLE	=> 'u'),
-				'LEFT_JOIN'	=> array(
-					array(
-						'FROM'		=> array(BANLIST_TABLE	=> 'b'),
+				'FROM'		=> [USERS_TABLE	=> 'u'],
+				'LEFT_JOIN'	=> [
+					[
+						'FROM'		=> [BANLIST_TABLE	=> 'b'],
 						'ON'		=> 'u.user_id = b.ban_userid',
-					),
-				),
+					],
+				],
 				'WHERE'		=> "(b.ban_id IS NULL
 						OR b.ban_exclude = 1)
-					AND (u.user_birthday " . $this->db->sql_like_expression($this->db->get_any_char() . sprintf('%2d-%2d-', $now['mday'], $now['mon']) . $this->db->get_any_char()) . " {$sql_days})
-					AND " . $this->db->sql_in_set('u.user_type', array(USER_NORMAL , USER_FOUNDER)),
+					AND (u.user_birthday " . $this->db->sql_like_expression($this->db->get_any_char() . sprintf('%2d-%2d-', $this->db->sql_escape($now['mday']), $this->db->sql_escape($now['mon'])) . $this->db->get_any_char()) . " {$sql_days})
+					AND " . $this->db->sql_in_set('u.user_type', [USER_NORMAL , USER_FOUNDER]),
 				'ORDER BY'	=> $order_by,
-			);
+			];
 			$sql = $this->db->sql_build_query('SELECT', $sql_array);
-			$result = $this->db->sql_query($sql, 300);
+			$result = $this->db->sql_query($sql, 15);
 			$today = sprintf('%2d-%2d-', $now['mday'], $now['mon']);
 
 			while ($row = $this->db->sql_fetchrow($result))
@@ -127,32 +127,32 @@ class birthday_list extends module_base
 				if (substr($row['user_birthday'], 0, 6) == $today)
 				{
 					$birthday_list = true;
-					$this->template->assign_block_vars('board3_birthday_list', array(
+					$this->template->assign_block_vars('board3_birthday_list', [
 						'USER'		=> get_username_string('full', $row['user_id'], $row['username'], $row['user_colour']),
 						'AGE'		=> ($age = (int) substr($row['user_birthday'], -4)) ? ' (' . ($now['year'] - $age) . ')' : '',
-					));
+					]);
 				}
 				else if ($this->config['board3_birthdays_ahead_' . $module_id] > 0)
 				{
 					$birthday_ahead_list = true;
-					$this->template->assign_block_vars('board3_birthday_ahead_list', array(
+					$this->template->assign_block_vars('board3_birthday_ahead_list', [
 						'USER'		=> get_username_string('full', $row['user_id'], $row['username'], $row['user_colour']),
 						'AGE'		=> ($age = (int) substr($row['user_birthday'], -4)) ? ' (' . ($now['year'] - $age) . ')' : '',
 						'DATE'		=> $this->format_birthday($this->user, $row['user_birthday'], 'd M'),
-					));
+					]);
 				}
 			}
 			$this->db->sql_freeresult($result);
 		}
 
 		// Assign index specific vars
-		$this->template->assign_vars(array(
+		$this->template->assign_vars([
 			'BIRTHDAY_LIST'					=> $birthday_list,
 			'BIRTHDAYS_AHEAD_LIST'			=> ($this->config['board3_birthdays_ahead_' . $module_id]) ? $birthday_ahead_list : '',
 			'L_BIRTHDAYS_AHEAD'				=> sprintf($this->user->lang['BIRTHDAYS_AHEAD'], $this->config['board3_birthdays_ahead_' . $module_id]),
 			'S_DISPLAY_BIRTHDAY_LIST'		=> ($this->config['load_birthdays']) ? true : false,
 			'S_DISPLAY_BIRTHDAY_AHEAD_LIST'	=> ($this->config['board3_birthdays_ahead_' . $module_id] > 0) ? true : false,
-		));
+		]);
 
 		return 'birthdays_side.html';
 	}
@@ -162,13 +162,13 @@ class birthday_list extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_BIRTHDAYS_SETTINGS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'					=> 'ACP_PORTAL_BIRTHDAYS_SETTINGS',
-				'board3_birthdays_ahead_' . $module_id	=> array('lang' => 'PORTAL_BIRTHDAYS_AHEAD',	'validate' => 'int',	'type' => 'text:3:3',		'explain' => true),
-			),
-		);
+				'board3_birthdays_ahead_' . $module_id	=> ['lang' => 'PORTAL_BIRTHDAYS_AHEAD',	'validate' => 'int',	'type' => 'number:0:999',		'explain' => true],
+			],
+		];
 	}
 
 	/**

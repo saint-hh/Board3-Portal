@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -94,7 +94,7 @@ class statistics extends module_base
 		$l_total_topic_s = $this->get_totals_language($this->config['num_topics'], 'TOTAL_TOPICS');
 
 		// Average statistics
-		$this->board_days = (double) ((time() - $this->config['board_startdate']) / 86400);
+		$this->board_days = (float) ((time() - $this->config['board_startdate']) / 86400);
 
 		$topics_per_day		= round($this->config['num_topics'] / $this->board_days, 0);
 		$posts_per_day		= round($this->config['num_posts'] / $this->board_days, 0);
@@ -122,7 +122,7 @@ class statistics extends module_base
 		$topics_count = $this->get_topics_count();
 
 		// Assign specific vars
-		$this->template->assign_vars(array(
+		$this->template->assign_vars([
 			'B3_TOTAL_POSTS'				=> $l_total_post_s,
 			'B3_TOTAL_TOPICS'				=> $l_total_topic_s,
 			'B3_TOTAL_USERS'				=> $l_total_user_s,
@@ -138,7 +138,7 @@ class statistics extends module_base
 			'B3_TOPICS_PER_USER'	=> sprintf($this->user->lang[$l_topics_per_user_s], $topics_per_user),
 			'B3_POSTS_PER_USER'		=> sprintf($this->user->lang[$l_posts_per_user_s], $posts_per_user),
 			'B3_POSTS_PER_TOPIC'	=> sprintf($this->user->lang[$l_posts_per_topic_s], $posts_per_topic),
-		));
+		]);
 		return 'statistics_side.html';
 	}
 
@@ -147,10 +147,10 @@ class statistics extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'STATISTICS',
-			'vars'	=> array(),
-		);
+			'vars'	=> [],
+		];
 	}
 
 	/**
@@ -163,15 +163,15 @@ class statistics extends module_base
 	{
 		if (($return_ary = $this->cache->get('_b3p_topics_type_count')) === false)
 		{
-			$return_ary = array(
+			$return_ary = [
 				POST_ANNOUNCE => 0,
 				POST_STICKY => 0,
-			);
+			];
 
-			$sql_in = array(
+			$sql_in = [
 				POST_ANNOUNCE,
 				POST_STICKY,
-			);
+			];
 
 			$sql = 'SELECT DISTINCT(topic_id) AS topic_id, topic_type AS type
 						FROM ' . TOPICS_TABLE . '

@@ -1,20 +1,29 @@
-{$LR_BLOCK_H_L}<!-- IF $S_BLOCK_ICON --><img src="{$IMAGE_SRC}" width="{$IMAGE_WIDTH}" height="{$IMAGE_HEIGHT}" alt="" />&nbsp;<!-- ENDIF -->{$TITLE}{$LR_BLOCK_H_R}
-	<strong>{L_ST_TOP}</strong><br />
-	{B3_TOTAL_POSTS}<br />
-	{B3_TOTAL_TOPICS}<br />
-	{L_ST_TOP_ANNS} <strong>{B3_ANNOUNCE_COUNT}</strong><br />
-	{L_ST_TOP_STICKYS} <strong>{B3_STICKY_COUNT}</strong><br />
-	{L_ST_TOT_ATTACH} <strong>{B3_TOTAL_ATTACH}</strong><br />
+{{ definition.LR_BLOCK_H_L }}
+	{% if definition.S_BLOCK_ICON %}
+		{% if definition.FA_ENABLED %}
+			<i class="icon b3p-icon fa {{ definition.FA_ICON }}" style="font-size: {{ definition.FA_SIZE }}px;" aria-hidden="true"></i>
+		{% else %}
+			<img src="{{ definition.IMAGE_SRC }}" width="{{ definition.IMAGE_WIDTH }}" height="{{ definition.IMAGE_HEIGHT }}" alt="">
+		{% endif %}
+	{% endif %}
+{{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
 
-	<hr class="dashed" />
-	{B3_TOPICS_PER_DAY}<br />
-	{B3_POSTS_PER_DAY}<br />
-	{B3_USERS_PER_DAY}<br />
-	{B3_TOPICS_PER_USER}<br />
-	{B3_POSTS_PER_USER}<br />
-	{B3_POSTS_PER_TOPIC}<br />
-	<hr class="dashed" />
+	<strong>{{ lang('ST_TOP') }}</strong><br>
+	{{ B3_TOTAL_POSTS }}<br>
+	{{ B3_TOTAL_TOPICS }}<br>
+	{{ lang('ST_TOP_ANNS') }} <strong>{{ B3_ANNOUNCE_COUNT }}</strong><br>
+	{{ lang('ST_TOP_STICKYS') }} <strong>{{ B3_STICKY_COUNT }}</strong><br>
+	{{ lang('ST_TOT_ATTACH') }} <strong>{{ B3_TOTAL_ATTACH }}</strong><br>
 
-	{B3_TOTAL_USERS}<br />
-	{B3_NEWEST_USER}
-{$LR_BLOCK_F_L}{$LR_BLOCK_F_R}
+	<hr class="dashed">
+	{{ B3_TOPICS_PER_DAY }}<br>
+	{{ B3_POSTS_PER_DAY }}<br>
+	{{ B3_USERS_PER_DAY }}<br>
+	{{ B3_TOPICS_PER_USER }}<br>
+	{{ B3_POSTS_PER_USER }}<br>
+	{{ B3_POSTS_PER_TOPIC }}<br>
+	<hr class="dashed">
+
+	{{ B3_TOTAL_USERS }}<br>
+	{{ B3_NEWEST_USER }}
+{{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -96,14 +96,14 @@ class forumlist extends module_base
 		}
 		\display_forums('', $this->config['load_moderators'], false);
 
-		$this->template->assign_vars(array(
-			'FORUM_IMG'			=> $this->user->img('forum_read', 'NO_NEW_POSTS'),
+		$this->template->assign_vars([
+			'FORUM_IMG'				=> $this->user->img('forum_read', 'NO_NEW_POSTS'),
 			'FORUM_NEW_IMG'			=> $this->user->img('forum_unread', 'NEW_POSTS'),
 			'FORUM_LOCKED_IMG'		=> $this->user->img('forum_read_locked', 'NO_NEW_POSTS_LOCKED'),
-			'FORUM_NEW_LOCKED_IMG'		=> $this->user->img('forum_unread_locked', 'NO_NEW_POSTS_LOCKED'),
+			'FORUM_NEW_LOCKED_IMG'	=> $this->user->img('forum_unread_locked', 'NO_NEW_POSTS_LOCKED'),
 			'U_MARK_FORUMS'			=> ($this->user->data['is_registered'] || $this->config['load_anon_lastread']) ? append_sid("{$this->phpbb_root_path}index.{$this->php_ext}", 'hash=' . generate_link_hash('global') . '&amp;mark=forums') : '',
-			'U_MCP'				=> ($this->auth->acl_get('m_') || $this->auth->acl_getf_global('m_')) ? append_sid("{$this->phpbb_root_path}mcp.{$this->php_ext}", 'i=main&amp;mode=front', true, $this->user->session_id) : '',
-		));
+			'U_MCP'					=> ($this->auth->acl_get('m_') || $this->auth->acl_getf_global('m_')) ? append_sid("{$this->phpbb_root_path}mcp.{$this->php_ext}", 'i=main&amp;mode=front', true, $this->user->session_id) : '',
+		]);
 
 		return 'forumlist.html';
 	}
@@ -113,9 +113,9 @@ class forumlist extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'PORTAL_FORUMLIST',
-			'vars'	=> array(),
-		);
+			'vars'	=> [],
+		];
 	}
 }

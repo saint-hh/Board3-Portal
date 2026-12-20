@@ -1,33 +1,33 @@
 <?php
 /**
- *
- * @package Board3 Portal v2.1
- * @copyright (c) 2014 Board3 Group ( www.board3.de )
- * @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
- *
- */
+*
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
+*
+*/
 
 namespace board3\portal\portal;
 
 class columns
 {
 	/** @var array Column string to number map */
-	protected $column_map = array(
+	protected $column_map = [
 		'left'		=> 1,
 		'center'	=> 2,
 		'right'		=> 3,
 		'top'		=> 4,
 		'bottom'	=> 5,
-	);
+	];
 
 	/** @var array Column string to constant map */
-	protected $constant_map = array(
+	protected $constant_map = [
 		'top'		=> 1,
 		'left'		=> 2,
 		'center'	=> 4,
 		'right'		=> 8,
 		'bottom'	=> 16,
-	);
+	];
 
 	/**
 	 * Convert column number to string equivalent

@@ -1,40 +1,44 @@
 <?php
 /**
- *
- * @package Board3 Portal v2.1
- * @copyright (c) 2014 Board3 Group ( www.board3.de )
- * @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
- *
- */
+*
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
+*
+*/
 
 namespace board3\portal\portal\modules;
 
 use board3\portal\portal\columns;
+use phpbb\user;
 
 class constraints_handler
 {
-	/** @var \board3\portal\portal\columns */
+	/** @var columns */
 	protected $portal_columns;
 
-	/** @var \phpbb\user */
-	protected $user;
+	/** @var \phpbb\language\language */
+	protected $language;
 
 	/** @var string Form action (link) */
 	protected $u_action;
 
 	/** @var array Array with info about modules and their columns */
-	public $module_column = array();
+	public $module_column = [];
 
 	/**
 	 * Constructor for constraints handler
 	 *
 	 * @param columns $portal_columns Portal columns
-	 * @param \phpbb\user $user phpBB user object
+	 * @param user $user phpBB user object
 	 */
-	public function __construct(columns $portal_columns, $user)
+	public function __construct(
+		$portal_columns,
+		$language,
+	)
 	{
-		$this->portal_columns = $portal_columns;
-		$this->user = $user;
+		$this->portal_columns	= $portal_columns;
+		$this->language			= $language;
 	}
 
 	/**
@@ -52,7 +56,7 @@ class constraints_handler
 	 *
 	 * @param array $module_column Array with info about modules and their columns
 	 */
-	public function set_module_column($module_column = array())
+	public function set_module_column($module_column = [])
 	{
 		$this->module_column = $module_column;
 	}
@@ -80,11 +84,11 @@ class constraints_handler
 			$column_string = $this->portal_columns->number_to_string($module_data['module_column'] + $move_action);
 
 			// we can only move horizontally to center or side columns
-			if (in_array($column_string, array('right', 'left')) && !$this->can_move_module(array('right', 'left'), $module_data['module_classname']))
+			if (in_array($column_string, ['right', 'left']) && !$this->can_move_module(['right', 'left'], $module_data['module_classname']))
 			{
-				trigger_error($this->user->lang['UNABLE_TO_MOVE'] . adm_back_link($this->u_action));
+				trigger_error($this->language->lang('UNABLE_TO_MOVE') . adm_back_link($this->u_action));
 			}
-			else if ($column_string == 'center' && !$this->can_move_module(array('top', 'center', 'bottom'), $module_data['module_classname']))
+			else if ($column_string == 'center' && !$this->can_move_module(['top', 'center', 'bottom'], $module_data['module_classname']))
 			{
 				// we are moving from the right to the center column so we should move to the left column instead
 				$move_action = 2 * $move_action;
@@ -165,13 +169,13 @@ class constraints_handler
 		if (isset($this->module_column[$module_class]))
 		{
 			// does the module already exist in the side columns?
-			if (in_array($column, array('left', 'right')) &&
+			if (in_array($column, ['left', 'right']) &&
 				(in_array('left', $this->module_column[$module_class]) || in_array('right', $this->module_column[$module_class])))
 			{
 				return false;
 			}
 			// does the module already exist in the center columns?
-			else if (in_array($column, array('center', 'top', 'bottom')) &&
+			else if (in_array($column, ['center', 'top', 'bottom']) &&
 				(in_array('center', $this->module_column[$module_class]) || in_array('top', $this->module_column[$module_class]) || in_array('bottom', $this->module_column[$module_class])))
 			{
 				return false;

@@ -1,4 +1,5 @@
-/.idea/*
-/tests/test_config.php
-/vendor/
-/build/
+/.idea/
+/dist/
+/tests/browser/.board/
+__pycache__/
+*.pyc

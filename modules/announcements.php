@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -33,7 +33,7 @@ class announcements extends module_base
 	* Default module-image:
 	* file must be in "{T_THEME_PATH}/images/portal/"
 	*/
-	public $image_src = '';
+	public $image_src = 'portal_announcement.png';
 
 	/**
 	* module-language file
@@ -131,7 +131,7 @@ class announcements extends module_base
 			$this->config['board3_announcements_permissions_' . $module_id],
 			$this->config['board3_number_of_announcements_' . $module_id],
 			$portal_announcement_length,
-			$this->config['board3_announcements_day_' . $module_id],
+			(int) $this->config['board3_announcements_day_' . $module_id],
 			'announcements',
 			$start,
 			(bool) $this->config['board3_announcements_forum_exclude_' . $module_id]
@@ -144,24 +144,24 @@ class announcements extends module_base
 		}
 
 		// Standard announcements row
-		$announcements_row = array(
+		$announcements_row = [
 			'NEWEST_POST_IMG'				=> $this->user->img('icon_topic_newest', 'VIEW_NEWEST_POST'),
 			'READ_POST_IMG'					=> $this->user->img('icon_topic_latest', 'VIEW_LATEST_POST'),
 			'GOTO_PAGE_IMG'					=> $this->user->img('icon_post_target', 'GOTO_PAGE'),
 			'S_DISPLAY_ANNOUNCEMENTS_RVS'	=> ($this->config['board3_show_announcements_replies_views_' . $module_id]) ? true : false,
 			'S_TOPIC_ICONS'					=> $topic_icons,
 			'MODULE_ID'						=> $module_id,
-		);
+		];
 
 		// Any announcements present? If not terminate it here.
 		if (sizeof($fetch_news) < 3)
 		{
 			$this->template->assign_block_vars('announcements', $announcements_row);
 
-			$this->template->assign_block_vars('announcements.center_row', array(
+			$this->template->assign_block_vars('announcements.center_row', [
 				'S_NO_TOPICS'	=> true,
 				'S_NOT_LAST'	=> false
-			));
+			]);
 
 			$this->template->assign_var('S_CAN_READ', false);
 		}
@@ -172,9 +172,9 @@ class announcements extends module_base
 			{
 				$permissions = $this->config['board3_announcements_permissions_' . $module_id];
 				$forum_from = $this->config['board3_global_announcements_forum_' . $module_id];
-				$forum_from = (strpos($forum_from, ',') !== false) ? explode(',', $forum_from) : (($forum_from != '') ? array($forum_from) : array());
+				$forum_from = (strpos($forum_from, ',') !== false) ? explode(',', $forum_from) : (($forum_from != '') ? [$forum_from] : []);
 
-				$time = ($this->config['board3_announcements_day_' . $module_id] == 0) ? 0 : $this->config['board3_announcements_day_' . $module_id];
+				$time = ($this->config['board3_announcements_day_' . $module_id] == 0) ? 0 : (int) $this->config['board3_announcements_day_' . $module_id];
 				$post_time = ($time == 0) ? '' : 'AND topic_time > ' . (time() - $time * 86400);
 
 				$str_where = '';
@@ -185,7 +185,7 @@ class announcements extends module_base
 				if ($this->config['board3_announcements_forum_exclude_' . $module_id] == true)
 				{
 					$disallow_access = array_merge($disallow_access, $forum_from);
-					$forum_from = array();
+					$forum_from = [];
 				}
 
 				$global_f = 0;
@@ -195,7 +195,7 @@ class announcements extends module_base
 					$disallow_access = array_diff($forum_from, $disallow_access);
 					if (!sizeof($disallow_access))
 					{
-						return array();
+						return [];
 					}
 
 					foreach ($disallow_access as $acc_id)
@@ -215,7 +215,7 @@ class announcements extends module_base
 					}
 				}
 
-				$str_where = (strlen($str_where) > 0) ? 'AND (forum_id = 0 OR (' . trim(substr($str_where, 0, -4)) . '))' : '';
+				$str_where = (strlen($str_where) > 0) ? 'AND (forum_id = 0 OR (' . trim(substr($str_where, 0, -4), " \n\r\t\v\x00") . '))' : '';
 
 				$sql = 'SELECT COUNT(topic_id) AS num_topics
 					FROM ' . TOPICS_TABLE . '
@@ -223,8 +223,8 @@ class announcements extends module_base
 						OR topic_type = ' . POST_ANNOUNCE . ')
 						AND topic_visibility = 1
 						AND topic_moved_id = 0
-						' . $post_time . '
-						' . $str_where;
+						' . $this->db->sql_escape($post_time) . '
+						' . $this->db->sql_escape($str_where);
 					$result = $this->db->sql_query($sql, 30);
 					$total_announcements = (int) $this->db->sql_fetchfield('num_topics');
 					$this->db->sql_freeresult($result);
@@ -236,11 +236,11 @@ class announcements extends module_base
 			{
 				$pagination = generate_portal_pagination($this->modules_helper->route('board3_portal_controller'), $total_announcements, $this->config['board3_number_of_announcements_' . $module_id], $start, 'announcements', $module_id);
 
-				$announcements_row = array_merge($announcements_row, array(
+				$announcements_row = array_merge($announcements_row, [
 						'AP_PAGINATION'			=> (isset($pagination)) ? $pagination : '',
 						'TOTAL_ANNOUNCEMENTS'	=> ($total_announcements == 1) ? $this->user->lang['VIEW_LATEST_ANNOUNCEMENT'] : sprintf($this->user->lang['VIEW_LATEST_ANNOUNCEMENTS'], $total_announcements),
 						'AP_PAGE_NUMBER'		=> $this->pagination->on_page($total_announcements, $this->config['board3_number_of_announcements_' . $module_id], $start),
-					));
+					]);
 			}
 
 			// Assign announcements row
@@ -313,10 +313,11 @@ class announcements extends module_base
 					// Grab icons
 					$icons = $this->cache->obtain_icons();
 
-					$this->template->assign_block_vars('announcements.center_row', array(
+					$this->template->assign_block_vars('announcements.center_row', [
 						'ATTACH_ICON_IMG'		=> ($fetch_news[$i]['attachment'] && $this->config['allow_attachments']) ? $this->user->img('icon_topic_attach', $this->user->lang['TOTAL_ATTACHMENTS']) : '',
 						'FORUM_NAME'			=> ($forum_id) ? $fetch_news[$i]['forum_name'] : '',
 						'TITLE'					=> $fetch_news[$i]['topic_title'],
+						'MINI_POST'				=> $unread_topic ? $this->user->lang['UNREAD_POST'] : $this->user->lang['POST'],
 						'POSTER'				=> $fetch_news[$i]['username'],
 						'POSTER_FULL'			=> $fetch_news[$i]['username_full'],
 						'USERNAME_FULL_LAST'	=> $fetch_news[$i]['username_full_last'],
@@ -348,7 +349,7 @@ class announcements extends module_base
 						'S_POLL'				=> $fetch_news[$i]['poll'],
 						'S_UNREAD_INFO'			=> $unread_topic,
 						'S_HAS_ATTACHMENTS'		=> (!empty($fetch_news[$i]['attachments'])) ? true : false,
-					));
+					]);
 
 					$this->pagination->generate_template_pagination($view_topic_url, 'announcements.center_row.pagination', 'start', $fetch_news[$i]['topic_replies'] + 1, $this->config['posts_per_page'], 1, true, true);
 
@@ -356,8 +357,8 @@ class announcements extends module_base
 					{
 						foreach ($fetch_news[$i]['attachments'] as $attachment)
 						{
-							$this->template->assign_block_vars('announcements.center_row.attachment', array(
-								'DISPLAY_ATTACHMENT'	=> $attachment)
+							$this->template->assign_block_vars('announcements.center_row.attachment', [
+								'DISPLAY_ATTACHMENT'	=> $attachment]
 							);
 						}
 					}
@@ -389,7 +390,7 @@ class announcements extends module_base
 				$read_full_url = ($this->request->is_set('ap_' . $module_id)) ? $this->modules_helper->route('board3_portal_controller') . "?ap_{$module_id}=$start#a_{$module_id}_$i" : $this->modules_helper->route('board3_portal_controller') . "#a_{$module_id}_$i";
 				$view_topic_url = append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (($fetch_news[$i]['forum_id']) ? $fetch_news[$i]['forum_id'] : $forum_id) . '&amp;t=' . $topic_id);
 
-				$this->template->assign_block_vars('announcements.center_row', array(
+				$this->template->assign_block_vars('announcements.center_row', [
 					'ATTACH_ICON_IMG'		=> ($fetch_news[$i]['attachment'] && $this->config['allow_attachments']) ? $this->user->img('icon_topic_attach', $this->user->lang['TOTAL_ATTACHMENTS']) : '',
 					'FORUM_NAME'			=> ($forum_id) ? $fetch_news[$i]['forum_name'] : '',
 					'TITLE'					=> $fetch_news[$i]['topic_title'],
@@ -411,7 +412,7 @@ class announcements extends module_base
 					'OPEN'					=> $open_bracket,
 					'CLOSE'					=> $close_bracket,
 					'S_HAS_ATTACHMENTS'		=> (!empty($fetch_news[$i]['attachments'])) ? true : false,
-				));
+				]);
 
 				$this->pagination->generate_template_pagination($view_topic_url, 'announcements.center_row.pagination', 'start', $fetch_news[$i]['topic_replies'] + 1, $this->config['posts_per_page'], 1, true, true);
 
@@ -419,8 +420,8 @@ class announcements extends module_base
 				{
 					foreach ($fetch_news[$i]['attachments'] as $attachment)
 					{
-						$this->template->assign_block_vars('announcements.center_row.attachment', array(
-							'DISPLAY_ATTACHMENT'	=> $attachment)
+						$this->template->assign_block_vars('announcements.center_row.attachment', [
+							'DISPLAY_ATTACHMENT'	=> $attachment]
 						);
 					}
 				}
@@ -442,21 +443,21 @@ class announcements extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_ANNOUNCE_SETTINGS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'									=> 'ACP_PORTAL_ANNOUNCE_SETTINGS',
-				'board3_announcements_style_' . $module_id				=> array('lang' => 'PORTAL_ANNOUNCEMENTS_STYLE'		 	,	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-				'board3_number_of_announcements_' . $module_id			=> array('lang' => 'PORTAL_NUMBER_OF_ANNOUNCEMENTS'		,	'validate' => 'int',	'type' => 'text:3:3',		'explain' => true),
-				'board3_announcements_day_' . $module_id				=> array('lang' => 'PORTAL_ANNOUNCEMENTS_DAY'			,	'validate' => 'int',	'type' => 'text:3:3',		'explain' => true),
-				'board3_announcements_length_' . $module_id				=> array('lang' => 'PORTAL_ANNOUNCEMENTS_LENGTH'		,	'validate' => 'int',	'type' => 'text:3:3',		'explain' => true),
-				'board3_global_announcements_forum_' . $module_id		=> array('lang' => 'PORTAL_GLOBAL_ANNOUNCEMENTS_FORUM'	,	'validate' => 'string',	'type' => 'custom',			'explain' => true, 'method' => array('board3.portal.modules_helper', 'generate_forum_select'), 'submit' => array('board3.portal.modules_helper', 'store_selected_forums')),
-				'board3_announcements_forum_exclude_' . $module_id		=> array('lang' => 'PORTAL_ANNOUNCEMENTS_FORUM_EXCLUDE',	'validate' => 'string', 'type' => 'radio:yes_no',	'explain' => true),
-				'board3_announcements_archive_' . $module_id			=> array('lang' => 'PORTAL_ANNOUNCEMENTS_ARCHIVE',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-				'board3_announcements_permissions_' . $module_id		=> array('lang' => 'PORTAL_ANNOUNCEMENTS_PERMISSIONS'	,	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-				'board3_show_announcements_replies_views_' . $module_id	=> array('lang' => 'PORTAL_SHOW_REPLIES_VIEWS',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-			),
-		);
+				'board3_announcements_style_' . $module_id				=> ['lang' => 'PORTAL_ANNOUNCEMENTS_STYLE',		 		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_number_of_announcements_' . $module_id			=> ['lang' => 'PORTAL_NUMBER_OF_ANNOUNCEMENTS',			'validate' => 'int',	'type' => 'number:0:999',	'explain' => true],
+				'board3_announcements_day_' . $module_id				=> ['lang' => 'PORTAL_ANNOUNCEMENTS_DAY',				'validate' => 'int',	'type' => 'number:0:999',	'explain' => true],
+				'board3_announcements_length_' . $module_id				=> ['lang' => 'PORTAL_ANNOUNCEMENTS_LENGTH',			'validate' => 'int',	'type' => 'number:0:999',	'explain' => true],
+				'board3_global_announcements_forum_' . $module_id		=> ['lang' => 'PORTAL_GLOBAL_ANNOUNCEMENTS_FORUM',		'validate' => 'string',	'type' => 'custom',			'explain' => true, 'method' => ['board3.portal.modules_helper', 'generate_forum_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_forums']],
+				'board3_announcements_forum_exclude_' . $module_id		=> ['lang' => 'PORTAL_ANNOUNCEMENTS_FORUM_EXCLUDE',		'validate' => 'string', 'type' => 'radio:yes_no',	'explain' => true],
+				'board3_announcements_archive_' . $module_id			=> ['lang' => 'PORTAL_ANNOUNCEMENTS_ARCHIVE',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_announcements_permissions_' . $module_id		=> ['lang' => 'PORTAL_ANNOUNCEMENTS_PERMISSIONS',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_show_announcements_replies_views_' . $module_id	=> ['lang' => 'PORTAL_SHOW_REPLIES_VIEWS',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+			],
+		];
 	}
 
 	/**
@@ -482,7 +483,7 @@ class announcements extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_announcements_style_' . $module_id,
 			'board3_number_of_announcements_' . $module_id,
 			'board3_announcements_day_' . $module_id,
@@ -492,7 +493,7 @@ class announcements extends module_base
 			'board3_announcements_archive_' . $module_id,
 			'board3_announcements_permissions_' . $module_id,
 			'board3_show_announcements_replies_views_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);

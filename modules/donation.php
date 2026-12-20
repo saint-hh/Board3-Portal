@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -57,7 +57,7 @@ class donation extends module_base
 	protected $helper;
 
 	/** @var array List of currencies supported in donations */
-	protected $currencies = array(
+	protected $currencies = [
 		'AUD',
 		'CAD',
 		'CZK',
@@ -76,7 +76,7 @@ class donation extends module_base
 		'EUR',
 		'MXN',
 		'ILS',
-	);
+	];
 
 	/**
 	* Construct a donation module object
@@ -101,10 +101,10 @@ class donation extends module_base
 	*/
 	public function get_template_center($module_id)
 	{
-		$this->template->assign_vars(array(
+		$this->template->assign_vars([
 			'PAY_ACC_CENTER'	=> $this->config['board3_pay_acc_' . $module_id],
 			'PAY_CUSTOM_CENTER'	=> (!empty($this->config['board3_pay_custom_' . $module_id])) ? $this->user->data['username_clean'] : false,
-		));
+		]);
 
 		$this->build_currency_select($module_id, 'b3p_donation_currency_center');
 
@@ -116,10 +116,10 @@ class donation extends module_base
 	*/
 	public function get_template_side($module_id)
 	{
-		$this->template->assign_vars(array(
+		$this->template->assign_vars([
 			'PAY_ACC_SIDE'	=> $this->config['board3_pay_acc_' . $module_id],
 			'PAY_CUSTOM_SIDE'	=> (!empty($this->config['board3_pay_custom_' . $module_id])) ? $this->user->data['username_clean'] : false,
-		));
+		]);
 
 		$this->build_currency_select($module_id, 'b3p_donation_currency_side', true);
 
@@ -131,15 +131,15 @@ class donation extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_PAYPAL_SETTINGS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'							=> 'ACP_PORTAL_PAYPAL_SETTINGS',
-				'board3_pay_acc_' . $module_id		=> array('lang' => 'PORTAL_PAY_ACC', 'validate' => 'string', 'type' => 'text:25:100', 'explain' => true),
-				'board3_pay_custom_' . $module_id	=> array('lang' => 'PORTAL_PAY_CUSTOM', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => false),
-				'board3_pay_default_' . $module_id	=> array('lang' => 'PORTAL_PAY_DEFAULT', 'validate' => 'string', 'type' => 'custom', 'method' => 'select_currency', 'submit' => 'save_currency', 'explain' => true),
-			)
-		);
+				'board3_pay_acc_' . $module_id		=> ['lang' => 'PORTAL_PAY_ACC', 'validate' => 'string', 'type' => 'text:25:100', 'explain' => true],
+				'board3_pay_custom_' . $module_id	=> ['lang' => 'PORTAL_PAY_CUSTOM', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true],
+				'board3_pay_default_' . $module_id	=> ['lang' => 'PORTAL_PAY_DEFAULT', 'validate' => 'string', 'type' => 'custom', 'method' => 'select_currency', 'submit' => 'save_currency', 'explain' => true],
+			]
+		];
 	}
 
 	/**
@@ -153,11 +153,11 @@ class donation extends module_base
 	{
 		foreach ($this->currencies as $currency)
 		{
-			$this->template->assign_block_vars($block_name, array(
+			$this->template->assign_block_vars($block_name, [
 				'VALUE'				=> $currency,
 				'TITLE'				=> ($short) ? $currency : $this->user->lang($currency),
 				'SELECTED'			=> $currency === $this->config['board3_pay_default_' . $module_id],
-			));
+			]);
 		}
 	}
 
@@ -172,13 +172,13 @@ class donation extends module_base
 	 */
 	public function select_currency($value, $key, $module_id)
 	{
-		$currencies = $selected = array();
+		$currencies = $selected = [];
 		foreach ($this->currencies as $currency)
 		{
-			$currencies[] = array(
+			$currencies[] = [
 				'title'		=> $this->user->lang($currency),
 				'value'		=> $currency,
-			);
+			];
 
 			if ($currency === $this->config['board3_pay_default_' . $module_id])
 			{
@@ -216,11 +216,11 @@ class donation extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_pay_acc_' . $module_id,
 			'board3_pay_custom_' . $module_id,
 			'board3_pay_default_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);

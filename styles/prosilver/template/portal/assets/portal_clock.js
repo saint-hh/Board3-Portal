@@ -1,6 +1,6 @@
 /**
 *
-* @package Board3 Portal v2.1 - Clock
+* @package Board3 Portal v2.4 - Clock
 * @copyright (c) 2013 Board3 Group ( www.board3.de )
 * @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
 *
@@ -132,7 +132,7 @@ phpbb.b3pFlipClock = function(identifierUp, identifierDown, val, type) {
 								'margin-top': '0px'
 							});
 						}
-					} 
+					}
 				);
 			}
 		}

@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -95,8 +95,8 @@ class leaders extends module_base
 
 		if ($this->config['board3_leaders_ext_' . $module_id])
 		{
-			$legends = array();
-			$groups = array();
+			$legends = [];
+			$groups = [];
 
 			if ($this->auth->acl_gets('a_group', 'a_groupadd', 'a_groupdel'))
 			{
@@ -116,19 +116,19 @@ class leaders extends module_base
 							AND ug.user_pending = 0
 						)
 					WHERE g.group_legend >= 1
-						AND (g.group_type <> ' . GROUP_HIDDEN . ' OR ug.user_id = ' . $this->user->data['user_id'] . ')
+						AND (g.group_type <> ' . GROUP_HIDDEN . ' OR ug.user_id = ' . (int) $this->user->data['user_id'] . ')
 					ORDER BY g.' . $order_legend . ' ASC';
 			}
 			$result = $this->db->sql_query($sql, 600);
 
 			while ($row = $this->db->sql_fetchrow($result))
 			{
-				$groups[$row['group_id']] = array(
+				$groups[$row['group_id']] = [
 					'group_name'	=> $row['group_name'],
 					'group_colour'	=> $row['group_colour'],
 					'group_type'	=> $row['group_type'],
-					'group_users'	=> array(),
-				);
+					'group_users'	=> [],
+				];
 				$legends[] = $row['group_id'];
 			}
 			$this->db->sql_freeresult($result);
@@ -143,17 +143,18 @@ class leaders extends module_base
 							' . USER_GROUP_TABLE . ' AS ug
 						WHERE
 							ug.user_id = u.user_id
+							AND ug.user_pending = 0
 							AND '. $this->db->sql_in_set('ug.group_id', $legends) . '
 						ORDER BY u.username_clean ASC';
 				$result = $this->db->sql_query($sql, 600);
 
 				while ($row = $this->db->sql_fetchrow($result))
 				{
-					$groups[$row['group_id']]['group_users'][] = array(
+					$groups[$row['group_id']]['group_users'][] = [
 						'user_id'		=> $row['user_id'],
 						'username'		=> $row['username'],
 						'user_colour'	=> $row['user_colour'],
-					);
+					];
 				}
 				$this->db->sql_freeresult($result);
 			}
@@ -167,18 +168,18 @@ class leaders extends module_base
 						$group_name = ($group['group_type'] == GROUP_SPECIAL) ? $this->user->lang['G_' . $group['group_name']] : $group['group_name'];
 						$u_group = append_sid("{$this->phpbb_root_path}memberlist.{$this->php_ext}", 'mode=group&amp;g=' . $group_id);
 
-						$this->template->assign_block_vars('group', array(
+						$this->template->assign_block_vars('group', [
 							'GROUP_NAME'	=> $group_name,
 							'GROUP_COLOUR'	=> $group['group_colour'],
 							'U_GROUP'		=> $u_group,
-						));
+						]);
 
 						foreach ($group['group_users'] as $group_user)
 						{
-							$this->template->assign_block_vars('group.member', array(
+							$this->template->assign_block_vars('group.member', [
 								'USER_ID'			=> $group_user['user_id'],
 								'USERNAME_FULL'		=> get_username_string('full', $group_user['user_id'], $group_user['username'], $group_user['user_colour']),
-							));
+							]);
 						}
 					}
 				}
@@ -187,20 +188,20 @@ class leaders extends module_base
 		}
 		else
 		{
-			$sql = $this->db->sql_build_query('SELECT', array(
+			$sql = $this->db->sql_build_query('SELECT', [
 				'SELECT'	=> 'u.user_id, u.group_id as default_group, u.username, u.user_colour, u.user_allow_pm, g.group_id, g.group_name, g.group_colour, g.group_type, g.group_legend, ug.user_id as ug_user_id',
-				'FROM'		=> array(
+				'FROM'		=> [
 					USERS_TABLE		=> 'u',
 					GROUPS_TABLE	=> 'g'
-				),
-				'LEFT_JOIN'	=> array(
-					array(
-						'FROM'	=> array(USER_GROUP_TABLE => 'ug'),
+				],
+				'LEFT_JOIN'	=> [
+					[
+						'FROM'	=> [USER_GROUP_TABLE => 'ug'],
 						'ON'	=> 'ug.group_id = g.group_id AND ug.user_pending = 0 AND ug.user_id = ' . $this->user->data['user_id']
-					)),
-				'WHERE'		=> 'u.group_id = g.group_id AND ' . $this->db->sql_in_set('g.group_name', array('ADMINISTRATORS', 'GLOBAL_MODERATORS')),
+					]],
+				'WHERE'		=> 'u.group_id = g.group_id AND ' . $this->db->sql_in_set('g.group_name', ['ADMINISTRATORS', 'GLOBAL_MODERATORS']),
 				'ORDER_BY'	=> 'g.' . $order_legend . ' ASC, u.username_clean ASC'
-			));
+			]);
 
 			$result = $this->db->sql_query($sql, 600);
 
@@ -230,7 +231,7 @@ class leaders extends module_base
 					$u_group = append_sid("{$this->phpbb_root_path}memberlist.{$this->php_ext}", 'mode=group&amp;g=' . $row['group_id']);
 				}
 
-				$this->template->assign_block_vars($which_row, array(
+				$this->template->assign_block_vars($which_row, [
 					'USER_ID'			=> $row['user_id'],
 					'GROUP_NAME'		=> $group_name,
 					'GROUP_COLOR'		=> $row['group_colour'],
@@ -241,7 +242,7 @@ class leaders extends module_base
 					'USERNAME'			=> get_username_string('username', $row['user_id'], $row['username'], $row['user_colour']),
 					'USER_COLOR'		=> get_username_string('colour', $row['user_id'], $row['username'], $row['user_colour']),
 					'U_VIEW_PROFILE'	=> get_username_string('profile', $row['user_id'], $row['username'], $row['user_colour']),
-				));
+				]);
 			}
 			$this->db->sql_freeresult($result);
 			return 'leaders_side.html';
@@ -253,13 +254,13 @@ class leaders extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_LEADERS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'				=> 'ACP_PORTAL_LEADERS',
-				'board3_leaders_ext_' . $module_id	=> array('lang' => 'PORTAL_LEADERS_EXT',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-			),
-		);
+				'board3_leaders_ext_' . $module_id	=> ['lang' => 'PORTAL_LEADERS_EXT',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+			],
+		];
 	}
 
 	/**
@@ -277,9 +278,9 @@ class leaders extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_leaders_ext_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);

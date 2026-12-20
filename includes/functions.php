@@ -1,16 +1,16 @@
 <?php
-// @codingStandardsIgnoreFile
+// phpcs:ignoreFile PSR1.Files.SideEffects
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
 /**
- * @ignore
- */
+* @ignore
+*/
 if (!defined('IN_PHPBB'))
 {
 	exit;
@@ -23,7 +23,7 @@ function obtain_portal_config()
 
 	if (($portal_config = $cache->get('portal_config')) === false)
 	{
-		$portal_config = $portal_cached_config = array();
+		$portal_config = $portal_cached_config = [];
 
 		$sql = 'SELECT config_name, config_value
 			FROM ' . PORTAL_CONFIG_TABLE;
@@ -58,9 +58,9 @@ function set_portal_config($config_name, $config_value)
 
 	if (!$db->sql_affectedrows() && !isset($portal_config[$config_name]))
 	{
-		$sql = 'INSERT INTO ' . PORTAL_CONFIG_TABLE . ' ' . $db->sql_build_array('INSERT', array(
+		$sql = 'INSERT INTO ' . PORTAL_CONFIG_TABLE . ' ' . $db->sql_build_array('INSERT', [
 			'config_name'	=> $config_name,
-			'config_value'	=> $config_value));
+			'config_value'	=> $config_value]);
 		$db->sql_query($sql);
 	}
 
@@ -70,15 +70,15 @@ function set_portal_config($config_name, $config_value)
 }
 
 /**
- * Get portal modules
- *
- * @return array Portal modules array
- */
+* Get portal modules
+*
+* @return array Portal modules array
+*/
 function obtain_portal_modules()
 {
 	global $db;
 
-	$portal_modules = array();
+	$portal_modules = [];
 
 	$sql = 'SELECT *
 		FROM ' . PORTAL_MODULES_TABLE . '
@@ -94,21 +94,6 @@ function obtain_portal_modules()
 }
 
 /**
-* Fetch post for news & announce
-*
-* @deprecated 2.1.0-b1 (To be removed: 2.2.0)
-*/
-function phpbb_fetch_posts($module_id, $forum_from, $permissions, $number_of_posts, $text_length, $time, $type, $start = 0, $invert = false)
-{
-	global $phpbb_container;
-
-	$fetch_posts = $phpbb_container->get('board3.portal.fetch_posts');
-	$fetch_posts->set_module_id($module_id);
-
-	return $fetch_posts->get_posts($forum_from, $permissions, $number_of_posts, $text_length, $time, $type, $start, $invert);
-}
-
-/**
 * Censor title, return short title
 *
 * @param $title string title to censor
@@ -120,7 +105,7 @@ function character_limit(&$title, $limit = 0)
 	$title = censor_text($title);
 	if ($limit > 0)
 	{
-		return (strlen(utf8_decode($title)) > $limit + 3) ? truncate_string($title, $limit) . '...' : $title;
+		return (utf8_strlen($title) > $limit + 3) ? truncate_string($title, $limit) . '...' : $title;
 	}
 	else
 	{
@@ -130,8 +115,8 @@ function character_limit(&$title, $limit = 0)
 
 function ap_validate($str)
 {
-	$s = str_replace('<br />', '<br/>', $str);
-	return str_replace('</li><br/>', '</li>', $s);
+	$s = str_replace('<br>', '<br>', $str);
+	return str_replace('</li><br>', '</li>', $s);
 }
 
 /**
@@ -139,7 +124,7 @@ function ap_validate($str)
 */
 function generate_portal_pagination($base_url, $num_items, $per_page, $start_item, $type, $module_id = 0, $add_prevnext_text = false, $tpl_prefix = '')
 {
-	global $template, $user;
+	global $template, $user, $language;
 
 	switch ($type)
 	{
@@ -173,7 +158,7 @@ function generate_portal_pagination($base_url, $num_items, $per_page, $start_ite
 	$on_page = floor($start_item / $per_page) + 1;
 	$url_delim = (strpos($base_url, '?') === false) ? '?' : '&amp;';
 
-	$page_string = ($on_page == 1) ? '<ul><li class="active"><span>1</span></li>' : '<ul><li><a href="' . $base_url . $anker .'" role="button">1</a></li>';
+	$page_string = ($on_page == 1) ? '<ul><li class="active"><span>1</span></li>' : '<ul><li><a class="button" href="' . $base_url . $anker .'" role="button">1</a></li>';
 
 	if ($total_pages > 5)
 	{
@@ -181,11 +166,11 @@ function generate_portal_pagination($base_url, $num_items, $per_page, $start_ite
 		$end_cnt = max(min($total_pages, $on_page + 4), 6);
 
 		// Add ... separator to pagination
-		$page_string .= ($start_cnt > 1) ? '<li class="ellipsis" role="separator"><span>' . $user->lang['ELLIPSIS'] . '</span></li>' : $seperator;
+		$page_string .= ($start_cnt > 1) ? '<li class="ellipsis" role="separator"><span>' . $language->lang('ELLIPSIS') . '</span></li>' : $seperator;
 
 		for ($i = $start_cnt + 1; $i < $end_cnt; ++$i)
 		{
-			$page_string .= ($i == $on_page) ? '<li class="active"><span>' . $i . '</span></li>' : '<li><a href="' . $base_url . "{$url_delim}" . $pagination_type . '=' . (($i - 1) * $per_page) . $anker . '" role="button">' . $i . '</a></li>';
+			$page_string .= ($i == $on_page) ? '<li class="active"><span>' . $i . '</span></li>' : '<li><a class="button" href="' . $base_url . "{$url_delim}" . $pagination_type . '=' . (($i - 1) * $per_page) . $anker . '" role="button">' . $i . '</a></li>';
 			if ($i < $end_cnt - 1)
 			{
 				$page_string .= $seperator;
@@ -193,7 +178,7 @@ function generate_portal_pagination($base_url, $num_items, $per_page, $start_ite
 		}
 
 		// Add ... separator to pagination
-		$page_string .= ($end_cnt < $total_pages) ? '<li class="ellipsis" role="separator"><span>' . $user->lang['ELLIPSIS'] . '</span></li>' : $seperator;
+		$page_string .= ($end_cnt < $total_pages) ? '<li class="ellipsis" role="separator"><span>' . $language->lang('ELLIPSIS') . '</span></li>' : $seperator;
 	}
 	else
 	{
@@ -201,37 +186,37 @@ function generate_portal_pagination($base_url, $num_items, $per_page, $start_ite
 
 		for ($i = 2; $i < $total_pages; ++$i)
 		{
-			$page_string .= ($i == $on_page) ? '<li class="active"><span>' . $i . '</span></li>' : '<li><a href="' . $base_url . "{$url_delim}" . $pagination_type . '=' . (($i - 1) * $per_page) . $anker . '" role="button">' . $i . '</a></li>';
+			$page_string .= ($i == $on_page) ? '<li class="active"><span>' . $i . '</span></li>' : '<li><a class="button" href="' . $base_url . "{$url_delim}" . $pagination_type . '=' . (($i - 1) * $per_page) . $anker . '" role="button">' . $i . '</a></li>';
 			if ($i < $total_pages)
 			{
 				$page_string .= $seperator;
 			}
 		}
 	}
-	$page_string .= ($on_page == $total_pages) ? '<li class="active"><span>' . $total_pages . '</span></li></ul>' : '<li><a href="' . $base_url . "{$url_delim}" . $pagination_type . '=' . (($total_pages - 1) * $per_page) . $anker . '" role="button">' . $total_pages . '</a></li></ul>';
+	$page_string .= ($on_page == $total_pages) ? '<li class="active"><span>' . $total_pages . '</span></li></ul>' : '<li><a class="button" href="' . $base_url . "{$url_delim}" . $pagination_type . '=' . (($total_pages - 1) * $per_page) . $anker . '" role="button">' . $total_pages . '</a></li></ul>';
 
 	if ($add_prevnext_text)
 	{
 		if ($on_page != 1)
 		{
-			$page_string = '<a href="' . $base_url . "{$url_delim}" . $pagination_type . '=' . (($on_page - 2) * $per_page) . $anker . '" role="button">' . $user->lang['PREVIOUS'] . '</a>&nbsp;&nbsp;' . $page_string;
+			$page_string = '<a class="button" href="' . $base_url . "{$url_delim}" . $pagination_type . '=' . (($on_page - 2) * $per_page) . $anker . '" role="button">' . $language->lang('PREVIOUS') . '</a>&nbsp;&nbsp;' . $page_string;
 		}
 
 		if ($on_page != $total_pages)
 		{
-			$page_string .= '&nbsp;&nbsp;<a href="' . $base_url . "{$url_delim}" . $pagination_type . '=' . ($on_page * $per_page) . $anker . '" role="button">' . $user->lang['NEXT'] . '</a>';
+			$page_string .= '&nbsp;&nbsp;<a class="button" href="' . $base_url . "{$url_delim}" . $pagination_type . '=' . ($on_page * $per_page) . $anker . '" role="button">' . $language->lang('NEXT') . '</a>';
 		}
 	}
 
-	$template->assign_vars(array(
-		$tpl_prefix . 'BASE_URL'      => $base_url,
-		'A_' . $tpl_prefix . 'BASE_URL'   => is_string($base_url) ? $base_url : '',
-		$tpl_prefix . 'PER_PAGE'      => $per_page,
+	$template->assign_vars([
+		$tpl_prefix . 'BASE_URL'			=> $base_url,
+		'A_' . $tpl_prefix . 'BASE_URL'		=> is_string($base_url) ? $base_url : '',
+		$tpl_prefix . 'PER_PAGE'			=> $per_page,
 
-		$tpl_prefix . 'PREVIOUS_PAGE'   => ($on_page == 1) ? '' : $base_url . "{$url_delim}" . $pagination_type . '=' . (($on_page - 2) * $per_page) . $anker,
-		$tpl_prefix . 'NEXT_PAGE'      => ($on_page == $total_pages) ? '' : $base_url . "{$url_delim}" . $pagination_type . '=' . ($on_page * $per_page) . $anker,
-		$tpl_prefix . 'TOTAL_PAGES'      => $total_pages,
-	));
+		$tpl_prefix . 'PREVIOUS_PAGE'		=> ($on_page == 1) ? '' : $base_url . "{$url_delim}" . $pagination_type . '=' . (($on_page - 2) * $per_page) . $anker,
+		$tpl_prefix . 'NEXT_PAGE'			=> ($on_page == $total_pages) ? '' : $base_url . "{$url_delim}" . $pagination_type . '=' . ($on_page * $per_page) . $anker,
+		$tpl_prefix . 'TOTAL_PAGES'			=> $total_pages,
+	]);
 
 	return $page_string;
 }
@@ -245,7 +230,7 @@ function get_portal_tracking_info($fetch_news)
 {
 	global $config, $request, $user;
 
-	$last_read = $topic_ids = $forum_ids = $tracking_info = $rev_forum_ids = $user_lastmark = array();
+	$last_read = $topic_ids = $forum_ids = $tracking_info = $rev_forum_ids = $user_lastmark = [];
 
 	/**
 	* group everything by the forum IDs
@@ -265,7 +250,7 @@ function get_portal_tracking_info($fetch_news)
 		{
 			global $db;
 
-			$mark_time = array();
+			$mark_time = [];
 
 			$sql = 'SELECT topic_id, mark_time
 				FROM ' . TOPICS_TRACK_TABLE . '
@@ -325,7 +310,7 @@ function get_portal_tracking_info($fetch_news)
 				{
 					$tracking_topics = '';
 				}
-				$tracking_topics = ($tracking_topics) ? tracking_unserialize($tracking_topics) : array();
+				$tracking_topics = ($tracking_topics) ? tracking_unserialize($tracking_topics) : [];
 			}
 
 			if (!$user->data['is_registered'])
@@ -351,7 +336,7 @@ function get_portal_tracking_info($fetch_news)
 
 			if (sizeof($topic_ids))
 			{
-				$mark_time = array();
+				$mark_time = [];
 
 				if (isset($tracking_topics['f'][$forum_id]))
 				{
@@ -383,14 +368,14 @@ function get_portal_tracking_info($fetch_news)
 */
 function check_file_src($value, $key, $module_id, $force_error = true)
 {
-	global $phpbb_admin_path, $portal_root_path, $phpEx, $user;
+	global $phpbb_admin_path, $portal_root_path, $phpEx, $user, $language;
 
 	$error = '';
 
 	// We check if the chosen file is present in the styles/all/ folder
 	if (!file_exists($portal_root_path . 'styles/all/theme/images/portal/' . $value))
 	{
-		$error .= $user->lang['B3P_FILE_NOT_FOUND'] . ': styles/all/theme/images/portal/' . $value . '<br />';
+		$error .= $language->lang('B3P_FILE_NOT_FOUND') . ': styles/all/theme/images/portal/' . $value . '<br>';
 	}
 
 	if (!empty($error))
@@ -421,7 +406,7 @@ function get_user_groups()
 
 	if ($groups_ary === false)
 	{
-		$groups_ary = array();
+		$groups_ary = [];
 
 		// get user's groups
 		$sql = 'SELECT group_id

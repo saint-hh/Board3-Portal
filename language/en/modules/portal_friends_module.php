@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1 - Friends
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4 - Friends
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -17,7 +17,7 @@ if (!defined('IN_PHPBB'))
 
 if (empty($lang) || !is_array($lang))
 {
-	$lang = array();
+	$lang = [];
 }
 
 // DEVELOPERS PLEASE NOTE
@@ -31,17 +31,17 @@ if (empty($lang) || !is_array($lang))
 // You do not need this where single placeholders are used, e.g. 'Message %d' is fine
 // equally where a string contains only two placeholders which are used to wrap text
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
-$lang = array_merge($lang, array(
-	'FRIENDS'				=> 'Friends',
-	'FRIENDS_OFFLINE'		=> 'Offline',
-	'FRIENDS_ONLINE'		=> 'Online',
-	'NO_FRIENDS'			=> 'No friends currently defined',
-	'NO_FRIENDS_OFFLINE'	=> 'No friends offline',
-	'NO_FRIENDS_ONLINE'		=> 'No friends online',
+$lang = array_merge($lang, [
+	'FRIENDS'							=> 'Friends',
+	'FRIENDS_OFFLINE'					=> 'Offline',
+	'FRIENDS_ONLINE'					=> 'Online',
+	'NO_FRIENDS'						=> 'No friends currently defined',
+	'NO_FRIENDS_OFFLINE'				=> 'No friends offline',
+	'NO_FRIENDS_ONLINE'					=> 'No friends online',
 
 	// ACP
-	'ACP_PORTAL_FRIENDS_SETTINGS'			=> 'Friends Settings',
+	'ACP_PORTAL_FRIENDS_SETTINGS'		=> 'Friends Settings',
 	'ACP_PORTAL_FRIENDS_SETTINGS_EXP'	=> 'This is where you customize the friends block.',
-	'PORTAL_MAX_ONLINE_FRIENDS'				=> 'Limit of displayed friends',
+	'PORTAL_MAX_ONLINE_FRIENDS'			=> 'Limit of displayed friends',
 	'PORTAL_MAX_ONLINE_FRIENDS_EXP'		=> 'The maximum number of friends displayed.',
-));
+]);

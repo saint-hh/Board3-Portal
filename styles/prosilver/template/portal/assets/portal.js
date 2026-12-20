@@ -1,6 +1,6 @@
 /**
 *
-* @package Board3 Portal v2.1 - javascript code
+* @package Board3 Portal v2.4 - javascript code
 * @copyright (c) 2014 Board3 Group ( www.board3.de )
 * @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
 *
@@ -31,7 +31,6 @@ phpbb.b3p_fix_right_column_margin = function() {
 		marginLeft = marginRight;
 		marginRight = 'margin-left';
 	}
-
 
 	if (width <= (895 - $.getScrollbarWidth())) {
 		// Get correct margin-left for portal-right and add 10px for padding

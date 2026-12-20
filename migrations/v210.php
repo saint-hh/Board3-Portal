@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2015 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -11,20 +11,20 @@ namespace board3\portal\migrations;
 
 class v210 extends \phpbb\db\migration\migration
 {
-	static public function depends_on()
+	public static function depends_on()
 	{
-		return array('\board3\portal\migrations\v210_rc3');
+		return ['\board3\portal\migrations\v210_rc3'];
 	}
 
 	public function update_data()
 	{
-		return array(
-			array('config.update', array('board3_portal_version', '2.1.0')),
-			array('config.remove', array('board3_version_check')),
-			array('custom', array(array($this, 'add_donation_setting'))),
-			array('custom', array(array($this, 'convert_serialize_to_json'))),
-			array('custom', array(array($this, 'add_module_permissions'))),
-		);
+		return [
+			['config.update', ['board3_portal_version', '2.1.0']],
+			['config.remove', ['board3_version_check']],
+			['custom', [[$this, 'add_donation_setting']]],
+			['custom', [[$this, 'convert_serialize_to_json']]],
+			['custom', [[$this, 'add_module_permissions']]],
+		];
 	}
 
 	/**
@@ -51,15 +51,18 @@ class v210 extends \phpbb\db\migration\migration
 			define('PORTAL_CONFIG_TABLE', $this->table_prefix . 'portal_config');
 		}
 
+		// Make sure not to use outdated data, e.g. from a previous installation
+		global $cache;
+		$cache->destroy('portal_config');
 		$portal_config = obtain_portal_config();
 
 		$sql = 'SELECT module_id, module_classname
 			FROM ' . $this->table_prefix . 'portal_modules
-			WHERE ' . $this->db->sql_in_set('module_classname', array(
+			WHERE ' . $this->db->sql_in_set('module_classname', [
 				'\board3\portal\modules\calendar',
 				'\board3\portal\modules\links',
 				'\board3\portal\modules\main_menu',
-			));
+			]);
 		$result = $this->db->sql_query($sql);
 		while ($row = $this->db->sql_fetchrow($result))
 		{
@@ -85,7 +88,7 @@ class v210 extends \phpbb\db\migration\migration
 			}
 
 			// Save json encoded setting
-			set_portal_config($setting, json_encode($this->utf_unserialize($portal_config[$setting])));
+			set_portal_config($setting, json_encode($this->parse_serialized_settings($portal_config[$setting])));
 		}
 		$this->db->sql_freeresult($result);
 	}
@@ -103,17 +106,100 @@ class v210 extends \phpbb\db\migration\migration
 	}
 
 	/**
-	 * Unserialize links array
+	 * Convert a serialized settings array to a PHP array
+	 *
+	 * Only arrays and scalar values are supported. Objects are rejected, i.e.
+	 * the stored data is never able to instantiate any class.
 	 *
 	 * @param string $serial_str Serialized string
 	 *
-	 * @return array Unserialized string
+	 * @return array Settings array, empty array if data is invalid
 	 */
-	private function utf_unserialize($serial_str)
+	private function parse_serialized_settings($serial_str)
 	{
-		$out = preg_replace_callback('!s:(\d+):"(.*?)";!s', function ($result) {
-			return 's:' . strlen($result[2]) . ":\"{$result[2]}\";";
-		}, $serial_str);
-		return unserialize($out);
+		$serial_str = trim($serial_str, " \f\n\r\t\v\x00");
+		$offset = 0;
+
+		try
+		{
+			$result = $this->parse_serialized_value($serial_str, $offset);
+		}
+		catch (\UnexpectedValueException $e)
+		{
+			return [];
+		}
+
+		return (is_array($result) && $offset === strlen($serial_str)) ? $result : [];
+	}
+
+	/**
+	 * Parse the serialized value at the specified offset
+	 *
+	 * @param string $data Serialized string
+	 * @param int $offset Current offset, will be moved behind the parsed value
+	 *
+	 * @return array|bool|float|int|string|null Parsed value
+	 * @throws \UnexpectedValueException If data is invalid or contains unsupported types
+	 */
+	private function parse_serialized_value($data, &$offset)
+	{
+		if (!preg_match('/\G(?:N;|b:([01]);|i:([+-]?\d+);|d:([^;]+);|s:(\d+):"|a:(\d+):\{)/', $data, $match, PREG_UNMATCHED_AS_NULL, $offset))
+		{
+			throw new \UnexpectedValueException('Unsupported serialized data');
+		}
+		$offset += strlen($match[0]);
+
+		if (isset($match[1]))
+		{
+			return $match[1] === '1';
+		}
+		else if (isset($match[2]))
+		{
+			return (int) $match[2];
+		}
+		else if (isset($match[3]))
+		{
+			return (float) $match[3];
+		}
+		else if (isset($match[4]))
+		{
+			// The stored length might be incorrect for multibyte strings, look for the end of the string then
+			$end = $offset + (int) $match[4];
+			if (substr($data, $end, 2) !== '";')
+			{
+				$end = strpos($data, '";', $offset);
+				if ($end === false)
+				{
+					throw new \UnexpectedValueException('Unterminated string');
+				}
+			}
+			$string = substr($data, $offset, $end - $offset);
+			$offset = $end + 2;
+
+			return $string;
+		}
+		else if (isset($match[5]))
+		{
+			$array = [];
+			for ($i = 0; $i < (int) $match[5]; $i++)
+			{
+				$key = $this->parse_serialized_value($data, $offset);
+				if (!is_int($key) && !is_string($key))
+				{
+					throw new \UnexpectedValueException('Invalid array key');
+				}
+				$array[$key] = $this->parse_serialized_value($data, $offset);
+			}
+
+			if (substr($data, $offset, 1) !== '}')
+			{
+				throw new \UnexpectedValueException('Unterminated array');
+			}
+			$offset++;
+
+			return $array;
+		}
+
+		return null;
 	}
 }

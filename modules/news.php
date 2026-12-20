@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -33,7 +33,7 @@ class news extends module_base
 	* Default module-image:
 	* file must be in "{T_THEME_PATH}/images/portal/"
 	*/
-	public $image_src = '';
+	public $image_src = 'portal_latest_news.png';
 
 	/**
 	* module-language file
@@ -145,13 +145,13 @@ class news extends module_base
 		}
 
 		// Standard news row
-		$news_row = array(
+		$news_row = [
 			'S_NEWEST_OR_FIRST'			=> ($this->config['board3_news_show_last_' . $module_id]) ? $this->user->lang['JUMP_NEWEST'] : $this->user->lang['JUMP_FIRST'],
 			'POSTED_BY_TEXT'			=> ($this->config['board3_news_show_last_' . $module_id]) ? $this->user->lang['LAST_POST'] : $this->user->lang['POSTED'],
 			'S_DISPLAY_NEWS_RVS'		=> ($this->config['board3_show_news_replies_views_' . $module_id]) ? true : false,
 			'S_TOPIC_ICONS'				=> $topic_icons,
 			'MODULE_ID'					=> $module_id,
-		);
+		];
 
 		// Any news present? If not terminate it here.
 		if (sizeof($fetch_news) == 0)
@@ -159,10 +159,10 @@ class news extends module_base
 			// Create standard news row
 			$this->template->assign_block_vars('news', $news_row);
 
-			$this->template->assign_block_vars('news.news_row', array(
+			$this->template->assign_block_vars('news.news_row', [
 				'S_NO_TOPICS'	=> true,
 				'S_NOT_LAST'	=> false,
-			));
+			]);
 		}
 		else
 		{
@@ -172,7 +172,7 @@ class news extends module_base
 				$permissions = $this->config['board3_news_permissions_' . $module_id];
 				$forum_from = $this->config['board3_news_forum_' . $module_id];
 
-				$forum_from = (strpos($forum_from, ',') !== false) ? explode(',', $forum_from) : (($forum_from != '') ? array($forum_from) : array());
+				$forum_from = (strpos($forum_from, ',') !== false) ? explode(',', $forum_from) : (($forum_from != '') ? [$forum_from] : []);
 
 				$str_where = '';
 
@@ -182,7 +182,7 @@ class news extends module_base
 				if ($this->config['board3_news_exclude_' . $module_id] == true)
 				{
 					$disallow_access = array_merge($disallow_access, $forum_from);
-					$forum_from = array();
+					$forum_from = [];
 				}
 
 				if (sizeof($forum_from))
@@ -190,7 +190,7 @@ class news extends module_base
 					$disallow_access = array_diff($forum_from, $disallow_access);
 					if (!sizeof($disallow_access))
 					{
-						return array();
+						return [];
 					}
 
 					foreach ($disallow_access as $acc_id)
@@ -208,7 +208,7 @@ class news extends module_base
 					}
 				}
 
-				$str_where = (strlen($str_where) > 0) ? 'AND (' . trim(substr($str_where, 0, -4)) . ')' : '';
+				$str_where = (strlen($str_where) > 0) ? 'AND (' . trim(substr($str_where, 0, -4), " \n\r\t\v\x00") . ')' : '';
 
 				$topic_type = ($this->config['board3_show_all_news_' . $module_id]) ? '(topic_type <> ' . POST_ANNOUNCE . ') AND (topic_type <> ' . POST_GLOBAL . ')' : 'topic_type = ' . POST_NORMAL;
 
@@ -233,11 +233,11 @@ class news extends module_base
 
 			if ($this->config['board3_number_of_news_' . $module_id] <> 0 && $this->config['board3_news_archive_' . $module_id])
 			{
-				$news_row = array_merge($news_row, array(
+				$news_row = array_merge($news_row, [
 					'NP_PAGINATION'		=> (!empty($pagination)) ? $pagination : '',
 					'TOTAL_NEWS'		=> ($total_news == 1) ? sprintf($this->user->lang['VIEW_FORUM_TOPICS'][1], $total_news) : sprintf($this->user->lang['VIEW_FORUM_TOPICS'][2], $total_news),
 					'NP_PAGE_NUMBER'	=> $this->pagination->on_page($total_news, $this->config['board3_number_of_news_' . $module_id], $start),
-				));
+				]);
 			}
 
 			// Create standard news row
@@ -309,10 +309,11 @@ class news extends module_base
 					// Grab icons
 					$icons = $this->cache->obtain_icons();
 
-					$this->template->assign_block_vars('news.news_row', array(
+					$this->template->assign_block_vars('news.news_row', [
 						'ATTACH_ICON_IMG'		=> ($fetch_news[$i]['attachment'] && $this->config['allow_attachments']) ? $this->user->img('icon_topic_attach', $this->user->lang['TOTAL_ATTACHMENTS']) : '',
 						'FORUM_NAME'			=> ($forum_id) ? $fetch_news[$i]['forum_name'] : '',
 						'TITLE'					=> $fetch_news[$i]['topic_title'],
+						'MINI_POST'				=> $unread_topic ? $this->user->lang['UNREAD_POST'] : $this->user->lang['POST'],
 						'POSTER'				=> $fetch_news[$i]['username'],
 						'POSTER_FULL'			=> $fetch_news[$i]['username_full'],
 						'USERNAME_FULL_LAST'	=> $fetch_news[$i]['username_full_last'],
@@ -344,7 +345,7 @@ class news extends module_base
 						'S_POLL'				=> $fetch_news[$i]['poll'],
 						'S_UNREAD_INFO'			=> $unread_topic,
 						'S_HAS_ATTACHMENTS'		=> (!empty($fetch_news[$i]['attachments'])) ? true : false,
-					));
+					]);
 
 					// Assign pagination
 					$this->pagination->generate_template_pagination($view_topic_url, 'news.news_row.pagination', 'start', $fetch_news[$i]['topic_replies'] + 1, $this->config['posts_per_page'], 1);
@@ -353,8 +354,8 @@ class news extends module_base
 					{
 						foreach ($fetch_news[$i]['attachments'] as $attachment)
 						{
-							$this->template->assign_block_vars('news.news_row.attachment', array(
-								'DISPLAY_ATTACHMENT'	=> $attachment)
+							$this->template->assign_block_vars('news.news_row.attachment', [
+								'DISPLAY_ATTACHMENT'	=> $attachment]
 							);
 						}
 					}
@@ -364,6 +365,13 @@ class news extends module_base
 			else
 			{
 				$i = $news;
+
+				// redirect to portal page if the specified news does not exist
+				if (!isset($fetch_news[$i]))
+				{
+					redirect($this->modules_helper->route('board3_portal_controller') . '#top');
+				}
+
 				$forum_id = $fetch_news[$i]['forum_id'];
 				$topic_id = $fetch_news[$i]['topic_id'];
 				$unread_topic = (isset($topic_tracking_info[$topic_id]) && $fetch_news[$i]['topic_last_post_time'] > $topic_tracking_info[$topic_id]) ? true : false;
@@ -374,7 +382,7 @@ class news extends module_base
 				$read_full_url = ($this->request->is_set('np_' . $module_id)) ? $this->modules_helper->route('board3_portal_controller') . "?np_$module_id=$start#n_{$module_id}_$i" : $this->modules_helper->route('board3_portal_controller') . "#n_{$module_id}_$i";
 				$view_topic_url = append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (($fetch_news[$i]['forum_id']) ? $fetch_news[$i]['forum_id'] : $forum_id) . '&amp;t=' . $topic_id);
 
-				$this->template->assign_block_vars('news.news_row', array(
+				$this->template->assign_block_vars('news.news_row', [
 					'ATTACH_ICON_IMG'	=> ($fetch_news[$i]['attachment'] && $this->config['allow_attachments']) ? $this->user->img('icon_topic_attach', $this->user->lang['TOTAL_ATTACHMENTS']) : '',
 					'FORUM_NAME'		=> ($forum_id) ? $fetch_news[$i]['forum_name'] : '',
 					'TITLE'				=> $fetch_news[$i]['topic_title'],
@@ -396,7 +404,7 @@ class news extends module_base
 					'OPEN'				=> $open_bracket,
 					'CLOSE'				=> $close_bracket,
 					'S_HAS_ATTACHMENTS'	=> (!empty($fetch_news[$i]['attachments'])) ? true : false,
-				));
+				]);
 
 				$this->pagination->generate_template_pagination($view_topic_url, 'news.news_row.pagination', 'start', $fetch_news[$i]['topic_replies'] + 1, $this->config['posts_per_page'], 1);
 
@@ -404,19 +412,19 @@ class news extends module_base
 				{
 					foreach ($fetch_news[$i]['attachments'] as $attachment)
 					{
-						$this->template->assign_block_vars('news.news_row.attachment', array(
-							'DISPLAY_ATTACHMENT'	=> $attachment)
+						$this->template->assign_block_vars('news.news_row.attachment', [
+							'DISPLAY_ATTACHMENT'	=> $attachment]
 						);
 					}
 				}
 			}
 		}
 
-		$this->template->assign_vars(array(
+		$this->template->assign_vars([
 			'NEWEST_POST_IMG'			=> $this->user->img('icon_topic_newest', 'VIEW_NEWEST_POST'),
 			'READ_POST_IMG'				=> $this->user->img('icon_topic_latest', 'VIEW_LATEST_POST'),
 			'GOTO_PAGE_IMG'				=> $this->user->img('icon_post_target', 'GOTO_PAGE'),
-		));
+		]);
 
 		if ($this->config['board3_news_style_' . $module_id])
 		{
@@ -433,22 +441,22 @@ class news extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_NEWS_SETTINGS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'							=> 'ACP_PORTAL_NEWS_SETTINGS',
-				'board3_news_style_' . $module_id					=> array('lang' => 'PORTAL_NEWS_STYLE',	'validate' => 'bool',		'type' => 'radio:yes_no',	'explain' => true),
-				'board3_show_all_news_' . $module_id				=> array('lang' => 'PORTAL_SHOW_ALL_NEWS',	'validate' => 'bool',		'type' => 'radio:yes_no',	'explain' => true),
-				'board3_number_of_news_' . $module_id				=> array('lang' => 'PORTAL_NUMBER_OF_NEWS',	'validate' => 'int',		'type' => 'text:3:3',		 'explain' => true),
-				'board3_news_length_' . $module_id				=> array('lang' => 'PORTAL_NEWS_LENGTH',	'validate' => 'int',		'type' => 'text:3:3',		 'explain' => true),
-				'board3_news_forum_' . $module_id					=> array('lang' => 'PORTAL_NEWS_FORUM',		'validate' => 'string',		'type' => 'custom',	 		'explain' => true,	'method' => array('board3.portal.modules_helper', 'generate_forum_select'), 'submit' => array('board3.portal.modules_helper', 'store_selected_forums')),
-				'board3_news_exclude_' . $module_id				=> array('lang' => 'PORTAL_NEWS_EXCLUDE',	'validate' => 'bool',		'type' => 'radio:yes_no',	'explain' => true),
-				'board3_news_show_last_' . $module_id             => array('lang' => 'PORTAL_NEWS_SHOW_LAST',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-				'board3_news_archive_' . $module_id               => array('lang' => 'PORTAL_NEWS_ARCHIVE',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-				'board3_news_permissions_' . $module_id			=> array('lang' => 'PORTAL_NEWS_PERMISSIONS',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-				'board3_show_news_replies_views_' . $module_id	=> array('lang' => 'PORTAL_SHOW_REPLIES_VIEWS',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-			)
-		);
+				'board3_news_style_' . $module_id				=> ['lang' => 'PORTAL_NEWS_STYLE',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_show_all_news_' . $module_id			=> ['lang' => 'PORTAL_SHOW_ALL_NEWS',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_number_of_news_' . $module_id			=> ['lang' => 'PORTAL_NUMBER_OF_NEWS',		'validate' => 'int',	'type' => 'number:0:999',	'explain' => true],
+				'board3_news_length_' . $module_id				=> ['lang' => 'PORTAL_NEWS_LENGTH',			'validate' => 'int',	'type' => 'number:0:999',	'explain' => true],
+				'board3_news_forum_' . $module_id				=> ['lang' => 'PORTAL_NEWS_FORUM',			'validate' => 'string',	'type' => 'custom',	 		'explain' => true,	'method' => ['board3.portal.modules_helper', 'generate_forum_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_forums']],
+				'board3_news_exclude_' . $module_id				=> ['lang' => 'PORTAL_NEWS_EXCLUDE',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_news_show_last_' . $module_id			=> ['lang' => 'PORTAL_NEWS_SHOW_LAST',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_news_archive_' . $module_id				=> ['lang' => 'PORTAL_NEWS_ARCHIVE',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_news_permissions_' . $module_id			=> ['lang' => 'PORTAL_NEWS_PERMISSIONS',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_show_news_replies_views_' . $module_id	=> ['lang' => 'PORTAL_SHOW_REPLIES_VIEWS',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+			]
+		];
 	}
 
 	/**
@@ -474,7 +482,7 @@ class news extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_news_length_' . $module_id,
 			'board3_news_forum_' . $module_id,
 			'board3_news_permissions_' . $module_id,
@@ -485,7 +493,7 @@ class news extends module_base
 			'board3_news_show_last_' . $module_id,
 			'board3_show_news_replies_views_' . $module_id,
 			'board3_news_style_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);

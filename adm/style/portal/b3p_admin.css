@@ -1,10 +1,53 @@
-/*  Board3 Portal 2.1 Admin Style Sheet
+/*  Board3 Portal 2.3 Admin Style Sheet
 	------------------------------------------------------------------------
-	Copyright 2014 board3 Group ( http://www.board3.de/ )
+	Copyright 2026 board3 Group ( http://www.board3.de/ )
 	------------------------------------------------------------------------
 */
 
 .portal-modules-overview {
 	border-collapse: separate;
 	border-spacing: 1px;
+}
+
+.portal-acp-modul-img {
+	padding-top: 2px;
+	vertical-align: sub;
+}
+
+.portal-module-image {
+	font-size: 14px;
+	vertical-align: bottom;
+	margin-left: 2px;
+}
+
+.portal-module-icon {
+	color: #3C3939;
+	vertical-align: sub;
+}
+
+.portal-module-reset {
+	color: #BC2A4D;
+}
+
+.portal-acp-icon-move-right,
+.portal-acp-icon-move-left {
+	color: #4ba5de;
+}
+
+.portal-acp-icon-disabled {
+	color: #d0d0d0;
+}
+
+i.portal-acp-icon {
+	line-height: 1;
+}
+
+a:has(i.acp-icon):hover {
+	text-decoration: none;
+}
+
+@-moz-document url-prefix() {
+	select[name="module_classname"] {
+		padding-left: 4px;
+	}
 }

@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -37,6 +37,9 @@ class main
 	* @var \phpbb\user
 	*/
 	protected $user;
+
+	/** @var \phpbb\language\language */
+	protected $language;
 
 	/**
 	* phpBB root path
@@ -95,30 +98,48 @@ class main
 	* @param \board3\portal\controller\helper $controller_helper Controller helper
 	* @param \phpbb\template\template $template Template object
 	* @param \phpbb\user $user User object
+	* @param \phpbb\language\language	$language			Language
 	* @param \phpbb\path_helper $path_helper phpBB path helper
 	* @param string $phpbb_root_path phpBB root path
 	* @param string $php_ext PHP file extension
 	* @param string $config_table Board3 config table
 	* @param string $modules_table Board3 modules table
 	*/
-	public function __construct($portal_columns, $config, $controller_helper, $template, $user, $path_helper, $phpbb_root_path, $php_ext, $config_table, $modules_table)
+	public function __construct(
+		$portal_columns,
+		$config,
+		$controller_helper,
+		$template,
+		$user,
+		$language,
+		$path_helper,
+		$phpbb_root_path,
+		$php_ext,
+		$config_table,
+		$modules_table
+	)
 	{
 		global $portal_root_path;
 
-		$this->portal_columns = $portal_columns;
-		$this->config = $config;
-		$this->controller_helper = $controller_helper;
-		$this->template = $template;
-		$this->user = $user;
-		$this->path_helper = $path_helper;
-		$this->phpbb_root_path = $phpbb_root_path;
-		$this->php_ext = $php_ext;
+		$this->portal_columns		= $portal_columns;
+		$this->config				= $config;
+		$this->controller_helper	= $controller_helper;
+		$this->template				= $template;
+		$this->user					= $user;
+		$this->language				= $language;
+		$this->path_helper			= $path_helper;
+		$this->phpbb_root_path		= $phpbb_root_path;
+		$this->php_ext				= $php_ext;
 
-		$this->includes_path = $phpbb_root_path . 'ext/board3/portal/includes/';
-		$this->root_path = $phpbb_root_path . 'ext/board3/portal/';
-		$portal_root_path = $this->root_path;
-		define('PORTAL_MODULES_TABLE', $modules_table);
-		define('PORTAL_CONFIG_TABLE', $config_table);
+		$this->includes_path		= $phpbb_root_path . 'ext/board3/portal/includes/';
+		$this->root_path			= $phpbb_root_path . 'ext/board3/portal/';
+		$portal_root_path			= $this->root_path;
+
+		if (!defined('PORTAL_MODULES_TABLE'))
+		{
+			define('PORTAL_MODULES_TABLE', $modules_table);
+			define('PORTAL_CONFIG_TABLE', $config_table);
+		}
 
 		if (!function_exists('obtain_portal_config'))
 		{
@@ -134,7 +155,7 @@ class main
 	*
 	* @return null
 	*/
-	public function handle($columns = array())
+	public function handle($columns = [])
 	{
 		// Do not run portal if it's already active
 		if ($this->portal_active)
@@ -158,14 +179,14 @@ class main
 		* set up column_count array
 		* with this we can hide unneeded parts of the portal
 		*/
-		$this->module_count = array(
+		$this->module_count = [
 			'total' 	=> 0,
 			'top'		=> 0,
 			'left'		=> 0,
 			'center'	=> 0,
 			'right'		=> 0,
 			'bottom'	=> 0,
-		);
+		];
 
 		/**
 		* start assigning block vars
@@ -211,12 +232,12 @@ class main
 		}
 
 		// And now to output the page.
-		page_header($this->user->lang('PORTAL'), $display_online);
+		page_header($this->language->lang('PORTAL'), $display_online);
 
 		// foobar_body.html is in ./ext/foobar/example/styles/prosilver/template/foobar_body.html
-		$this->template->set_filenames(array(
+		$this->template->set_filenames([
 			'body' => 'portal/portal_body.html'
-		));
+		]);
 
 		$this->make_jumpbox($this->config['board3_display_jumpbox']);
 
@@ -249,7 +270,7 @@ class main
 			++$this->module_count[$column];
 			$template_module = $module->get_template_side($row['module_id']);
 		}
-		else if (in_array($column, array('top', 'center', 'bottom')))
+		else if (in_array($column, ['top', 'center', 'bottom']))
 		{
 			++$this->module_count[$column];
 			$template_module = $module->get_template_center($row['module_id']);
@@ -267,7 +288,7 @@ class main
 	 */
 	protected function is_enabled_side_column($column)
 	{
-		return in_array($column, array('left', 'right')) && ($this->config['board3_' . $column . '_column'] || $this->allowed_columns);
+		return in_array($column, ['left', 'right']) && ($this->config['board3_' . $column . '_column'] || $this->allowed_columns);
 	}
 
 	/**
@@ -290,18 +311,18 @@ class main
 	*/
 	protected function assign_template_vars()
 	{
-		$this->template->assign_vars(array(
+		$this->template->assign_vars([
 			'S_PORTAL_LEFT_COLUMN'		=> $this->config['board3_left_column_width'],
 			'S_PORTAL_RIGHT_COLUMN'		=> $this->config['board3_right_column_width'],
-			'S_LEFT_COLUMN'			=> $this->check_module_count('left', $this->config['board3_left_column']),
-			'S_CENTER_COLUMN'		=> $this->check_module_count('center'),
-			'S_RIGHT_COLUMN'		=> $this->check_module_count('right', $this->config['board3_right_column']),
-			'S_TOP_COLUMN'			=> $this->check_module_count('top'),
-			'S_BOTTOM_COLUMN'		=> $this->check_module_count('bottom'),
+			'S_LEFT_COLUMN'				=> $this->check_module_count('left', $this->config['board3_left_column']),
+			'S_CENTER_COLUMN'			=> $this->check_module_count('center'),
+			'S_RIGHT_COLUMN'			=> $this->check_module_count('right', $this->config['board3_right_column']),
+			'S_TOP_COLUMN'				=> $this->check_module_count('top'),
+			'S_BOTTOM_COLUMN'			=> $this->check_module_count('bottom'),
 			'S_DISPLAY_PHPBB_MENU'		=> $this->config['board3_phpbb_menu'],
 			'B3P_DISPLAY_JUMPBOX'		=> $this->config['board3_display_jumpbox'],
-			'T_EXT_THEME_PATH'		=> $this->path_helper->get_web_root_path() . ltrim($this->root_path . 'styles/' . $this->user->style['style_path'] . '/theme/', './'),
-		));
+			'T_EXT_THEME_PATH'			=> $this->path_helper->get_web_root_path() . ltrim($this->root_path . 'styles/' . $this->user->style['style_path'] . '/theme/', './'),
+		]);
 	}
 
 	/**

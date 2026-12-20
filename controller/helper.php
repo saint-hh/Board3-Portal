@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -25,6 +25,9 @@ class helper
 	* @var \phpbb\config\config
 	*/
 	protected $config;
+
+	/** @var \phpbb\language\language */
+	protected $language;
 
 	/**
 	* Template object
@@ -84,6 +87,7 @@ class helper
 	* @param \phpbb\auth\auth $auth Auth object
 	* @param \board3\portal\portal\columns $portal_columns Board3 Portal columns object
 	* @param \phpbb\config\config $config phpBB Config object
+	* @param \phpbb\language\language $language phpBB language
 	* @param \phpbb\template $template Template object
 	* @param \phpbb\user $user User object
 	* @param \phpbb\path_helper $path_helper phpBB path helper
@@ -91,11 +95,12 @@ class helper
 	* @param string $phpbb_root_path phpBB root path
 	* @param string $php_ext PHP file extension
 	*/
-	public function __construct($auth, $portal_columns, $config, $template, $user, $path_helper, $portal_helper, $phpbb_root_path, $php_ext)
+	public function __construct($auth, $portal_columns, $config, $language, $template, $user, $path_helper, $portal_helper, $phpbb_root_path, $php_ext)
 	{
 		$this->auth = $auth;
 		$this->portal_columns = $portal_columns;
 		$this->config = $config;
+		$this->language = $language;
 		$this->template = $template;
 		$this->user = $user;
 		$this->path_helper = $path_helper;
@@ -206,11 +211,11 @@ class helper
 			// Load language file from vendor if specified
 			if (is_array($language_file))
 			{
-				$this->user->add_lang_ext($language_file['vendor'], $language_file['file']);
+				$this->language->add_lang($language_file['file'], $language_file['vendor']);
 			}
 			else
 			{
-				$this->user->add_lang_ext('board3/portal', 'modules/' . $language_file);
+				$this->language->add_lang('modules/' . $language_file, 'board3/portal');
 			}
 		}
 	}
@@ -225,28 +230,37 @@ class helper
 	*/
 	public function assign_module_vars($row, $template_module)
 	{
+		$fa_styles = json_decode($this->config['board3_portal_fa_styles']);
+		$use_fa = !empty($fa_styles) && in_array($this->user->style['style_name'], $fa_styles);
+
 		if (is_array($template_module))
 		{
-			$this->template->assign_block_vars('modules_' . $this->portal_columns->number_to_string($row['module_column']), array(
-				'TEMPLATE_FILE'			=> $this->parse_template_file($template_module['template']),
+			$this->template->assign_block_vars('modules_' . $this->portal_columns->number_to_string($row['module_column']), [
+				'TEMPLATE_FILE'		=> $this->parse_template_file($template_module['template']),
 				'IMAGE_SRC'			=> $this->path_helper->get_web_root_path() . ltrim($this->root_path . 'styles/all/theme/images/portal/' . $template_module['image_src'], './'),
 				'TITLE'				=> $template_module['title'],
 				'CODE'				=> $template_module['code'],
 				'MODULE_ID'			=> $row['module_id'],
-				'IMAGE_WIDTH'			=> $row['module_image_width'],
-				'IMAGE_HEIGHT'			=> $row['module_image_height'],
-			));
+				'IMAGE_WIDTH'		=> $row['module_image_width'],
+				'IMAGE_HEIGHT'		=> $row['module_image_height'],
+				'FA_ICON'			=> isset($row['module_fa_icon']) ? utf8_htmlspecialchars($row['module_fa_icon']) : '',
+				'FA_SIZE'			=> $row['module_fa_size'] ?? '',
+				'FA_ENABLED'		=> $use_fa,
+			]);
 		}
 		else
 		{
-			$this->template->assign_block_vars('modules_' . $this->portal_columns->number_to_string($row['module_column']), array(
-				'TEMPLATE_FILE'			=> $this->parse_template_file($template_module),
+			$this->template->assign_block_vars('modules_' . $this->portal_columns->number_to_string($row['module_column']), [
+				'TEMPLATE_FILE'		=> $this->parse_template_file($template_module),
 				'IMAGE_SRC'			=> $this->path_helper->get_web_root_path() . ltrim($this->root_path . 'styles/all/theme/images/portal/' . $row['module_image_src'], './'),
-				'IMAGE_WIDTH'			=> $row['module_image_width'],
-				'IMAGE_HEIGHT'			=> $row['module_image_height'],
+				'IMAGE_WIDTH'		=> $row['module_image_width'],
+				'IMAGE_HEIGHT'		=> $row['module_image_height'],
 				'MODULE_ID'			=> $row['module_id'],
-				'TITLE'				=> (isset($this->user->lang[$row['module_name']])) ? $this->user->lang[$row['module_name']] : utf8_normalize_nfc($row['module_name']),
-			));
+				'TITLE'				=> $this->language->lang($row['module_name']) ? $this->language->lang($row['module_name']) : utf8_normalize_nfc($row['module_name']),
+				'FA_ICON'			=> isset($row['module_fa_icon']) ? utf8_htmlspecialchars($row['module_fa_icon']) : '',
+				'FA_SIZE'			=> $row['module_fa_size'] ?? '',
+				'FA_ENABLED'		=> $use_fa,
+			]);
 		}
 	}
 
@@ -261,7 +275,7 @@ class helper
 		$this->check_permission();
 
 		// Load language file
-		$this->user->add_lang_ext('board3/portal', 'portal');
+		$this->language->add_lang('portal', 'board3/portal');
 
 		// Obtain portal config
 		obtain_portal_config();

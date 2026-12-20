@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -83,10 +83,10 @@ class latest_members extends module_base
 
 		while (($row = $this->db->sql_fetchrow($result)) && ($row['username']))
 		{
-			$this->template->assign_block_vars('latest_members', array(
+			$this->template->assign_block_vars('latest_members', [
 				'USERNAME_FULL'	=> get_username_string('full', $row['user_id'], $row['username'], $row['user_colour']),
 				'JOINED'		=> $this->user->format_date($row['user_regdate'], $format = 'd M'),
-			));
+			]);
 		}
 		$this->db->sql_freeresult($result);
 
@@ -98,13 +98,13 @@ class latest_members extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_MEMBERS_SETTINGS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'							=> 'ACP_PORTAL_MEMBERS_SETTINGS',
-				'board3_max_last_member_' . $module_id			=> array('lang' => 'PORTAL_MAX_LAST_MEMBER'			 ,	'validate' => 'int',		'type' => 'text:3:3',		 'explain' => true),
-			)
-		);
+				'board3_max_last_member_' . $module_id			=> ['lang' => 'PORTAL_MAX_LAST_MEMBER',				'validate' => 'int',		'type' => 'number:0:999',		'explain'=> true],
+			]
+		];
 	}
 
 	/**
@@ -121,9 +121,9 @@ class latest_members extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_max_last_member_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);

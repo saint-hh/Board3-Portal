@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -44,9 +44,6 @@ class stylechanger extends module_base
 	/** @var \phpbb\config\config */
 	protected $config;
 
-	/** @var \board3\portal\includes\modules_helper */
-	protected $modules_helper;
-
 	/** @var \phpbb\template\template */
 	protected $template;
 
@@ -63,70 +60,93 @@ class stylechanger extends module_base
 	* Construct a stylechanger object
 	*
 	* @param \phpbb\config\config $config phpBB config
-	* @param \board3\portal\includes\modules_helper $modules_helper Modules helper
 	* @param \phpbb\template\template $template phpBB template
 	* @param \phpbb\db\driver\driver_interface $db Database driver
 	* @param \phpbb\request\request_interface $request phpBB request
 	* @param \phpbb\user $user phpBB user object
 	*/
-	public function __construct($config, $modules_helper, $template, $db, $request, $user)
+	public function __construct(
+		$config,
+		$template,
+		$db,
+		$request,
+		$user,
+	)
 	{
-		$this->config = $config;
-		$this->modules_helper = $modules_helper;
-		$this->template = $template;
-		$this->db = $db;
-		$this->request = $request;
-		$this->user = $user;
+		$this->config	= $config;
+		$this->template	= $template;
+		$this->db		= $db;
+		$this->request	= $request;
+		$this->user		= $user;
 	}
 
 	/**
 	* {@inheritdoc}
 	*/
-	public function get_template_side($module_id)
+
+public function get_template_side($module_id)
+{
+	$style_count = 0;
+	$style_select = '';
+
+	// Get the current request URL
+	$current_url = $this->request->server('REQUEST_URI', '');
+
+	// Decode HTML entities before parsing the URL
+	$current_url = html_entity_decode($current_url, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+	$url_parts = parse_url($current_url);
+	$current_path = $url_parts['path'] ?? '';
+	$query_params = [];
+
+	if (!empty($url_parts['query']))
 	{
-		$style_count = 0;
-		$style_select = '';
-		$sql = 'SELECT style_id, style_name
-			FROM ' . STYLES_TABLE . '
-			WHERE style_active = 1
-			ORDER BY LOWER(style_name) ASC';
-		$result = $this->db->sql_query($sql, 3600);
-		while ($row = $this->db->sql_fetchrow($result))
-		{
-			$style = $this->request->variable('style', 0);
-			if (!empty($style))
-			{
-				$url = str_replace('style=' . $style, 'style=' . $row['style_id'], $this->modules_helper->route('board3_portal_controller'));
-			}
-			else
-			{
-				$url = $this->modules_helper->route('board3_portal_controller') . '?style=' . $row['style_id'];
-			}
-			++$style_count;
-			$style_select .= '<option value="' . $url . '"' . ($row['style_id'] == $this->user->style['style_id'] ? ' selected="selected"' : '') . '>' . utf8_htmlspecialchars($row['style_name']) . '</option>';
-		}
-		$this->db->sql_freeresult($result);
-		if (strlen($style_select))
-		{
-			$this->template->assign_var('STYLE_SELECT', $style_select);
-		}
-
-		// Assign specific vars
-		$this->template->assign_vars(array(
-			'S_STYLE_OPTIONS'			=> ($this->config['override_user_style'] || $style_count < 2) ? '' : $style_select,
-		));
-
-		return 'stylechanger_side.html';
+		parse_str($url_parts['query'], $query_params);
 	}
+
+	$sql = 'SELECT style_id, style_name
+		FROM ' . STYLES_TABLE . '
+		WHERE style_active = 1
+		ORDER BY LOWER(style_name) ASC';
+	$result = $this->db->sql_query($sql, 3600);
+
+	while ($row = $this->db->sql_fetchrow($result))
+	{
+		// Keep the current page and replace the style parameter
+		$query_params['style'] = (int) $row['style_id'];
+
+		$url = $current_path . '?' . http_build_query($query_params);
+
+		++$style_count;
+
+		$style_select .= '<option value="' . htmlentities($url, ENT_QUOTES) . '"' .
+			($row['style_id'] == $this->user->style['style_id'] ? ' selected' : '') .
+			'>' . utf8_htmlspecialchars($row['style_name']) . '</option>';
+	}
+
+	$this->db->sql_freeresult($result);
+
+	if (strlen($style_select))
+	{
+		$this->template->assign_var('STYLE_SELECT', $style_select);
+	}
+
+	// Assign specific vars
+	$this->template->assign_vars([
+		'S_STYLE_OPTIONS'	=> ($this->config['override_user_style'] || $style_count < 2) ? '' : $style_select,
+	]);
+
+	return 'stylechanger_side.html';
+}
 
 	/**
 	* {@inheritdoc}
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'BOARD_STYLE',
-			'vars'	=> array(),
-		);
+			'vars'	=> [],
+		];
 	}
 }

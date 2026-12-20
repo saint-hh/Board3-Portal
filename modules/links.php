@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -116,13 +116,13 @@ class links extends module_base
 		// get user's groups
 		$groups_ary = get_user_groups();
 
-		$this->template->assign_block_vars('portal_links', array('MODULE_ID' => $module_id));
+		$this->template->assign_block_vars('portal_links', ['MODULE_ID' => $module_id]);
 
 		for ($i = 0; $i < sizeof($links); $i++)
 		{
 			if ($links[$i]['type'] == self::LINK_INT)
 			{
-				$links[$i]['url'] = str_replace('&', '&amp;', $links[$i]['url']); // we need to do this in order to prevent XHTML validation errors
+				$links[$i]['url'] = str_replace('&amp;', '&', $links[$i]['url']); // we need to do this in order to prevent XHTML validation errors
 				$cur_url = append_sid($this->phpbb_root_path . $links[$i]['url']); // the user should know what kind of file it is
 			}
 			else
@@ -135,12 +135,12 @@ class links extends module_base
 
 			if (!empty($permission_check) || $links[$i]['permission'] == '')
 			{
-				$this->template->assign_block_vars('portal_links.links', array(
+				$this->template->assign_block_vars('portal_links.links', [
 					'LINK_TITLE'		=> (isset($this->user->lang[$links[$i]['title']])) ? $this->user->lang[$links[$i]['title']] : $links[$i]['title'],
 					'LINK_URL'			=> $cur_url,
 					'MODULE_ID'			=> $module_id,
 					'NEW_WINDOW'		=> ($links[$i]['type'] != self::LINK_INT && $this->config['board3_links_url_new_window_' . $module_id]) ? true : false,
-				));
+				]);
 			}
 		}
 
@@ -153,14 +153,14 @@ class links extends module_base
 	public function get_template_acp($module_id)
 	{
 		// do not remove this as it is needed in order to run manage_links
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_LINKS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'				=> 'ACP_PORTAL_LINKS',
-				'board3_links_' . $module_id	=> array('lang' => 'ACP_PORTAL_MENU_MANAGE', 'validate' => 'string',	'type' => 'custom',	'explain' => true, 'method' => 'manage_links', 'submit' => 'update_links'),
-				'board3_links_url_new_window_' . $module_id => array('lang' => 'ACP_PORTAL_LINKS_NEW_WINDOW', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => false),
-			),
-		);
+				'board3_links_' . $module_id	=> ['lang' => 'ACP_PORTAL_MENU_MANAGE', 'validate' => 'string',	'type' => 'custom',	'explain' => true, 'method' => 'manage_links', 'submit' => 'update_links'],
+				'board3_links_url_new_window_' . $module_id => ['lang' => 'ACP_PORTAL_LINKS_NEW_WINDOW', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true],
+			],
+		];
 	}
 
 	/**
@@ -168,36 +168,36 @@ class links extends module_base
 	*/
 	public function install($module_id)
 	{
-		$links = array();
+		$links = [];
 
-		$links_titles = array(
+		$links_titles = [
 			'Board3.de',
 			'phpBB.com',
-		);
+		];
 
-		$links_types = array(
+		$links_types = [
 			self::LINK_EXT,
 			self::LINK_EXT,
-		);
+		];
 
-		$links_urls = array(
+		$links_urls = [
 			'http://www.board3.de/',
 			'http://www.phpbb.com/',
-		);
+		];
 
-		$links_permissions = array(
+		$links_permissions = [
 			'',
 			'',
-		);
+		];
 
 		foreach ($links_urls as $i => $url)
 		{
-			$links[] = array(
+			$links[] = [
 				'title' 		=> $links_titles[$i],
 				'url'			=> $links_urls[$i],
 				'type'			=> $links_types[$i],
 				'permission'	=> $links_permissions[$i],
-			);
+			];
 		}
 
 		$board3_menu_array = json_encode($links);
@@ -213,18 +213,18 @@ class links extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_links_array_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . PORTAL_CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 
 		$db->sql_query($sql);
 
-		$del_config = array(
+		$del_config = [
 			'board3_links_' . $module_id,
 			'board3_links_url_new_window_' . $module_id
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);
@@ -261,11 +261,12 @@ class links extends module_base
 				}
 
 				$link_title = $this->request->variable('link_title', ' ', true);
+				$log_link_title = (isset($this->user->lang[$link_title])) ? $this->user->lang[$link_title] : $link_title;
 				$link_type = $this->request->variable('link_type', 2); // default to B3_LINK_EXT, no categories in Links block
 				$link_url = $this->request->variable('link_url', ' ', true);
 				$link_url = str_replace('&amp;', '&', $link_url);
-				$link_permission = $this->request->variable('permission-setting-link', array(0 => ''));
-				$groups_ary = array();
+				$link_permission = $this->request->variable('permission-setting-link', [0 => '']);
+				$groups_ary = [];
 
 				// get groups and check if the selected groups actually exist
 				$sql = 'SELECT group_id
@@ -297,26 +298,26 @@ class links extends module_base
 				{
 					$message = $this->user->lang['LINK_UPDATED'];
 
-					$links[$link_id] = array(
+					$links[$link_id] = [
 						'title' 		=> $link_title,
-						'url'			=> htmlspecialchars_decode($link_url),
+						'url'			=> htmlentities($link_url, ENT_QUOTES | ENT_SUBSTITUTE),
 						'type'			=> $link_type,
 						'permission'	=> $link_permissions,
-					);
+					];
 
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'], 'LOG_PORTAL_LINK_UPDATED', false, array($link_title));
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_LINK_UPDATED', false, [$log_link_title]);
 				}
 				else
 				{
 					$message = $this->user->lang['LINK_ADDED'];
 
-					$links[] = array(
+					$links[] = [
 						'title' 		=> $link_title,
-						'url'			=> htmlspecialchars_decode($link_url),
+						'url'			=> htmlentities($link_url, ENT_QUOTES | ENT_SUBSTITUTE),
 						'type'			=> $link_type,
 						'permission'	=> $link_permissions,
-					);
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'],'LOG_PORTAL_LINK_ADDED', false, array($link_title));
+					];
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip,'LOG_PORTAL_LINK_ADDED', false, [$log_link_title]);
 				}
 
 				$board3_links_array = json_encode($links);
@@ -329,7 +330,7 @@ class links extends module_base
 			// Delete link
 			case 'delete':
 
-				if (!isset($link_id) && $link_id >= sizeof($links))
+				if (!isset($links[$link_id]))
 				{
 					trigger_error($this->user->lang['MUST_SELECT_LINK'] . adm_back_link($u_action), E_USER_WARNING);
 				}
@@ -337,6 +338,7 @@ class links extends module_base
 				if (confirm_box(true))
 				{
 					$cur_link_title = $links[$link_id]['title'];
+					$log_link_title = (isset($this->user->lang[$cur_link_title])) ? $this->user->lang[$cur_link_title] : $cur_link_title;
 					// delete the selected link and reset the array numbering afterwards
 					array_splice($links, $link_id, 1);
 					$links = array_merge($links);
@@ -344,14 +346,14 @@ class links extends module_base
 					$board3_links_array = json_encode($links);
 					set_portal_config('board3_links_array_' . $module_id, $board3_links_array);
 
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'], 'LOG_PORTAL_LINK_REMOVED', false, array($cur_link_title));
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_LINK_REMOVED', false, [$log_link_title]);
 				}
 				else
 				{
-					confirm_box(false, $this->user->lang['CONFIRM_OPERATION'], build_hidden_fields(array(
+					confirm_box(false, $this->user->lang['CONFIRM_OPERATION'], build_hidden_fields([
 						'link_id'	=> $link_id,
 						'action'	=> 'delete',
-					)));
+					]));
 				}
 
 			break;
@@ -360,7 +362,7 @@ class links extends module_base
 			case 'move_up':
 			case 'move_down':
 
-				if (!isset($link_id) && $link_id >= sizeof($links))
+				if (!isset($links[$link_id]))
 				{
 					trigger_error($this->user->lang['MUST_SELECT_LINK'] . adm_back_link($u_action), E_USER_WARNING);
 				}
@@ -379,20 +381,20 @@ class links extends module_base
 				$switch_order_id = ($action == 'move_down') ? $link_id + 1 : $link_id - 1;
 
 				// back up the info of the link we want to move
-				$cur_link = array(
+				$cur_link = [
 					'title' 		=> $links[$link_id]['title'],
 					'url'			=> $links[$link_id]['url'],
 					'type'			=> $links[$link_id]['type'],
 					'permission'	=> $links[$link_id]['permission'],
-				);
+				];
 
 				// move the info of the links we replace in the order
-				$links[$link_id] = array(
+				$links[$link_id] = [
 					'title'			=> $links[$switch_order_id]['title'],
 					'url'			=> $links[$switch_order_id]['url'],
 					'type'			=> $links[$switch_order_id]['type'],
 					'permission'	=> $links[$switch_order_id]['permission'],
-				);
+				];
 
 				// insert the info of the moved link
 				$links[$switch_order_id] = $cur_link;
@@ -405,16 +407,16 @@ class links extends module_base
 			// Edit or add menu item
 			case 'edit':
 			case 'add':
-				$this->template->assign_vars(array(
+				$this->template->assign_vars([
 					'LINK_TITLE'	=> (isset($links[$link_id]['title']) && $action != 'add') ? $links[$link_id]['title'] : '',
-					'LINK_URL'		=> (isset($links[$link_id]['url']) && $action != 'add') ? str_replace('&', '&amp;', $links[$link_id]['url']) : '',
+					'LINK_URL'		=> (isset($links[$link_id]['url']) && $action != 'add') ? str_replace('&amp;', '&', $links[$link_id]['url']) : '',
 
-					'S_EDIT'				=> true,
-					'S_LINK_IS_INT'			=> (isset($links[$link_id]['type']) && $links[$link_id]['type'] == self::LINK_INT) ? true : false,
+					'S_EDIT'		=> true,
+					'S_LINK_IS_INT'	=> (isset($links[$link_id]['type']) && $links[$link_id]['type'] == self::LINK_INT) ? true : false,
 					'LINK_ID'		=> $link_id,
-				));
+				]);
 
-				$groups_ary = (isset($links[$link_id]['permission'])) ? explode(',', $links[$link_id]['permission']) : array();
+				$groups_ary = (isset($links[$link_id]['permission'])) ? explode(',', $links[$link_id]['permission']) : [];
 
 				// get group info from database and assign the block vars
 				$sql = 'SELECT group_id, group_name 
@@ -423,11 +425,11 @@ class links extends module_base
 				$result = $this->db->sql_query($sql);
 				while ($row = $this->db->sql_fetchrow($result))
 				{
-					$this->template->assign_block_vars('permission_setting_link', array(
+					$this->template->assign_block_vars('permission_setting_link', [
 						'SELECTED'		=> (in_array($row['group_id'], $groups_ary)) ? true : false,
 						'GROUP_NAME'	=> (isset($this->user->lang['G_' . $row['group_name']])) ? $this->user->lang['G_' . $row['group_name']] : $row['group_name'],
 						'GROUP_ID'		=> $row['group_id'],
-					));
+					]);
 				}
 				$this->db->sql_freeresult($result);
 
@@ -436,15 +438,15 @@ class links extends module_base
 
 		for ($i = 0; $i < sizeof($links); $i++)
 		{
-			$this->template->assign_block_vars('links', array(
+			$this->template->assign_block_vars('links', [
 				'LINK_TITLE'	=> ($action != 'add') ? ((isset($this->user->lang[$links[$i]['title']])) ? $this->user->lang[$links[$i]['title']] : $links[$i]['title']) : '',
-				'LINK_URL'		=> ($action != 'add') ? str_replace('&', '&amp;', $links[$i]['url']) : '',
+				'LINK_URL'		=> ($action != 'add') ? str_replace('&amp;', '&', $links[$i]['url']) : '',
 
 				'U_EDIT'		=> $u_action . '&amp;action=edit&amp;id=' . $i,
 				'U_DELETE'		=> $u_action . '&amp;action=delete&amp;id=' . $i,
 				'U_MOVE_UP'		=> $u_action . '&amp;action=move_up&amp;id=' . $i,
 				'U_MOVE_DOWN'	=> $u_action . '&amp;action=move_down&amp;id=' . $i,
-			));
+			]);
 		}
 	}
 

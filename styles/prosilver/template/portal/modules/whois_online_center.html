@@ -1,10 +1,34 @@
-{$C_BLOCK_H_L}<!-- IF U_VIEWONLINE --><a href="{U_VIEWONLINE}">{$TITLE}</a><!-- ELSE -->{$TITLE}<!-- ENDIF -->{$C_BLOCK_H_R}
-	<ul class="topiclist bg1">
-		<li><dl><dt></dt>
-			<dd class="portal-whois-online-content portal-responsive-show">
-				<p>{TOTAL_USERS_ONLINE} ({L_ONLINE_EXPLAIN})<br />{RECORD_USERS}<br /> <br />{LOGGED_IN_USER_LIST}
-				<!-- IF PORTAL_LEGEND --><br /><em>{L_LEGEND}{L_COLON} {PORTAL_LEGEND}</em><!-- ENDIF --></p>
-			</dd>
-		</dl></li>
-	</ul>
-{$C_BLOCK_F_L}{$C_BLOCK_F_R}
+{% if S_DISPLAY_ONLINE_LIST %}
+	{{ definition.C_BLOCK_H_L }}
+		{% if definition.S_BLOCK_ICON %}
+			{% if definition.FA_ENABLED %}
+				<i class="icon b3p-icon fa {{ definition.FA_ICON }}" style="font-size: {{ definition.FA_SIZE }}px;" aria-hidden="true"></i>
+			{% else %}
+				<img src="{{ definition.IMAGE_SRC }}" width="{{ definition.IMAGE_WIDTH }}" height="{{ definition.IMAGE_HEIGHT }}" alt="">
+			{% endif %}
+		{% endif %}
+
+		{% if U_VIEWONLINE %}
+			<a href="{{ U_VIEWONLINE }}">{{ definition.TITLE }}</a>
+		{% else %}
+			{{ definition.TITLE }}
+		{% endif %}
+	{{ definition.C_BLOCK_H_R }}
+
+		<ul class="topiclist bg1">
+			<li>
+				<dl>
+					<dt></dt>
+					<dd class="portal-whois-online-content portal-responsive-show">
+						<p>{{ TOTAL_USERS_ONLINE }} ({{ lang('ONLINE_EXPLAIN') }})<br>{{ RECORD_USERS }}<br>
+							{% if U_VIEWONLINE %}
+								<br>{{ LOGGED_IN_USER_LIST }}
+								{% if PORTAL_LEGEND %}<br><em>{{ lang('LEGEND') }}{{ lang('COLON') }} {{ PORTAL_LEGEND }}</em>{% endif %}
+							{% endif %}
+						</p>
+					</dd>
+				</dl>
+			</li>
+		</ul>
+	{{ definition.C_BLOCK_F_L }}{{ definition.C_BLOCK_F_R }}
+{% endif %}

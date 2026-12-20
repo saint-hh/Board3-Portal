@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2014 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -46,6 +46,9 @@ class fetch_posts
 	* @var \phpbb\user
 	*/
 	protected $user;
+
+	/** @var \phpbb\language\language */
+	protected $language;
 
 	/**
 	* SQL Query where constraint
@@ -99,21 +102,31 @@ class fetch_posts
 	* Constructor
 	* NOTE: The parameters of this method must match in order and type with
 	* the dependencies defined in the services.yml file for this service.
-	* @param \phpbb\auth\auth			$auth	phpBB auth object
-	* @param \phpbb\cache\driver			$cache	phpBB cache driver
-	* @param \phpbb\config\config			$config	phpBB config
-	* @param \phpbb\db\driver_interface		$db	phpBB database driver
-	* @param \board3\portal\includes\modules_helper	$modules_helper Board3 modules helper
-	* @param \phpbb\user				$user	phpBB user object
+	* @param \phpbb\auth\auth						$auth			phpBB auth object
+	* @param \phpbb\cache\driver					$cache			phpBB cache driver
+	* @param \phpbb\config\config					$config			phpBB config
+	* @param \phpbb\db\driver_interface				$db				phpBB database driver
+	* @param \board3\portal\includes\modules_helper	$modules_helper	Board3 modules helper
+	* @param \phpbb\user							$user			phpBB user object
+	* @param \phpbb\language\language				$language		Language
 	*/
-	public function __construct($auth, $cache, $config, $db, $modules_helper, $user)
+	public function __construct(
+		$auth,
+		$cache,
+		$config,
+		$db,
+		$modules_helper,
+		$user,
+		$language,
+	)
 	{
-		$this->auth = $auth;
-		$this->cache = $cache;
-		$this->config = $config;
-		$this->db = $db;
-		$this->modules_helper = $modules_helper;
-		$this->user = $user;
+		$this->auth				= $auth;
+		$this->cache			= $cache;
+		$this->config			= $config;
+		$this->db				= $db;
+		$this->modules_helper	= $modules_helper;
+		$this->user				= $user;
+		$this->language			= $language;
 	}
 
 	/**
@@ -133,10 +146,10 @@ class fetch_posts
 	*/
 	public function get_posts($forum_from, $permissions, $number_of_posts, $text_length, $time, $type, $start = 0, $invert = false)
 	{
-		$posts = array();
+		$posts = [];
 		$post_time = $this->get_setting_based_data($time == 0, '', 'AND t.topic_time > ' . (time() - (int) $time * 86400));
-		$forum_from = $this->get_setting_based_data(strpos($forum_from, ',') !== false, explode(',', $forum_from), $this->get_setting_based_data($forum_from != '', array($forum_from), array()));
-		$topic_icons = array(0);
+		$forum_from = $this->get_setting_based_data(strpos($forum_from, ',') !== false, explode(',', $forum_from), $this->get_setting_based_data($forum_from != '', [$forum_from], []));
+		$topic_icons = [0];
 		$have_icons = 0;
 		$this->global_id = 0;
 		$this->type = $type;
@@ -148,7 +161,7 @@ class fetch_posts
 		// Set forums that should be excluded or included
 		if (!$this->set_forum_constraints($forum_from, $disallow_access, $invert))
 		{
-			return array();
+			return [];
 		}
 
 		// Get SQL constraints
@@ -157,7 +170,7 @@ class fetch_posts
 		// Get global forum ID for announcements
 		if (!$this->get_global_id())
 		{
-			return array();
+			return [];
 		}
 
 		$result = $this->run_sql_query($post_time, $number_of_posts, $start);
@@ -177,7 +190,7 @@ class fetch_posts
 
 		if ($this->global_id < 1)
 		{
-			return array();
+			return [];
 		}
 		else
 		{
@@ -196,7 +209,7 @@ class fetch_posts
 	*/
 	protected function run_sql_query($post_time, $number_of_posts, $start)
 	{
-		$sql_array = array(
+		$sql_array = [
 			'SELECT' => 't.forum_id,
 				t.topic_id,
 				t.topic_last_post_id,
@@ -233,44 +246,44 @@ class fetch_posts
 				p.bbcode_uid,
 				f.forum_name,
 				f.enable_icons',
-			'FROM' => array(
+			'FROM' => [
 				TOPICS_TABLE => 't',
-			),
-			'LEFT_JOIN' => array(
-				array(
-					'FROM' => array(USERS_TABLE => 'u'),
+			],
+			'LEFT_JOIN' => [
+				[
+					'FROM' => [USERS_TABLE => 'u'],
 					'ON' => $this->user_link,
-				),
-				array(
-					'FROM' => array(FORUMS_TABLE => 'f'),
+				],
+				[
+					'FROM' => [FORUMS_TABLE => 'f'],
 					'ON' => 't.forum_id=f.forum_id',
-				),
-				array(
-					'FROM' => array(POSTS_TABLE => 'p'),
+				],
+				[
+					'FROM' => [POSTS_TABLE => 'p'],
 					'ON' => $this->post_link,
-				),
-			),
+				],
+			],
 			'WHERE' => $this->topic_type . '
-					' . $post_time . '
+					' . $this->db->sql_escape($post_time) . '
 					AND t.topic_status <> ' . ITEM_MOVED . '
 					AND t.topic_visibility = 1
 					AND t.topic_moved_id = 0
 					' . $this->where_string,
 			'ORDER_BY' => $this->topic_order,
-		);
+		];
 
-		$sql_array['LEFT_JOIN'][] = array('FROM' => array(TOPICS_POSTED_TABLE => 'tp'), 'ON' => 'tp.topic_id = t.topic_id AND tp.user_id = ' . $this->user->data['user_id']);
+		$sql_array['LEFT_JOIN'][] = ['FROM' => [TOPICS_POSTED_TABLE => 'tp'], 'ON' => 'tp.topic_id = t.topic_id AND tp.user_id = ' . $this->user->data['user_id']];
 		$sql_array['SELECT'] .= ', tp.topic_posted';
 		$sql = $this->db->sql_build_query('SELECT', $sql_array);
 
 		// Cache queries for 30 seconds
 		if ($number_of_posts != 0)
 		{
-			$result = $this->db->sql_query_limit($sql, $number_of_posts, $start, 30);
+			$result = $this->db->sql_query_limit($sql, $number_of_posts, $start, 10);
 		}
 		else
 		{
-			$result = $this->db->sql_query($sql, 30);
+			$result = $this->db->sql_query($sql, 15);
 		}
 
 		return $result;
@@ -288,7 +301,7 @@ class fetch_posts
 	 */
 	public function fill_posts_array($row, $text_length, $i, &$have_icons, &$posts, &$topic_icons)
 	{
-		$update_count = array();
+		$update_count = [];
 
 		// Get attachments
 		$attachments = $this->get_post_attachments($row);
@@ -314,7 +327,7 @@ class fetch_posts
 		$topic_icons[] = $row['enable_icons'];
 		$have_icons = $this->get_setting_based_data($row['icon_id'], 1, $have_icons);
 
-		$posts[$i] = array_merge($posts[$i], array(
+		$posts[$i] = array_merge($posts[$i], [
 			'post_text'				=> ap_validate($message),
 			'topic_id'				=> $row['topic_id'],
 			'topic_last_post_id'	=> $row['topic_last_post_id'],
@@ -338,8 +351,8 @@ class fetch_posts
 			'attachment'			=> $this->get_setting_based_data($row['topic_attachment'], true, false),
 			'topic_views'			=> $row['topic_views'],
 			'forum_name'			=> $row['forum_name'],
-			'attachments'			=> $this->get_setting_based_data($attachments, $attachments, array()),
-		));
+			'attachments'			=> $this->get_setting_based_data($attachments, $attachments, []),
+		]);
 		$posts['global_id'] = $this->global_id;
 	}
 
@@ -365,7 +378,7 @@ class fetch_posts
 
 			default:
 				// Method was called with unsupported type
-				throw new \InvalidArgumentexception($this->user->lang('B3P_WRONG_METHOD_CALL', __FUNCTION__));
+				throw new \InvalidArgumentexception($this->language->lang('B3P_WRONG_METHOD_CALL', __FUNCTION__));
 		}
 	}
 
@@ -377,7 +390,7 @@ class fetch_posts
 	protected function get_announcements_constraints()
 	{
 		$this->topic_type = '((t.topic_type = ' . POST_ANNOUNCE . ') OR (t.topic_type = ' . POST_GLOBAL . '))';
-		$this->where_string = (strlen($this->where_string) > 0) ? 'AND (t.forum_id = 0 OR (' . trim(substr($this->where_string, 0, -4)) . '))' : '';
+		$this->where_string = (strlen($this->where_string) > 0) ? 'AND (t.forum_id = 0 OR (' . trim(substr($this->where_string, 0, -4), " \n\r\t\v\x00") . '))' : '';
 		$this->user_link = 't.topic_poster = u.user_id';
 		$this->post_link = 't.topic_first_post_id = p.post_id';
 		$this->topic_order = 't.topic_time DESC';
@@ -391,7 +404,7 @@ class fetch_posts
 	protected function get_news_constraints()
 	{
 		$this->topic_type = 't.topic_type = ' . POST_NORMAL;
-		$this->where_string = (strlen($this->where_string) > 0) ? 'AND (' . trim(substr($this->where_string, 0, -4)) . ')' : '';
+		$this->where_string = (strlen($this->where_string) > 0) ? 'AND (' . trim(substr($this->where_string, 0, -4), " \n\r\t\v\x00") . ')' : '';
 		$this->user_link = $this->get_setting_based_data($this->config['board3_news_style_' . $this->module_id], 't.topic_poster = u.user_id', $this->get_setting_based_data($this->config['board3_news_show_last_' . $this->module_id], 't.topic_last_poster_id = u.user_id', 't.topic_poster = u.user_id')) ;
 		$this->post_link = $this->get_setting_based_data($this->config['board3_news_style_' . $this->module_id], 't.topic_first_post_id = p.post_id', $this->get_setting_based_data($this->config['board3_news_show_last_' . $this->module_id], 't.topic_last_post_id = p.post_id', 't.topic_first_post_id = p.post_id'));
 		$this->topic_order = $this->get_setting_based_data($this->config['board3_news_show_last_' . $this->module_id], 't.topic_last_post_time DESC', 't.topic_time DESC');
@@ -581,7 +594,7 @@ class fetch_posts
 	 */
 	protected function get_post_attachments($row)
 	{
-		$attachments = array();
+		$attachments = [];
 
 		if ($this->user_can_download($row['forum_id']) && $this->assert_all_true($this->config['allow_attachments'], $row['post_id'], $row['post_attachment']))
 		{
@@ -628,13 +641,13 @@ class fetch_posts
 	{
 		if ($text_length > 0 && (strlen($row['post_text']) > $text_length))
 		{
-			$message = str_replace(array("\n", "\r"), array('<br />', "\n"), $row['post_text']);
+			$message = str_replace(["\n", "\r"], ['<br>', "\n"], $row['post_text']);
 			$message = $this->shorten_message($message, $row['bbcode_uid'], $text_length);
 			$posts_striped = true;
 		}
 		else
 		{
-			$message = str_replace("\n", '<br/> ', $row['post_text']);
+			$message = str_replace("\n", "\r", $row['post_text']);
 		}
 
 		return $message;
@@ -651,10 +664,11 @@ class fetch_posts
 	 */
 	public function shorten_message($message, $bbcode_uid, $length)
 	{
-		if (class_exists('\Nickvergessen\TrimMessage\TrimMessage'))
+		if (class_exists('\Marc1706\TextShortener\Shortener'))
 		{
-			$trim = new \Nickvergessen\TrimMessage\TrimMessage($message, $bbcode_uid, $length);
-			$message = $trim->message();
+			$trim = new \Marc1706\TextShortener\Shortener();
+			$message = $trim->setText($message)
+				->shortenText($length);
 			unset($trim);
 		}
 

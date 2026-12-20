@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1 - Calendar
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4 - Calendar
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -17,7 +17,7 @@ if (!defined('IN_PHPBB'))
 
 if (empty($lang) || !is_array($lang))
 {
-	$lang = array();
+	$lang = [];
 }
 
 // DEVELOPERS PLEASE NOTE
@@ -31,7 +31,7 @@ if (empty($lang) || !is_array($lang))
 // You do not need this where single placeholders are used, e.g. 'Message %d' is fine
 // equally where a string contains only two placeholders which are used to wrap text
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
-$lang = array_merge($lang, array(
+$lang = array_merge($lang, [
 	'PORTAL_CALENDAR'		=> 'Kalender',
 	'VIEW_NEXT_MONTH'		=> 'nächster Monat',
 	'VIEW_PREVIOUS_MONTH'	=> 'voriger Monat',
@@ -44,8 +44,8 @@ $lang = array_merge($lang, array(
 	'UPCOMING_EVENTS'		=> 'Bevorstehende Veranstaltungen',
 	'NO_UPCOMING_EVENTS'	=> 'Keine bevorstehenden Veranstaltungen',
 
-	'mini_cal'	=> array(
-		'day'	=> array(
+	'mini_cal'	=> [
+		'day'	=> [
 			'1'	=> 'So',
 			'2'	=> 'Mo',
 			'3'	=> 'Di',
@@ -53,9 +53,9 @@ $lang = array_merge($lang, array(
 			'5'	=> 'Do',
 			'6'	=> 'Fr',
 			'7'	=> 'Sa',
-		),
+		],
 
-		'month'	=> array(
+		'month'	=> [
 			'1'	=> 'Jan.',
 			'2'	=> 'Feb.',
 			'3'	=> 'Mär.',
@@ -68,9 +68,9 @@ $lang = array_merge($lang, array(
 			'10'=> 'Okt.',
 			'11'=> 'Nov.',
 			'12'=> 'Dez.',
-		),
+		],
 
-		'long_month'=> array(
+		'long_month'=> [
 			'1'	=> 'Januar',
 			'2'	=> 'Februar',
 			'3'	=> 'März',
@@ -83,8 +83,8 @@ $lang = array_merge($lang, array(
 			'10'=> 'Oktober',
 			'11'=> 'November',
 			'12'=> 'Dezember',
-		),
-	),
+		],
+	],
 
 	// ACP
 	'ACP_PORTAL_CALENDAR'					=> 'Kalender Einstellungen',
@@ -110,7 +110,7 @@ $lang = array_merge($lang, array(
 	'EVENT_TITLE'							=> 'Titel der Veranstaltung',
 	'EVENT_DESC'							=> 'Beschreibung',
 	'EVENT_LINK'							=> 'Link zur Veranstaltung',
-	'EVENT_LINK_EXP'						=> 'Gebe den Link zu einem Thema oder einer Website mit der Ankündigung oder dem Diskussionsthema der Veranstaltung ein.',
+	'EVENT_LINK_EXP'						=> 'Gebe hier den Link zu einem Thema oder einer Website mit der Ankündigung oder dem Diskussionsthema der Veranstaltung ein.',
 	'NO_EVENTS'								=> 'Keine Veranstaltungen',
 	'ACP_PORTAL_CALENDAR_START_INCORRECT'	=> 'Die eingegebene Start-Zeit ist nicht korrekt. Bitte folge genau den Anweisungen.',
 	'ACP_PORTAL_CALENDAR_END_INCORRECT'		=> 'Die eingegebene End-Zeit ist nicht korrekt. Bitte folge genau den Anweisungen.',
@@ -118,14 +118,14 @@ $lang = array_merge($lang, array(
 	'ACP_PORTAL_EVENT_START_DATE'			=> 'Start-Datum der Veranstaltung',
 	'ACP_PORTAL_EVENT_START_DATE_EXP'		=> 'Gebe das Datum und Uhrzeit ein, zu der die Veranstaltung beginnt. Datum und Uhrzeit sollten in einem ähnlichen Format sein: TT.MM.JJJJ SS:MM',
 	'ACP_PORTAL_EVENT_END_DATE'				=> 'End-Datum der Veranstaltung',
-	'ACP_PORTAL_EVENT_END_DATE_EXP'			=> 'Gebe das Datum und Uhrzeit ein, zu der die Veranstaltung endet. Datum und Uhrzeit sollten in einem ähnlichen Format sein: TT.MM.JJJJ',
+	'ACP_PORTAL_EVENT_END_DATE_EXP'			=> 'Gebe das Datum und Uhrzeit ein, zu der die Veranstaltung endet. Datum und Uhrzeit sollten in einem ähnlichen Format sein: TT.MM.JJJJ SS:MM',
 	'ACP_PORTAL_CALENDAR_EVENT_START_FIRST'	=> 'Das Ende der Veranstaltung muss nach dem Beginn der Veranstaltung liegen.',
 	'ACP_PORTAL_CALENDAR_PERMISSION'		=> 'Berechtigungen für die Veranstaltung',
-	'ACP_PORTAL_CALENDAR_PERMISSION_EXP'	=> 'Wähle die Gruppen aus, denen es erlaubt sein soll die Veranstaltung zu sehen. Falls alle Benutzer die Veranstaltung sehen sollen, dann wähle nichts aus.<br />Wähle mehrere Gruppen aus/ab, indem du beim Klicken die <samp>Strg</samp>-Taste drückst.',
+	'ACP_PORTAL_CALENDAR_PERMISSION_EXP'	=> 'Wähle die Gruppen aus, denen es erlaubt sein soll die Veranstaltung zu sehen. Falls alle Benutzer die Veranstaltung sehen sollen, dann wähle nichts aus.<br>Wähle mehrere Gruppen aus/ab, indem du beim Klicken die <samp>Strg</samp>-Taste drückst.',
 	'PORTAL_EVENTS_URL_NEW_WINDOW'			=> 'Öffne externe Veranstaltungsverknüpfungen in einem neuen Fenster',
 
 	// Logs
-	'LOG_PORTAL_EVENT_UPDATED'				=> '<strong>Veranstaltung aktualisiert</strong><br />&raquo; %s',
-	'LOG_PORTAL_EVENT_ADDED'				=> '<strong>Veranstaltung hinzugefügt</strong><br />&raquo; %s',
-	'LOG_PORTAL_EVENT_REMOVED'				=> '<strong>Veranstaltung entfernt</strong><br />&raquo; %s',
-));
+	'LOG_PORTAL_EVENT_UPDATED'				=> '<strong>Veranstaltung aktualisiert</strong><br>&raquo; %s',
+	'LOG_PORTAL_EVENT_ADDED'				=> '<strong>Veranstaltung hinzugefügt</strong><br>&raquo; %s',
+	'LOG_PORTAL_EVENT_REMOVED'				=> '<strong>Veranstaltung entfernt</strong><br>&raquo; %s',
+]);

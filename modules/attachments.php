@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -115,18 +115,18 @@ class attachments extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_ATTACHMENTS_NUMBER_SETTINGS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'							=> 'ACP_PORTAL_ATTACHMENTS_NUMBER_SETTINGS',
-				'board3_attachments_number_' . $module_id			=> array('lang' => 'PORTAL_ATTACHMENTS_NUMBER'		 ,	'validate' => 'int',		'type' => 'text:3:3',		 'explain' => true),
-				'board3_attach_max_length_' . $module_id			=> array('lang' => 'PORTAL_ATTACHMENTS_MAX_LENGTH'		 ,	'validate' => 'int',		'type' => 'text:3:3',		 'explain' => true),
-				'board3_attachments_forum_ids_' . $module_id		=> array('lang' => 'PORTAL_ATTACHMENTS_FORUM_IDS',	'validate' => 'string',		'type' => 'custom',	'explain' => true,	'method' => array('board3.portal.modules_helper', 'generate_forum_select'), 'submit' => array('board3.portal.modules_helper', 'store_selected_forums')),
-				'board3_attachments_forum_exclude_' . $module_id	=> array('lang' => 'PORTAL_ATTACHMENTS_FORUM_EXCLUDE', 'validate' => 'bool', 'type' => 'radio:yes_no',	 'explain' => true),
-				'board3_attachments_filetype_' . $module_id			=> array('lang' => 'PORTAL_ATTACHMENTS_FILETYPE',	'validate' => 'string', 	'type' => 'custom',	'explain' => true,	'method' => 'select_filetype', 'submit' => 'store_filetypes'),
-				'board3_attachments_exclude_' . $module_id			=> array('lang' => 'PORTAL_ATTACHMENTS_EXCLUDE', 	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-			),
-		);
+				'board3_attachments_number_' . $module_id			=> ['lang' => 'PORTAL_ATTACHMENTS_NUMBER' ,			'validate' => 'int',		'type' => 'number:0:999',		'explain' => true],
+				'board3_attach_max_length_' . $module_id			=> ['lang' => 'PORTAL_ATTACHMENTS_MAX_LENGTH',		'validate' => 'int',		'type' => 'number:0:999',		'explain' => true],
+				'board3_attachments_forum_ids_' . $module_id		=> ['lang' => 'PORTAL_ATTACHMENTS_FORUM_IDS',		'validate' => 'string',		'type' => 'custom',				'explain' => true,	'method' => ['board3.portal.modules_helper', 'generate_forum_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_forums']],
+				'board3_attachments_forum_exclude_' . $module_id	=> ['lang' => 'PORTAL_ATTACHMENTS_FORUM_EXCLUDE',	'validate' => 'bool',		'type' => 'radio:yes_no',		'explain' => true],
+				'board3_attachments_filetype_' . $module_id			=> ['lang' => 'PORTAL_ATTACHMENTS_FILETYPE',		'validate' => 'string', 	'type' => 'custom',				'explain' => true,	'method' => 'select_filetype', 'submit' => 'store_filetypes'],
+				'board3_attachments_exclude_' . $module_id			=> ['lang' => 'PORTAL_ATTACHMENTS_EXCLUDE', 		'validate' => 'bool',		'type' => 'radio:yes_no',		'explain' => true],
+			],
+		];
 	}
 
 	/**
@@ -148,14 +148,14 @@ class attachments extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_attachments_number_' . $module_id,
 			'board3_attach_max_length_' . $module_id,
 			'board3_attachments_forum_ids_' . $module_id,
 			'board3_attachments_forum_exclude_' . $module_id,
 			'board3_attachments_filetype_' . $module_id,
 			'board3_attachments_exclude_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);
@@ -172,7 +172,7 @@ class attachments extends module_base
 	*/
 	public function select_filetype($value, $key, $module_id)
 	{
-		$extensions = array();
+		$extensions = [];
 
 		// Get extensions
 		$sql = 'SELECT *
@@ -182,10 +182,10 @@ class attachments extends module_base
 
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			$extensions[] = array(
+			$extensions[] = [
 				'value'	=> $row['extension'],
 				'title'	=> $row['extension'],
-			);
+			];
 		}
 		$this->db->sql_freeresult($result);
 
@@ -205,7 +205,7 @@ class attachments extends module_base
 	public function store_filetypes($key, $module_id)
 	{
 		// Get selected extensions
-		$values = $this->request->variable($key, array(0 => ''));
+		$values = $this->request->variable($key, [0 => '']);
 
 		$filetypes = implode(',', $values);
 
@@ -225,15 +225,14 @@ class attachments extends module_base
 	protected function parse_template($module_id, $type)
 	{
 		$attach_forums = false;
-		$where = '';
 
 		// Get filetypes and put them into an array
 		$filetypes = $this->get_selected_filetypes($module_id);
 
 		if ($this->config['board3_attachments_forum_ids_' . $module_id] !== '')
 		{
-			$attach_forums_config = (strpos($this->config['board3_attachments_forum_ids_' . $module_id], ',') !== false) ? explode(',', $this->config['board3_attachments_forum_ids_' . $module_id]) : array($this->config['board3_attachments_forum_ids_' . $module_id]);
-			$forum_list =  array_unique(array_keys($this->auth->acl_getf('f_read', true)));
+			$attach_forums_config = (strpos($this->config['board3_attachments_forum_ids_' . $module_id], ',') !== false) ? explode(',', $this->config['board3_attachments_forum_ids_' . $module_id]) : [$this->config['board3_attachments_forum_ids_' . $module_id]];
+			$forum_list =  $this->helper->get_readable_forums();
 
 			if ($this->config['board3_attachments_forum_exclude_' . $module_id])
 			{
@@ -246,43 +245,45 @@ class attachments extends module_base
 		}
 		else
 		{
-			$forum_list =  array_unique(array_keys($this->auth->acl_getf('f_read', true)));
+			$forum_list =  $this->helper->get_readable_forums();
 		}
 
 		if (sizeof($forum_list))
 		{
 			$attach_forums = true;
-			$where = 'AND ' . $this->db->sql_in_set('t.forum_id', $forum_list);
-		}
-
-		if (sizeof($filetypes))
-		{
-			if ($this->config['board3_attachments_exclude_' . $module_id])
-			{
-				$where .= ' AND ' . $this->db->sql_in_set('a.extension', $filetypes, true);
-			}
-			else
-			{
-				$where .= ' AND ' . $this->db->sql_in_set('a.extension', $filetypes);
-			}
 		}
 
 		if ($attach_forums === true)
 		{
-			// Just grab all attachment info from database
 			$sql = 'SELECT
 						a.*,
 						t.forum_id
 					FROM
 						' . ATTACHMENTS_TABLE . ' a,
-						' . TOPICS_TABLE . ' t
+						' . TOPICS_TABLE . ' t,
+						' . POSTS_TABLE . ' p
 					WHERE
 						a.topic_id <> 0
 						AND a.topic_id = t.topic_id
-						' . $where . '
-					ORDER BY
+						AND a.post_msg_id = p.post_id
+						AND a.in_message = 0
+						AND t.topic_visibility = ' . ITEM_APPROVED . '
+						AND p.post_visibility = ' . ITEM_APPROVED;
+
+			// Forum filter
+			$sql .= ' AND ' . $this->db->sql_in_set('t.forum_id', $forum_list);
+
+			// Filetype filter
+			if (sizeof($filetypes))
+			{
+				$exclude = !empty($this->config['board3_attachments_exclude_' . $module_id]);
+
+				$sql .= ' AND ' . $this->db->sql_in_set('a.extension', $filetypes, $exclude);
+			}
+
+			$sql .= ' ORDER BY
 						filetime ' . ((!$this->config['display_order']) ? 'DESC' : 'ASC') . ', post_msg_id ASC';
-			$result = $this->db->sql_query_limit($sql, $this->config['board3_attachments_number_' . $module_id], 0, 600);
+			$result = $this->db->sql_query_limit($sql, $this->config['board3_attachments_number_' . $module_id], 0);
 
 			while ($row = $this->db->sql_fetchrow($result))
 			{
@@ -292,7 +293,7 @@ class attachments extends module_base
 				$raw_filename = utf8_substr($row['real_filename'], 0, strrpos($row['real_filename'], '.'));
 				$replace = character_limit($raw_filename, $this->config['board3_attach_max_length_' . $module_id]);
 
-				$this->template->assign_block_vars('attach_' . $type, array(
+				$this->template->assign_block_vars('attach_' . $type, [
 					'FILESIZE'			=> $row['filesize'] . ' ' . $size_lang,
 					'FILETIME'			=> $this->user->format_date($row['filetime']),
 					'DOWNLOAD_COUNT'	=> (int) $row['download_count'], // grab downloads count
@@ -304,7 +305,7 @@ class attachments extends module_base
 					'POST_MSG_ID'		=> $row['post_msg_id'], // grab post ID to redirect to post
 					'U_FILE'			=> append_sid($this->phpbb_root_path . 'download/file.' . $this->php_ext, 'id=' . $row['attach_id']),
 					'U_TOPIC'			=> append_sid($this->phpbb_root_path . 'viewtopic.' . $this->php_ext, 'p='.$row['post_msg_id'].'#p'.$row['post_msg_id']),
-				));
+				]);
 			}
 			$this->db->sql_freeresult($result);
 
@@ -327,7 +328,7 @@ class attachments extends module_base
 	*/
 	protected function get_selected_filetypes($module_id)
 	{
-		$selected = array();
+		$selected = [];
 		if (isset($this->config['board3_attachments_filetype_' . $module_id]) && strlen($this->config['board3_attachments_filetype_' . $module_id]) > 0)
 		{
 			$selected = explode(',', $this->config['board3_attachments_filetype_' . $module_id]);

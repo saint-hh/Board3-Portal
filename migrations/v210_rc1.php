@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2014 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -11,18 +11,18 @@ namespace board3\portal\migrations;
 
 class v210_rc1 extends \phpbb\db\migration\migration
 {
-	static public function depends_on()
+	public static function depends_on()
 	{
-		return array('\board3\portal\migrations\v210_beta1');
+		return ['\board3\portal\migrations\v210_beta1'];
 	}
 
 	public function update_data()
 	{
-		return array(
-			array('config.remove', array('board3_phpbb_menu')),
-			array('config.update', array('board3_portal_version', '2.1.0-rc1')),
-			array('custom', array(array($this, 'add_clock_setting'))),
-		);
+		return [
+			['config.remove', ['board3_phpbb_menu']],
+			['config.update', ['board3_portal_version', '2.1.0-rc1']],
+			['custom', [[$this, 'add_clock_setting']]],
+		];
 	}
 
 	/**

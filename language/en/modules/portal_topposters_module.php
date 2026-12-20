@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1 - Topposters
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4 - Topposters
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -17,7 +17,7 @@ if (!defined('IN_PHPBB'))
 
 if (empty($lang) || !is_array($lang))
 {
-	$lang = array();
+	$lang = [];
 }
 
 // DEVELOPERS PLEASE NOTE
@@ -31,11 +31,11 @@ if (empty($lang) || !is_array($lang))
 // You do not need this where single placeholders are used, e.g. 'Message %d' is fine
 // equally where a string contains only two placeholders which are used to wrap text
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
-$lang = array_merge($lang, array(
-	'TOPPOSTERS'					=> 'Top Posters',
-	'TOPPOSTERS_CONFIG'				=> 'Top Poster settings',
+$lang = array_merge($lang, [
+	'TOPPOSTERS'			=> 'Top Posters',
+	'TOPPOSTERS_CONFIG'		=> 'Top Poster settings',
 
 	// ACP
-	'NUM_TOPPOSTERS'				=> 'Number of Top Posters',
-	'NUM_TOPPOSTERS_EXP'			=> 'Enter how many users should be displayed in the top posters block.',
-));
+	'NUM_TOPPOSTERS'		=> 'Number of Top Posters',
+	'NUM_TOPPOSTERS_EXP'	=> 'Enter how many users should be displayed in the top posters block.',
+]);

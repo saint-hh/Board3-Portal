@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1 - Donation
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4 - Donation
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -17,7 +17,7 @@ if (!defined('IN_PHPBB'))
 
 if (empty($lang) || !is_array($lang))
 {
-	$lang = array();
+	$lang = [];
 }
 
 // DEVELOPERS PLEASE NOTE
@@ -31,37 +31,37 @@ if (empty($lang) || !is_array($lang))
 // You do not need this where single placeholders are used, e.g. 'Message %d' is fine
 // equally where a string contains only two placeholders which are used to wrap text
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
-$lang = array_merge($lang, array(
-	'DONATION' 					=> 'PayPal-Spenden',
-	'DONATION_TEXT'				=> 'ist eine Webseite ohne jedes Gewinninteresse. Jeder der dieses Projekt unterstützen möchte, kann dies mit einer kleinen PayPal-Spende tun, damit die Rechnungen für den Server, die Domain, etc. bezahlt werden können.',
-	'PAY_MSG'					=> 'Betrag bitte mit Punkt statt Komma trennen, z.B. 3.50',
-	'PAY_ITEM' 					=> 'Freiwillige Foren-Spende',
+$lang = array_merge($lang, [
+	'DONATION' 							=> 'PayPal-Spenden',
+	'DONATION_TEXT'						=> 'ist eine Webseite ohne jedes Gewinninteresse. Jeder der dieses Projekt unterstützen möchte, kann dies mit einer kleinen PayPal-Spende tun, damit die Rechnungen für den Server, die Domain, etc. bezahlt werden können.',
+	'PAY_MSG'							=> 'Betrag bitte mit Punkt statt Komma trennen, z.B. 3.50',
+	'PAY_ITEM'							=> 'Freiwillige Foren-Spende',
 
-	'AUD'						=> 'Australische Dollar (AUD)',
-	'CAD'						=> 'Kanadische Dollar (CAD)',
-	'CZK'						=> 'Tschechische Kronen (CZK)',
-	'DKK'						=> 'Dänische Kronen (DKK)',
-	'HKD'						=> 'Hongkong-Dollar (HKD)',
-	'HUF'						=> 'Ungarische Forint (HUF)',
-	'NZD'						=> 'Neuseeland-Dollar (NZD)',
-	'NOK'						=> 'Norwegische Kronen (NOK)',
-	'PLN'						=> 'Polnische Zloty (PLN)',
-	'GBP'						=> 'Britische Pfund (GBP)',
-	'SGD'						=> 'Singapur-Dollar (SGD)',
-	'SEK'						=> 'Schwedische Kronen (SEK)',
-	'CHF'						=> 'Schweizer Franken (CHF)',
-	'JPY'						=> 'Japanische Yen (JPY)',
-	'USD'						=> 'US-Dollar (USD)',
-	'EUR'						=> 'Euro (EUR)',
-	'MXN'						=> 'Mexikanische Pesos (MXN)',
-	'ILS'						=> 'Neue Israelische Schekel (ILS)',
+	'AUD'								=> 'Australische Dollar (AUD)',
+	'CAD'								=> 'Kanadische Dollar (CAD)',
+	'CZK'								=> 'Tschechische Kronen (CZK)',
+	'DKK'								=> 'Dänische Kronen (DKK)',
+	'HKD'								=> 'Hongkong-Dollar (HKD)',
+	'HUF'								=> 'Ungarische Forint (HUF)',
+	'NZD'								=> 'Neuseeland-Dollar (NZD)',
+	'NOK'								=> 'Norwegische Kronen (NOK)',
+	'PLN'								=> 'Polnische Zloty (PLN)',
+	'GBP'								=> 'Britische Pfund (GBP)',
+	'SGD'								=> 'Singapur-Dollar (SGD)',
+	'SEK'								=> 'Schwedische Kronen (SEK)',
+	'CHF'								=> 'Schweizer Franken (CHF)',
+	'JPY'								=> 'Japanische Yen (JPY)',
+	'USD'								=> 'US-Dollar (USD)',
+	'EUR'								=> 'Euro (EUR)',
+	'MXN'								=> 'Mexikanische Pesos (MXN)',
+	'ILS'								=> 'Neue Israelische Schekel (ILS)',
 
 	// ACP
-	'ACP_PORTAL_PAYPAL_SETTINGS'			=> 'Paypal Einstellungen',
-	'ACP_PORTAL_PAYPAL_SETTINGS_EXP'		=> 'Hier kannst du die Paypal Einstellungen ändern.',
-	'PORTAL_PAY_ACC'						=> 'Paypal Account',
-	'PORTAL_PAY_ACC_EXP'					=> 'Gib deine e-mail-Adresse an, die du bei Paypal benutzt, z.B. xxx@xxx.com',
-	'PORTAL_PAY_CUSTOM'						=> 'Benutzername an die Paypal Zahlung anhängen',
-	'PORTAL_PAY_DEFAULT'					=> 'Standard-Währung',
-	'PORTAL_PAY_DEFAULT_EXP'				=> 'Währung die standardmäßig in der Drop-Down-Liste ausgewählt ist.'
-));
+	'ACP_PORTAL_PAYPAL_SETTINGS'		=> 'Paypal Einstellungen',
+	'ACP_PORTAL_PAYPAL_SETTINGS_EXP'	=> 'Hier kannst du die Paypal Einstellungen ändern.',
+	'PORTAL_PAY_ACC'					=> 'Paypal Account',
+	'PORTAL_PAY_ACC_EXP'				=> 'Gib deine e-mail-Adresse an, die du bei Paypal benutzt, z.B. xxx@xxx.com',
+	'PORTAL_PAY_CUSTOM'					=> 'Benutzername an die Paypal Zahlung anhängen',
+	'PORTAL_PAY_DEFAULT'				=> 'Standard-Währung',
+	'PORTAL_PAY_DEFAULT_EXP'			=> 'Währung die standardmäßig in der Drop-Down-Liste ausgewählt ist.'
+]);

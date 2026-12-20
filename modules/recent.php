@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -33,7 +33,7 @@ class recent extends module_base
 	* Default module-image:
 	* file must be in "{T_THEME_PATH}/images/portal/"
 	*/
-	public $image_src = '';
+	public $image_src = 'portal_recent.png';
 
 	/**
 	* module-language file
@@ -68,6 +68,9 @@ class recent extends module_base
 	/** @var string phpBB root path */
 	protected $phpbb_root_path;
 
+	/** @var \board3\portal\includes\modules_helper */
+	protected $modules_helper;
+
 	/**
 	* Construct a recent object
 	*
@@ -78,8 +81,9 @@ class recent extends module_base
 	* @param \phpbb\template $template phpBB template
 	* @param string $phpbb_root_path phpBB root path
 	* @param string $phpEx php file extension
+	* @param \board3\portal\includes\modules_helper $modules_helper Portal modules helper
 	*/
-	public function __construct($auth, $config, $db, $request, $template, $phpbb_root_path, $phpEx)
+	public function __construct($auth, $config, $db, $request, $template, $phpbb_root_path, $phpEx, $modules_helper)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
@@ -88,6 +92,7 @@ class recent extends module_base
 		$this->template = $template;
 		$this->phpbb_root_path = $phpbb_root_path;
 		$this->php_ext = $phpEx;
+		$this->modules_helper = $modules_helper;
 	}
 
 	/**
@@ -107,7 +112,7 @@ class recent extends module_base
 		}
 
 		// Get a list of forums the user cannot read
-		$forum_ary = array_unique(array_keys($this->auth->acl_getf('!f_read', true)));
+		$forum_ary = $this->modules_helper->get_disallowed_forums(true);
 
 		// Determine first forum the user is able to read (must not be a category)
 		$sql = 'SELECT forum_id
@@ -134,7 +139,7 @@ class recent extends module_base
 				AND topic_visibility = ' . ITEM_APPROVED . '
 				AND (topic_type = ' . POST_ANNOUNCE . ' OR topic_type = ' . POST_GLOBAL . ')
 				AND topic_moved_id = 0
-				' . $sql_where .  $forum_sql . '
+				' . $this->db->sql_escape($sql_where) .  $this->db->sql_escape($forum_sql) . '
 			ORDER BY topic_time DESC';
 		$result = $this->db->sql_query_limit($sql, $this->config['board3_max_topics_' . $module_id], 0 , 30);
 
@@ -143,11 +148,11 @@ class recent extends module_base
 			// auto auth
 			if (($this->auth->acl_get('f_read', $row['forum_id'])) || ($row['forum_id'] == '0'))
 			{
-				$this->template->assign_block_vars('latest_announcements', array(
+				$this->template->assign_block_vars('latest_announcements', [
 					'TITLE'			=> character_limit($row['topic_title'], $this->config['board3_recent_title_limit_' . $module_id]),
 					'FULL_TITLE'	=> censor_text($row['topic_title']),
 					'U_VIEW_TOPIC'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (($row['forum_id'] == 0) ? $g_forum_id : $row['forum_id']) . '&amp;t=' . $row['topic_id'])
-				));
+				]);
 			}
 		}
 		$this->db->sql_freeresult($result);
@@ -158,9 +163,9 @@ class recent extends module_base
 		$sql = 'SELECT topic_title, forum_id, topic_id
 			FROM ' . TOPICS_TABLE . ' t
 			WHERE topic_visibility = ' . ITEM_APPROVED . '
-				AND topic_posts_approved >' . $this->config['hot_threshold'] . '
+				AND topic_posts_approved >' . (int) $this->config['hot_threshold'] . '
 				AND topic_moved_id = 0
-				' . $sql_where . $forum_sql . '
+				' . $this->db->sql_escape($sql_where) . $this->db->sql_escape($forum_sql) . '
 			ORDER BY topic_time DESC';
 		$result = $this->db->sql_query_limit($sql, $this->config['board3_max_topics_' . $module_id], 0, 30);
 
@@ -169,11 +174,11 @@ class recent extends module_base
 			// auto auth
 			if (($this->auth->acl_get('f_read', $row['forum_id'])) || ($row['forum_id'] == '0'))
 			{
-				$this->template->assign_block_vars('latest_hot_topics', array(
+				$this->template->assign_block_vars('latest_hot_topics', [
 					'TITLE'			=> character_limit($row['topic_title'], $this->config['board3_recent_title_limit_' . $module_id]),
 					'FULL_TITLE'	=> censor_text($row['topic_title']),
 					'U_VIEW_TOPIC'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (($row['forum_id'] == 0) ? $g_forum_id : $row['forum_id']) . '&amp;t=' . $row['topic_id'])
-				));
+				]);
 			}
 		}
 		$this->db->sql_freeresult($result);
@@ -187,7 +192,7 @@ class recent extends module_base
 				AND topic_visibility = ' . ITEM_APPROVED . '
 				AND topic_type = ' . POST_NORMAL . '
 				AND topic_moved_id = 0
-				' . $sql_where . $forum_sql . '
+				' . $this->db->sql_escape($sql_where) . $this->db->sql_escape($forum_sql) . '
 			ORDER BY topic_time DESC';
 		$result = $this->db->sql_query_limit($sql, $this->config['board3_max_topics_' . $module_id], 0, 30);
 
@@ -196,11 +201,11 @@ class recent extends module_base
 			// auto auth
 			if (($this->auth->acl_get('f_read', $row['forum_id'])) || ($row['forum_id'] == '0'))
 			{
-				$this->template->assign_block_vars('latest_topics', array(
+				$this->template->assign_block_vars('latest_topics', [
 					'TITLE'			=> character_limit($row['topic_title'], $this->config['board3_recent_title_limit_' . $module_id]),
 					'FULL_TITLE'	=> censor_text($row['topic_title']),
 					'U_VIEW_TOPIC'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . $row['forum_id'] . '&amp;t=' . $row['topic_id'])
-				));
+				]);
 			}
 		}
 		$this->db->sql_freeresult($result);
@@ -213,16 +218,16 @@ class recent extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_RECENT_SETTINGS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'							=> 'ACP_PORTAL_RECENT_SETTINGS',
-				'board3_max_topics_' . $module_id				=> array('lang' => 'PORTAL_MAX_TOPIC',			'validate' => 'int',		'type' => 'text:3:3',		'explain' => true),
-				'board3_recent_title_limit_' . $module_id		=> array('lang' => 'PORTAL_RECENT_TITLE_LIMIT',	'validate' => 'int',		'type' => 'text:3:3',		'explain' => true),
-				'board3_recent_forum_' . $module_id				=> array('lang' => 'PORTAL_RECENT_FORUM',		'validate' => 'string',		'type' => 'custom',			'explain' => true, 'method' => array('board3.portal.modules_helper', 'generate_forum_select'), 'submit' => array('board3.portal.modules_helper', 'store_selected_forums')),
-				'board3_recent_exclude_forums_' . $module_id	=> array('lang' => 'PORTAL_EXCLUDE_FORUM',		'validate' => 'bool',		'type' => 'radio:yes_no',	'explain' => true),
-			)
-		);
+				'board3_max_topics_' . $module_id				=> ['lang' => 'PORTAL_MAX_TOPIC',			'validate' => 'int',		'type' => 'number:0:999',		'explain' => true],
+				'board3_recent_title_limit_' . $module_id		=> ['lang' => 'PORTAL_RECENT_TITLE_LIMIT',	'validate' => 'int',		'type' => 'number:0:999',		'explain' => true],
+				'board3_recent_forum_' . $module_id				=> ['lang' => 'PORTAL_RECENT_FORUM',		'validate' => 'string',		'type' => 'custom',			'explain' => true, 'method' => ['board3.portal.modules_helper', 'generate_forum_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_forums']],
+				'board3_recent_exclude_forums_' . $module_id	=> ['lang' => 'PORTAL_EXCLUDE_FORUM',		'validate' => 'bool',		'type' => 'radio:yes_no',	'explain' => true],
+			]
+		];
 	}
 
 	/**
@@ -242,12 +247,12 @@ class recent extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_max_topics_' . $module_id,
 			'board3_recent_title_limit_' . $module_id,
 			'board3_recent_forum_' . $module_id,
 			'board3_recent_exclude_forums_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);

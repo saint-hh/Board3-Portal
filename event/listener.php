@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2014 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -31,34 +31,54 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\template\template */
 	protected $template;
 
-	/** @var \phpbb\user */
-	protected $user;
+	/** @var \phpbb\language\language */
+	protected $language;
 
 	/** @var string phpEx */
 	protected $php_ext;
+
+	/** @var \phpbb\request\request */
+	protected $request;
+
+	/** @var string phpBB web root path */
+	protected $root_path;
 
 	/**
 	* Constructor of Board3 Portal event listener
 	*
 	* @param \board3\portal\controller\main $board3_controller Board3 Portal controller
-	* @param \phpbb\auth\auth		$auth	phpBB auth object
-	* @param \phpbb\config\config		$config phpBB config
+	* @param \phpbb\auth\auth			$auth				phpBB auth object
+	* @param \phpbb\config\config		$config				phpBB config
 	* @param \phpbb\controller\helper	$controller_helper	Controller helper object
-	* @param \phpbb\path_helper		$path_helper		phpBB path helper
-	* @param \phpbb\template\template	$template		Template object
-	* @param \phpbb\user			$user			User object
-	* @param string				$php_ext		phpEx
+	* @param \phpbb\path_helper			$path_helper		phpBB path helper
+	* @param \phpbb\template\template	$template			Template object
+	* @param \phpbb\language\language	$language			Language
+	* @param \phpbb\request\request		$request			Request object
+	* @param string						$php_ext			phpEx
 	*/
-	public function __construct(\board3\portal\controller\main $board3_controller, \phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\controller\helper $controller_helper, \phpbb\path_helper $path_helper, \phpbb\template\template $template, \phpbb\user $user, $php_ext)
+	public function __construct(
+		\board3\portal\controller\main $board3_controller,
+		\phpbb\auth\auth $auth,
+		\phpbb\config\config $config,
+		\phpbb\controller\helper $controller_helper,
+		\phpbb\path_helper $path_helper,
+		\phpbb\template\template $template,
+		\phpbb\language\language $language,
+		\phpbb\request\request $request,
+		$php_ext,
+	)
 	{
-		$this->board3_controller = $board3_controller;
-		$this->auth = $auth;
-		$this->config = $config;
-		$this->controller_helper = $controller_helper;
-		$this->path_helper = $path_helper;
-		$this->template = $template;
-		$this->user = $user;
-		$this->php_ext = $php_ext;
+		$this->board3_controller	= $board3_controller;
+		$this->auth					= $auth;
+		$this->config				= $config;
+		$this->controller_helper	= $controller_helper;
+		$this->path_helper			= $path_helper;
+		$this->template				= $template;
+		$this->language				= $language;
+		$this->php_ext				= $php_ext;
+		$this->request				= $request;
+
+		$this->root_path			= $this->path_helper->get_web_root_path();
 	}
 
 	/**
@@ -66,30 +86,25 @@ class listener implements EventSubscriberInterface
 	*
 	* @return array
 	*/
-	static public function getSubscribedEvents()
+	public static function getSubscribedEvents()
 	{
-		return array(
-			'core.user_setup'			=> 'load_portal_language',
+		return [
+			'core.session_ip_after'					=> 'check_redirect',
 			'core.viewonline_overwrite_location'	=> 'viewonline_page',
-			'core.page_header'			=> 'add_portal_link',
-			'core.permissions'			=> 'load_permissions',
-		);
+			'core.page_header'						=> 'add_portal_link',
+			'core.permissions'						=> 'load_permissions',
+		];
 	}
 
 	/**
-	* Load portal language during user setup
-	*
-	* @param object $event The event object
-	* @return null
-	*/
-	public function load_portal_language($event)
+	 * Redirect root to Portal if redirection is enabled
+	 */
+	public function check_redirect()
 	{
-		$lang_set_ext = $event['lang_set_ext'];
-		$lang_set_ext[] = array(
-			'ext_name' => 'board3/portal',
-			'lang_set' => 'portal',
-		);
-		$event['lang_set_ext'] = $lang_set_ext;
+		if ($this->config['board3_root_redirect'] && $this->request->server('REQUEST_URI', '') == (rtrim($this->config['script_path'], '/') . '/'))
+		{
+			redirect(append_sid($this->root_path . ($this->config['enable_mod_rewrite'] ? '' : "app.{$this->php_ext}/") . 'portal'));
+		}
 	}
 
 	/**
@@ -100,9 +115,10 @@ class listener implements EventSubscriberInterface
 	*/
 	public function viewonline_page($event)
 	{
+		$this->language->add_lang('portal', 'board3/portal');
 		if ($event['on_page'][1] == 'app' && strrpos($event['row']['session_page'], 'app.' . $this->php_ext . '/portal') === 0)
 		{
-			$event['location'] = $this->user->lang('VIEWING_PORTAL');
+			$event['location'] = $this->language->lang('VIEWING_PORTAL');
 			$event['location_url'] = $this->controller_helper->route('board3_portal_controller');
 		}
 	}
@@ -112,11 +128,17 @@ class listener implements EventSubscriberInterface
 	*
 	* @return null
 	*/
-	public function add_portal_link()
+	public function add_portal_link($event)
 	{
+		$this->language->add_lang('portal', 'board3/portal');
 		if (!$this->has_portal_access())
 		{
 			return;
+		}
+
+		if ($this->config['board3_show_all_pages'])
+		{
+			$event['display_online_list'] = true;
 		}
 
 		if (strpos($this->controller_helper->get_current_url(), '/portal') === false)
@@ -129,9 +151,9 @@ class listener implements EventSubscriberInterface
 			$portal_link = $this->path_helper->remove_web_root_path($this->controller_helper->route('board3_portal_controller'));
 		}
 
-		$this->template->assign_vars(array(
+		$this->template->assign_vars([
 			'U_PORTAL'	=> $portal_link,
-		));
+		]);
 	}
 
 	/**
@@ -161,10 +183,10 @@ class listener implements EventSubscriberInterface
 	 */
 	protected function display_portal()
 	{
-		$this->board3_controller->handle(array(
+		$this->board3_controller->handle([
 			'left'	=> $this->config['board3_show_all_side'] == false,
 			'right'	=> $this->config['board3_show_all_side'] == true,
-		));
+		]);
 	}
 
 	/**
@@ -184,9 +206,7 @@ class listener implements EventSubscriberInterface
 	 */
 	public function load_permissions($event)
 	{
-		$permissions = $event['permissions'];
-		$permissions['a_manage_portal'] = array('lang' => 'ACL_A_MANAGE_PORTAL', 'cat' => 'misc');
-		$permissions['u_view_portal'] = array('lang' => 'ACL_U_VIEW_PORTAL', 'cat' => 'misc');
-		$event['permissions'] = $permissions;
+		$event->update_subarray('permissions', 'a_manage_portal', ['lang' => 'ACL_A_MANAGE_PORTAL', 'cat' => 'misc']);
+		$event->update_subarray('permissions', 'u_view_portal', ['lang' => 'ACL_U_VIEW_PORTAL', 'cat' => 'misc']);
 	}
 }

@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -12,12 +12,14 @@ namespace board3\portal\acp;
 class portal_module
 {
 	public $u_action;
-	public $new_config = array();
+	public $new_config = [];
+	public $tpl_name;
+	public $page_title;
 
 	/** @var \board3\portal\modules\module_interface */
 	protected $c_class;
 
-	protected $db, $user, $cache, $template, $display_vars, $config, $phpbb_root_path, $phpbb_admin_path, $phpEx, $phpbb_container;
+	protected $db, $user, $language, $cache, $template, $display_vars, $config, $phpbb_root_path, $phpbb_admin_path, $phpEx, $phpbb_container;
 	protected $root_path, $request, $php_ext, $portal_helper, $modules_helper, $log, $portal_columns;
 
 	/** @var \board3\portal\portal\modules\manager */
@@ -34,30 +36,31 @@ class portal_module
 
 	public function __construct()
 	{
-		global $db, $user, $cache, $request, $template, $table_prefix;
+		global $db, $user, $language, $cache, $request, $template, $table_prefix;
 		global $config, $phpbb_root_path, $phpbb_admin_path, $phpbb_container, $phpEx, $phpbb_log;
 
-		$user->add_lang_ext('board3/portal', array('portal', 'portal_acp'));
+		$user->add_lang_ext('board3/portal', ['portal', 'portal_acp']);
 
 		$this->root_path = $phpbb_root_path . 'ext/board3/portal/';
 
-		$this->db = $db;
-		$this->user = $user;
-		$this->cache = $cache;
-		$this->template = $template;
-		$this->config = $config;
-		$this->request = $request;
-		$this->phpbb_root_path = $phpbb_root_path;
-		$this->phpbb_admin_path = $phpbb_admin_path;
-		$this->php_ext = $phpEx;
-		$this->phpbb_container = $phpbb_container;
-		$this->portal_helper = $this->phpbb_container->get('board3.portal.helper');
-		$this->modules_helper = $this->phpbb_container->get('board3.portal.modules_helper');
-		$this->log = $phpbb_log;
-		$this->portal_columns = $this->phpbb_container->get('board3.portal.columns');
-		$this->modules_manager = $this->phpbb_container->get('board3.portal.modules.manager');
-		$this->modules_constraints = $this->phpbb_container->get('board3.portal.modules.constraints_handler');
-		$this->board3_controller_helper = $this->phpbb_container->get('board3.portal.controller_helper');
+		$this->db						= $db;
+		$this->user						= $user;
+		$this->language					= $language;
+		$this->cache					= $cache;
+		$this->template					= $template;
+		$this->config					= $config;
+		$this->request					= $request;
+		$this->phpbb_root_path			= $phpbb_root_path;
+		$this->phpbb_admin_path			= $phpbb_admin_path;
+		$this->php_ext					= $phpEx;
+		$this->phpbb_container			= $phpbb_container;
+		$this->portal_helper			= $this->phpbb_container->get('board3.portal.helper');
+		$this->modules_helper			= $this->phpbb_container->get('board3.portal.modules_helper');
+		$this->log						= $phpbb_log;
+		$this->portal_columns			= $this->phpbb_container->get('board3.portal.columns');
+		$this->modules_manager			= $this->phpbb_container->get('board3.portal.modules.manager');
+		$this->modules_constraints		= $this->phpbb_container->get('board3.portal.modules.constraints_handler');
+		$this->board3_controller_helper	= $this->phpbb_container->get('board3.portal.controller_helper');
 
 		if (!defined('PORTAL_MODULES_TABLE'))
 		{
@@ -91,24 +94,28 @@ class portal_module
 		switch ($mode)
 		{
 			case 'config':
-				$display_vars = array(
+				$display_vars = [
 					'title'	=> 'ACP_PORTAL_GENERAL_TITLE',
-					'vars'	=> array(
+					'vars'	=> [
 						'legend1'					=> 'ACP_PORTAL_CONFIG_INFO',
-						'board3_enable'				=> array('lang' => 'PORTAL_ENABLE',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-						'board3_left_column'		=> array('lang' => 'PORTAL_LEFT_COLUMN',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-						'board3_right_column'		=> array('lang' => 'PORTAL_RIGHT_COLUMN',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-						'board3_display_jumpbox'	=> array('lang' => 'PORTAL_DISPLAY_JUMPBOX',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
+						'board3_enable'				=> ['lang' => 'PORTAL_ENABLE',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_left_column'		=> ['lang' => 'PORTAL_LEFT_COLUMN',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_right_column'		=> ['lang' => 'PORTAL_RIGHT_COLUMN',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_display_jumpbox'	=> ['lang' => 'PORTAL_DISPLAY_JUMPBOX',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_root_redirect'		=> ['lang' => 'PORTAL_ROOT_REDIRECT',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 
 						'legend2'					=> 'ACP_PORTAL_COLUMN_WIDTH_SETTINGS',
-						'board3_left_column_width'	=> array('lang' => 'PORTAL_LEFT_COLUMN_WIDTH',	'validate' => 'int',	'type' => 'text:3:3',		'explain' => true),
-						'board3_right_column_width'	=> array('lang' => 'PORTAL_RIGHT_COLUMN_WIDTH',	'validate' => 'int',	'type' => 'text:3:3',		'explain' => true),
+						'board3_left_column_width'	=> ['lang' => 'PORTAL_LEFT_COLUMN_WIDTH',	'validate' => 'int',	'type' => 'number:150:400',	'explain' => true, 'append' => ' ' . $this->language->lang('PIXEL')],
+						'board3_right_column_width'	=> ['lang' => 'PORTAL_RIGHT_COLUMN_WIDTH',	'validate' => 'int',	'type' => 'number:150:400',	'explain' => true, 'append' => ' ' . $this->language->lang('PIXEL')],
 
 						'legend3'					=> 'ACP_PORTAL_SHOW_ALL',
-						'board3_show_all_pages'		=> array('lang' => 'ACP_PORTAL_SHOW_ALL',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
-						'board3_show_all_side'		=> array('lang' => 'PORTAL_SHOW_ALL_SIDE',	'validate' => 'bool',	'type' => 'custom',	'method' => array('board3.portal.modules_helper', 'display_left_right'),	'submit' => array('board3.portal.modules_helper', 'store_left_right'),	'explain' => true),
-					)
-				);
+						'board3_show_all_pages'		=> ['lang' => 'ACP_PORTAL_SHOW_ALL',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_show_all_side'		=> ['lang' => 'PORTAL_SHOW_ALL_SIDE',		'validate' => 'bool',	'type' => 'custom',	'method' => ['board3.portal.modules_helper', 'display_left_right'],	'submit' => ['board3.portal.modules_helper', 'store_left_right'],	'explain' => true],
+
+						'legend4'					=> 'ACP_FA',
+						'board3_fa_styles'			=> ['lang' => 'ACP_FA',						'validate' => 'string',	'type' => 'custom', 'method' => ['board3.portal.modules_helper', 'display_fa_styles'], 'submit' => ['board3.portal.modules_helper', 'store_fa_styles'], 'explain' => true],
+					]
+				];
 
 				$module_id = $this->request->variable('module_id', 0);
 				if ($module_id)
@@ -125,40 +132,43 @@ class portal_module
 
 						if (!($this->c_class = $this->portal_helper->get_module($module_data['module_classname'])))
 						{
-							continue;
+							break;
 						}
 
 						// Load module language
 						$this->board3_controller_helper->load_module_language($this->c_class);
 
-						$module_name = $this->user->lang[$this->c_class->get_name()];
+						$module_name = $this->language->lang($this->c_class->get_name());
 						$display_vars = $this->c_class->get_template_acp($module_id);
-						$this->template->assign_vars(array(
+						$this->template->assign_vars([
 							'MODULE_NAME'			=> (isset($this->c_class->hide_name) && $this->c_class->hide_name == true)? '' : $module_data['module_name'],
 							'MODULE_IMAGE'			=> $module_data['module_image_src'],
 							'MODULE_IMAGE_WIDTH'	=> $module_data['module_image_width'],
 							'MODULE_IMAGE_HEIGHT'	=> $module_data['module_image_height'],
 							'MODULE_IMAGE_SRC'		=> ($module_data['module_image_src']) ? $this->root_path . 'styles/all/theme/images/portal/' . $module_data['module_image_src'] : '',
+							'MODULE_FA'				=> $module_data['module_fa_icon'],
+							'MODULE_FA_SIZE'		=> $module_data['module_fa_size'],
 							'MODULE_ENABLED'		=> ($module_data['module_status']) ? true : false,
-							'MODULE_SHOW_IMAGE'		=> (in_array($this->portal_columns->number_to_string($module_data['module_column']), array('center', 'top', 'bottom'))) ? false : true,
-						));
+							'MODULE_SHOW_IMAGE'		=> (in_array($this->portal_columns->number_to_string($module_data['module_column']), [''])) ? false : true,
+						]);
 
 						if ($module_data['module_classname'] != '\board3\portal\modules\custom')
 						{
 							$groups_ary = explode(',', $module_data['module_group_ids']);
 
 							// get group info from database and assign the block vars
-							$sql = 'SELECT group_id, group_name 
+							$sql = 'SELECT group_id, group_name
 									FROM ' . GROUPS_TABLE . '
 									ORDER BY group_id ASC';
 							$result = $this->db->sql_query($sql);
 							while ($row = $this->db->sql_fetchrow($result))
 							{
-								$this->template->assign_block_vars('permission_setting', array(
+								$group = $row['group_name'];
+								$this->template->assign_block_vars('permission_setting', [
 									'SELECTED'		=> (in_array($row['group_id'], $groups_ary)) ? true : false,
-									'GROUP_NAME'	=> (isset($this->user->lang['G_' . $row['group_name']])) ? $this->user->lang['G_' . $row['group_name']] : $row['group_name'],
+									'GROUP_NAME'	=> $this->language->is_set('G_' . ($group)) ? $this->language->lang('G_' . ($group)) : $group,
 									'GROUP_ID'		=> $row['group_id'],
-								));
+								]);
 							}
 							$this->db->sql_freeresult($result);
 						}
@@ -168,14 +178,14 @@ class portal_module
 				}
 
 				$this->new_config = $this->config;
-				$cfg_array = ($this->request->is_set('config')) ? $this->request->variable('config', array('' => ''), true) : $this->new_config;
-				$error = array();
+				$cfg_array = ($this->request->is_set('config')) ? $this->request->variable('config', ['' => ''], true) : $this->new_config;
+				$error = [];
 
 				// We validate the complete config if wished
 				validate_config_vars($display_vars['vars'], $cfg_array, $error);
 				if ($submit && !check_form_key($form_key))
 				{
-					$error[] = $this->user->lang['FORM_INVALID'];
+					$error[] = $this->language->lang('FORM_INVALID');
 				}
 
 				// Do not write values if there is an error
@@ -201,29 +211,29 @@ class portal_module
 						{
 							if (method_exists($this->c_class, $null['submit']))
 							{
-								$func = array($this->c_class, $null['submit']);
-								$args = ($module_id != 0) ? array($config_name, $module_id) : $config_name;
+								$func = [$this->c_class, $null['submit']];
+								$args = ($module_id != 0) ? [$config_name, $module_id] : $config_name;
 							}
 							else if (function_exists($null['submit']))
 							{
 								$func = $null['submit'];
-								$args = ($module_id != 0) ? array($cfg_array[$config_name], $config_name, $module_id) : $config_name;
+								$args = ($module_id != 0) ? [$cfg_array[$config_name], $config_name, $module_id] : $config_name;
 							}
 							else
 							{
-								throw new \RuntimeException($this->user->lang('UNKNOWN_MODULE_METHOD', $module_data['module_classname']));
+								throw new \RuntimeException($this->language->lang('UNKNOWN_MODULE_METHOD', $module_data['module_classname']));
 							}
 						}
 						else
 						{
 							if ($null['submit'][0] == 'board3.portal.modules_helper')
 							{
-								$func = array($this->modules_helper, $null['submit'][1]);
-								$args = ($module_id != 0) ? array($config_name, $module_id) : array($config_name);
+								$func = [$this->modules_helper, $null['submit'][1]];
+								$args = ($module_id != 0) ? [$config_name, $module_id] : [$config_name];
 							}
 							else
 							{
-								$args = ($module_id != 0) ? array($cfg_array[$config_name], $config_name, $module_id) : array($config_name);
+								$args = ($module_id != 0) ? [$cfg_array[$config_name], $config_name, $module_id] : [$config_name];
 								$func = $null['submit'];
 							}
 						}
@@ -251,8 +261,8 @@ class portal_module
 
 				if ($submit)
 				{
-					$module_permission = $this->request->variable('permission-setting', array(0 => ''));
-					$groups_ary = array();
+					$module_permission = $this->request->variable('permission-setting', [0 => '']);
+					$groups_ary = [];
 
 					// get groups and check if the selected groups actually exist
 					$sql = 'SELECT group_id
@@ -268,13 +278,15 @@ class portal_module
 					$module_permission = array_intersect($module_permission, $groups_ary);
 					$module_permission = implode(',', $module_permission);
 
-					$sql_ary = array(
+					$sql_ary = [
 						'module_image_src'		=> $this->request->variable('module_image', ''),
-						'module_image_width'	=> $this->request->variable('module_img_width', 0),
-						'module_image_height'	=> $this->request->variable('module_img_height', 0),
+						'module_image_width'	=> $this->request->variable('module_img_width', 16),
+						'module_image_height'	=> $this->request->variable('module_img_height', 16),
+						'module_fa_icon'		=> $this->request->variable('module_fa', ''),
+						'module_fa_size'		=> $this->request->variable('module_fa_size', 16),
 						'module_group_ids'		=> $module_permission,
 						'module_status'			=> $this->request->variable('module_status', self::B3_MODULE_ENABLED),
-					);
+					];
 
 					if (!(isset($this->c_class->hide_name) && $this->c_class->hide_name == true))
 					{
@@ -296,14 +308,14 @@ class portal_module
 					{
 						if (isset($module_data) && $module_data['module_classname'] !== '\board3\portal\modules\custom')
 						{
-							$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'], 'LOG_PORTAL_CONFIG', false, array($module_name));
+							$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_MODUL_CONFIG', false, [$module_name]);
 						}
 					}
 					else
 					{
-						$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'], 'LOG_PORTAL_CONFIG', false, array($this->user->lang['ACP_PORTAL_' . strtoupper($mode) . '_INFO']));
+						$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_GENERAL_SETTINGS', false, [$this->language->lang('ACP_PORTAL_' . strtoupper($mode) . '_INFO')]);
 					}
-					trigger_error($this->user->lang['CONFIG_UPDATED'] . ((!empty($img_error) ? '<br /><br />' . $this->user->lang['MODULE_IMAGE_ERROR'] . '<br />' . $img_error : '')) . adm_back_link(($module_id) ? append_sid("{$this->phpbb_admin_path}index.{$this->php_ext}", 'i=\board3\portal\acp\portal_module&amp;mode=modules') : $this->u_action));
+					trigger_error($this->language->lang('CONFIG_UPDATED') . ((!empty($img_error) ? '<br><br>' . $this->language->lang('MODULE_IMAGE_ERROR') . '<br>' . $img_error : '')) . adm_back_link(($module_id) ? append_sid("{$this->phpbb_admin_path}index.{$this->php_ext}", 'i=\board3\portal\acp\portal_module&amp;mode=modules') : $this->u_action));
 				}
 
 				// show custom HTML files on the settings page of the modules instead of the standard board3 portal one, if chosen by module
@@ -317,16 +329,16 @@ class portal_module
 				}
 				$this->page_title = $display_vars['title'];
 
-				$this->template->assign_vars(array(
-					'L_TITLE'			=> $this->user->lang[$display_vars['title']],
-					'L_TITLE_EXPLAIN'	=> (isset($this->user->lang[$display_vars['title'] . '_EXP'])) ? $this->user->lang[$display_vars['title'] . '_EXP'] : '',
+				$this->template->assign_vars([
+					'L_TITLE'			=> $this->language->lang($display_vars['title']),
+					'L_TITLE_EXPLAIN'	=> $this->language->is_set($display_vars['title'] . '_EXP') ? $this->language->lang($display_vars['title'] . '_EXP') : '',
 
 					'S_ERROR'			=> (sizeof($error)) ? true : false,
-					'ERROR_MSG'			=> implode('<br />', $error),
+					'ERROR_MSG'			=> implode('<br>', $error),
 
-					'B3P_U_ACTION'			=> $this->modules_manager->get_module_link('config', $module_id),
+					'B3P_U_ACTION'		=> $this->modules_manager->get_module_link('config', $module_id),
 					'B3P_ACP_ROOT'		=> $this->root_path,
-				));
+				]);
 
 				// Output relevant page
 				foreach ($display_vars['vars'] as $config_key => $vars)
@@ -338,9 +350,9 @@ class portal_module
 
 					if (strpos($config_key, 'legend') !== false)
 					{
-						$this->template->assign_block_vars('options', array(
+						$this->template->assign_block_vars('options', [
 							'S_LEGEND'		=> true,
-							'LEGEND'		=> (isset($this->user->lang[$vars])) ? $this->user->lang[$vars] : $vars)
+							'LEGEND'		=> $this->language->is_set($vars) ? $this->language->lang($vars) : $vars]
 						);
 
 						continue;
@@ -351,7 +363,8 @@ class portal_module
 					$l_explain = '';
 					if ($vars['explain'])
 					{
-						$l_explain = (isset($this->user->lang[$vars['lang'] . '_EXP'])) ? $this->user->lang[$vars['lang'] . '_EXP'] : '';
+						$lang_key = $vars['lang'] . '_EXP';
+						$l_explain = $this->language->is_set($lang_key) ? $this->language->lang($lang_key) : '';
 					}
 
 					if ($vars['type'] != 'custom')
@@ -360,16 +373,16 @@ class portal_module
 					}
 					else
 					{
-						$args = array($this->new_config[$config_key], $config_key, $module_id);
+						$args = [$this->new_config[$config_key], $config_key, $module_id];
 						if (!is_array($vars['method']))
 						{
-							$func = array($this->c_class, $vars['method']);
+							$func = [$this->c_class, $vars['method']];
 						}
 						else
 						{
 							if ($vars['method'][0] == 'board3.portal.modules_helper')
 							{
-								$func = array($this->modules_helper, $vars['method'][1]);
+								$func = [$this->modules_helper, $vars['method'][1]];
 							}
 							else
 							{
@@ -384,13 +397,13 @@ class portal_module
 						continue;
 					}
 
-					$this->template->assign_block_vars('options', array(
+					$this->template->assign_block_vars('options', [
 						'KEY'			=> $config_key,
-						'TITLE'			=> (isset($this->user->lang[$vars['lang']])) ? $this->user->lang[$vars['lang']] : $vars['lang'],
+						'TITLE'			=> $this->language->lang($vars['lang']) ? $this->language->lang($vars['lang']) : $vars['lang'],
 						'S_EXPLAIN'		=> $vars['explain'],
 						'TITLE_EXPLAIN'	=> $l_explain,
 						'CONTENT'		=> $content,
-					));
+					]);
 
 					unset($display_vars['vars'][$config_key]);
 				}
@@ -401,7 +414,7 @@ class portal_module
 
 				// Create an array of already installed modules
 				$portal_modules = obtain_portal_modules();
-				$installed_modules = $module_column = array();
+				$installed_modules = $module_column = [];
 
 				foreach ($portal_modules as $cur_module)
 				{
@@ -433,7 +446,7 @@ class portal_module
 					$this->modules_manager->module_delete($id, $mode, $action, $module_id);
 				}
 
-				$add_list = $this->request->variable('add', array('' => ''));
+				$add_list = $this->request->variable('add', ['' => '']);
 				$add_module = key($add_list);
 				$add_column = $this->request->variable('add_column', $this->portal_columns->string_to_number($add_module));
 				if ($add_column)
@@ -445,20 +458,20 @@ class portal_module
 
 						if (!($this->c_class = $this->portal_helper->get_module($module_classname)))
 						{
-							continue;
+							break;
 						}
 
 						// Do not add modules that shouldn't be added
 						if (!$this->modules_constraints->can_add_module($this->c_class, $add_column))
 						{
-							trigger_error($this->user->lang('UNABLE_TO_ADD_MODULE') . adm_back_link($this->u_action), E_USER_WARNING);
+							trigger_error($this->language->lang('UNABLE_TO_ADD_MODULE') . adm_back_link($this->u_action), E_USER_WARNING);
 						}
 
 						// Do not install if module already exists in the
 						// column and it can't be added more than once
 						if (!$this->c_class->can_multi_include() && !$this->modules_constraints->can_move_module($this->portal_columns->number_to_string($add_column), $module_classname))
 						{
-							trigger_error($this->user->lang['MODULE_ADD_ONCE'] . adm_back_link($this->u_action), E_USER_WARNING);
+							trigger_error($this->language->lang('MODULE_ADD_ONCE') . adm_back_link($this->u_action), E_USER_WARNING);
 						}
 
 						$sql = 'SELECT module_order
@@ -469,17 +482,17 @@ class portal_module
 						$module_order = 1 + (int) $this->db->sql_fetchfield('module_order');
 						$this->db->sql_freeresult($result);
 
-						$sql_ary = array(
-							'module_classname'	=> $module_classname,
-							'module_column'		=> $add_column,
-							'module_order'		=> $module_order,
-							'module_name'		=> $this->c_class->get_name(),
-							'module_image_src'	=> $this->c_class->get_image(),
-							'module_group_ids'	=> '',
+						$sql_ary = [
+							'module_classname'		=> $module_classname,
+							'module_column'			=> $add_column,
+							'module_order'			=> $module_order,
+							'module_name'			=> $this->c_class->get_name(),
+							'module_image_src'		=> $this->c_class->get_image(),
+							'module_group_ids'		=> '',
 							'module_image_height'	=> 16,
 							'module_image_width'	=> 16,
-							'module_status'		=> self::B3_MODULE_ENABLED,
-						);
+							'module_status'			=> self::B3_MODULE_ENABLED,
+						];
 						$sql = 'INSERT INTO ' . PORTAL_MODULES_TABLE . ' ' . $this->db->sql_build_array('INSERT', $sql_ary);
 						$this->db->sql_query($sql);
 
@@ -497,7 +510,7 @@ class portal_module
 								$error_output = '';
 								foreach ($error as $cur_error)
 								{
-									$error_output .= $cur_error . '<br />';
+									$error_output .= $cur_error . '<br>';
 								}
 							}
 							else
@@ -513,11 +526,11 @@ class portal_module
 
 						meta_refresh(3, $this->modules_manager->get_module_link('config', $module_id));
 
-						trigger_error($this->user->lang['SUCCESS_ADD'] . adm_back_link($this->u_action));
+						trigger_error($this->language->lang('SUCCESS_ADD') . adm_back_link($this->u_action));
 					}
 
 					$this->template->assign_var('S_EDIT', true);
-					$fileinfo = $name_ary = array();
+					$fileinfo = $name_ary = [];
 					$modules_list = $this->portal_helper->get_all_modules();
 
 					// Find new modules
@@ -541,10 +554,10 @@ class portal_module
 							// Load module language
 							$this->board3_controller_helper->load_module_language($module);
 
-							$fileinfo[] = array(
-								'module'		=> $module_class,
-								'name'			=> $this->user->lang[$module->get_name()],
-							);
+							$fileinfo[] = [
+								'module'	=> $module_class,
+								'name'		=> $this->language->lang($module->get_name()),
+							];
 						}
 					}
 
@@ -561,32 +574,32 @@ class portal_module
 						$options .= '<option value="' . $module['module'] . '">' . $module['name'] . '</option>';
 					}
 
-					$s_hidden_fields = build_hidden_fields(array(
+					$s_hidden_fields = build_hidden_fields([
 						'add_column'	=> $this->portal_columns->string_to_number($add_module),
-					));
-					$this->template->assign_vars(array(
+					]);
+					$this->template->assign_vars([
 						'S_MODULE_NAMES'	=> $options,
 						'S_HIDDEN_FIELDS'	=> $s_hidden_fields,
-					));
+					]);
 
 					if ($this->request->is_ajax())
 					{
-						$this->template->assign_vars(array(
+						$this->template->assign_vars([
 							'S_AJAX_REQUEST'	=> true,
-							'U_ACTION'		=> str_replace('&amp;', '&', $this->modules_manager->get_module_link('modules', $module_id)),
-						));
-						$this->template->set_filenames(array(
-							'body' => 'portal/acp_portal_modules.html')
+							'U_ACTION'			=> str_replace('&amp;', '&', $this->modules_manager->get_module_link('modules', $module_id)),
+						]);
+						$this->template->set_filenames([
+							'body'	=> 'portal/acp_portal_modules.html']
 						);
-						$this->modules_manager->handle_ajax_request(array(
+						$this->modules_manager->handle_ajax_request([
 							'MESSAGE_BODY'		=> $this->template->assign_display('body'),
-							'MESSAGE_TITLE'		=> $this->user->lang['ADD_MODULE'],
-							'MESSAGE_TEXT'		=> $this->user->lang['ADD_MODULE'],
+							'MESSAGE_TITLE'		=> $this->language->lang('ADD_MODULE'),
+							'MESSAGE_TEXT'		=> $this->language->lang('ADD_MODULE'),
 
-							'YES_VALUE'		=> $this->user->lang['SUBMIT'],
+							'YES_VALUE'			=> $this->language->lang('SUBMIT'),
 							'S_CONFIRM_ACTION'	=> str_replace('&amp;', '&', $this->modules_manager->get_module_link('modules', $module_id)), //inefficient, rewrite whole function
 							'S_HIDDEN_FIELDS'	=> $s_hidden_fields
-						));
+						]);
 					}
 				}
 				else
@@ -617,7 +630,7 @@ class portal_module
 							{
 								$column_string = $this->portal_columns->number_to_string($row['module_column'] + 1); // move 1 right
 
-								if ($column_string == 'right' && !$this->modules_constraints->can_move_module(array('left', 'right'), $row['module_classname']))
+								if ($column_string == 'right' && !$this->modules_constraints->can_move_module(['left', 'right'], $row['module_classname']))
 								{
 									$move_right = false;
 								}
@@ -647,7 +660,7 @@ class portal_module
 							{
 								$column_string = $this->portal_columns->number_to_string($row['module_column'] - 1); // move 1 left
 
-								if ($column_string == 'left' && !$this->modules_constraints->can_move_module(array('left', 'right'), $row['module_classname']))
+								if ($column_string == 'left' && !$this->modules_constraints->can_move_module(['left', 'right'], $row['module_classname']))
 								{
 									$move_left = false;
 								}
@@ -666,9 +679,9 @@ class portal_module
 							$move_left = false;
 						}
 
-						$this->template->assign_block_vars('modules_' . $template_column, array(
-							'MODULE_NAME'		=> (isset($this->user->lang[$row['module_name']])) ? $this->user->lang[$row['module_name']] : $row['module_name'],
-							'MODULE_IMAGE'		=> ($row['module_image_src']) ? '<img src="' . $this->root_path . 'styles/all/theme/images/portal/' . $row['module_image_src'] . '" alt="' . $row['module_name'] . '" />' : '',
+						$this->template->assign_block_vars('modules_' . $template_column, [
+							'MODULE_NAME'		=> $this->language->lang($row['module_name']) ? $this->language->lang($row['module_name']) : $row['module_name'],
+							'MODULE_IMAGE'		=> ($row['module_image_src']) ? '<img class="portal-acp-modul-img" src="' . $this->root_path . 'styles/all/theme/images/portal/' . $row['module_image_src'] . '" alt="' . $this->language->lang('MODULE_IMAGE') . '">' : '',
 							'MODULE_ENABLED'	=> ($row['module_status']) ? true : false,
 
 							'U_DELETE'			=> $this->modules_manager->get_module_link('modules', $row['module_id']) . '&amp;action=delete&amp;module_classname=' . $row['module_classname'],
@@ -677,16 +690,16 @@ class portal_module
 							'U_MOVE_DOWN'		=> $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_down',
 							'U_MOVE_RIGHT'		=> ($move_right) ? $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_right' : '',
 							'U_MOVE_LEFT'		=> ($move_left) ? $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_left' : '',
-						));
+						]);
 					}
 
-					$this->template->assign_vars(array(
-						'ICON_MOVE_LEFT'				=> '<img src="' . $this->root_path . 'adm/images/icon_left.gif" alt="' . $this->user->lang['MOVE_LEFT'] . '" title="' . $this->user->lang['MOVE_LEFT'] . '" />',
-						'ICON_MOVE_LEFT_DISABLED'		=> '<img src="' . $this->root_path . 'adm/images/icon_left_disabled.gif" alt="' . $this->user->lang['MOVE_LEFT'] . '" title="' . $this->user->lang['MOVE_LEFT'] . '" />',
-						'ICON_MOVE_RIGHT'				=> '<img src="' . $this->root_path . 'adm/images/icon_right.gif" alt="' . $this->user->lang['MOVE_RIGHT'] . '" title="' . $this->user->lang['MOVE_RIGHT'] . '" />',
-						'ICON_MOVE_RIGHT_DISABLED'		=> '<img src="' . $this->root_path . 'adm/images/icon_right_disabled.gif" alt="' . $this->user->lang['MOVE_RIGHT'] . '" title="' . $this->user->lang['MOVE_RIGHT'] . '" />',
-						'B3P_U_ACTION'					=> $this->modules_manager->get_module_link('modules', $module_id),
-					));
+					$this->template->assign_vars([
+						'ICON_MOVE_LEFT'			=> '<i class="icon portal-acp-icon acp-icon portal-acp-icon-move-left fa-arrow-circle-left fa-fw" title="' . $this->language->lang('MOVE_LEFT') . '"></i>',
+						'ICON_MOVE_LEFT_DISABLED'	=> '<i class="icon portal-acp-icon acp-icon portal-acp-icon-disabled fa-arrow-circle-left fa-fw" title="' . $this->language->lang('MOVE_LEFT') . '"></i>',
+						'ICON_MOVE_RIGHT'			=> '<i class="icon portal-acp-icon acp-icon portal-acp-icon-move-right fa-arrow-circle-right fa-fw" title="' . $this->language->lang('MOVE_RIGHT') . '"></i>',
+						'ICON_MOVE_RIGHT_DISABLED'	=> '<i class="icon portal-acp-icon acp-icon portal-acp-icon-disabled fa-arrow-circle-right fa-fw" title="' . $this->language->lang('MOVE_RIGHT') . '"></i>',
+						'B3P_U_ACTION'				=> $this->modules_manager->get_module_link('modules', $module_id),
+					]);
 				}
 
 				$this->tpl_name = 'portal/acp_portal_modules';
@@ -694,7 +707,7 @@ class portal_module
 			break;
 
 			default:
-				trigger_error('NO_MODE', E_USER_ERROR);
+				trigger_error($this->language->lang('NO_MODE') . adm_back_link($this->u_action), E_USER_WARNING);
 			break;
 		}
 	}

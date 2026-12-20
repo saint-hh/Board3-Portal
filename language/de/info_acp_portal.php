@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -17,7 +17,7 @@ if (!defined('IN_PHPBB'))
 
 if (empty($lang) || !is_array($lang))
 {
-	$lang = array();
+	$lang = [];
 }
 
 // DEVELOPERS PLEASE NOTE
@@ -33,18 +33,21 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 
-$lang = array_merge($lang, array(
+$lang = array_merge($lang, [
 	'ACP_PORTAL_MODULES'		=> 'Portal Module',
-	'ACP_PORTAL'			=> 'Portal',
+	'ACP_PORTAL'				=> 'Portal',
 	'ACP_PORTAL_GENERAL_INFO'	=> 'Allgemeine Einstellungen',
-	'ACP_PORTAL_UPLOAD'		=> 'Modul hochladen',
+	'ACP_PORTAL_UPLOAD'			=> 'Modul hochladen',
 
 	// Logs
-	'LOG_PORTAL_LINK_ADDED'				=> '<strong>Portal-Einstellungen geändert</strong><br />&raquo; Link hinzugefügt: %s ',
-	'LOG_PORTAL_LINK_UPDATED'			=> '<strong>Portal-Einstellungen geändert</strong><br />&raquo; Link geändert: %s ',
-	'LOG_PORTAL_LINK_REMOVED'			=> '<strong>Portal-Einstellungen geändert</strong><br />&raquo; Link gelöscht: %s ',
-	'LOG_PORTAL_EVENT_ADDED'			=> '<strong>Portal-Einstellungen geändert</strong><br />&raquo; Termin eingetragen: %s ',
-	'LOG_PORTAL_EVENT_UPDATED'			=> '<strong>Portal-Einstellungen geändert</strong><br />&raquo; Termin geändert: %s ',
-	'LOG_PORTAL_EVENT_REMOVED'			=> '<strong>Portal-Einstellungen geändert</strong><br />&raquo; Termin gelöscht: %s ',
-	'LOG_PORTAL_CONFIG'					=> '<strong>Portal-Einstellungen geändert</strong><br />&raquo; %s',
-));
+	'LOG_PORTAL_LINK_ADDED'			=> '<strong>Portal-Einstellungen geändert</strong><br>&raquo; Link hinzugefügt: %s',
+	'LOG_PORTAL_LINK_UPDATED'		=> '<strong>Portal-Einstellungen geändert</strong><br>&raquo; Link geändert: %s',
+	'LOG_PORTAL_LINK_REMOVED'		=> '<strong>Portal-Einstellungen geändert</strong><br>&raquo; Link gelöscht: %s',
+	'LOG_PORTAL_EVENT_ADDED'		=> '<strong>Portal-Einstellungen geändert</strong><br>&raquo; Termin eingetragen: %s',
+	'LOG_PORTAL_EVENT_UPDATED'		=> '<strong>Portal-Einstellungen geändert</strong><br>&raquo; Termin geändert: %s',
+	'LOG_PORTAL_EVENT_REMOVED'		=> '<strong>Portal-Einstellungen geändert</strong><br>&raquo; Termin gelöscht: %s',
+	'LOG_PORTAL_GENERAL_SETTINGS'	=> '<strong>Portal-Einstellungen geändert</strong><br>&raquo; %s',
+	'LOG_PORTAL_MODUL_CONFIG'		=> '<strong>Portal-Einstellungen geändert</strong><br>&raquo; Modul: %s',
+	// Variable for Board3 Portal <=v2.3.0
+	'LOG_PORTAL_CONFIG'				=> '<strong>Portal-Einstellungen geändert</strong><br>&raquo; %s',
+]);

@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -33,7 +33,7 @@ class welcome extends module_base
 	* Default module-image:
 	* file must be in "{T_THEME_PATH}/images/portal/"
 	*/
-	public $image_src = '';
+	public $image_src = 'portal_welcome.png';
 
 	/**
 	* module-language file
@@ -72,17 +72,25 @@ class welcome extends module_base
 	* @param \phpbb\request\request $request phpBB request
 	* @param \phpbb\template $template phpBB template
 	* @param \phpbb\user $user phpBB user
+	* @param \phpbb\language\language	$language			Language
 	* @param string $phpbb_root_path phpBB root path
 	* @param string $phpEx php file extension
 	*/
-	public function __construct($config, $request, $template, $user, $phpbb_root_path, $phpEx)
+	public function __construct(
+		$config,
+		$request,
+		$template,
+		$user,
+		$phpbb_root_path,
+		$phpEx,
+	)
 	{
-		$this->config = $config;
-		$this->request = $request;
-		$this->template = $template;
-		$this->user = $user;
-		$this->phpbb_root_path = $phpbb_root_path;
-		$this->php_ext = $phpEx;
+		$this->config			= $config;
+		$this->request			= $request;
+		$this->template			= $template;
+		$this->user				= $user;
+		$this->phpbb_root_path	= $phpbb_root_path;
+		$this->php_ext			= $phpEx;
 	}
 
 	/**
@@ -98,9 +106,9 @@ class welcome extends module_base
 		$bbcode_options = OPTION_FLAG_BBCODE + OPTION_FLAG_SMILIES + OPTION_FLAG_LINKS;
 		$text = generate_text_for_display($portal_config['board3_welcome_message_' . $module_id], $uid, $bitfield, $bbcode_options);
 
-		$this->template->assign_vars(array(
+		$this->template->assign_vars([
 			'PORTAL_WELCOME_MSG'	=> $text,
-		));
+		]);
 
 		return 'welcome_center.html';
 	}
@@ -110,13 +118,13 @@ class welcome extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_WELCOME_SETTINGS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'								=> 'ACP_PORTAL_WELCOME_SETTINGS',
-				'board3_welcome_message_' . $module_id	=> array('lang' => 'PORTAL_WELCOME_INTRO',	'validate' => 'string',	'type' => 'custom', 'method' => 'manage_welcome', 'submit' => 'update_welcome', 'explain' => true),
-			),
-		);
+				'board3_welcome_message_' . $module_id	=> ['lang' => 'ACP_PORTAL_WELCOME_MESSAGE',	'validate' => 'string',	'type' => 'custom', 'method' => 'manage_welcome', 'submit' => 'update_welcome', 'explain' => true],
+			],
+		];
 	}
 
 	/**
@@ -136,19 +144,19 @@ class welcome extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_welcome_message_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . PORTAL_CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 
 		$check = $db->sql_query($sql);
 
-		$del_config = array(
+		$del_config = [
 			'board3_welcome_intro_' . $module_id,
 			'board3_welcome_message_uid_' . $module_id,
 			'board3_welcome_message_bitfield_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return ((!$check) ? $check : $db->sql_query($sql)); // if something went wrong, make sure we are aware of the first query
@@ -189,7 +197,7 @@ class welcome extends module_base
 				// first check for obvious errors, we don't want to waste server resources
 				if (empty($welcome_message))
 				{
-					trigger_error($this->user->lang['ACP_PORTAL_WELCOME_MESSAGE_SHORT']. adm_back_link($u_action), E_USER_WARNING);
+					trigger_error($this->user->lang['TOO_FEW_CHARS']. adm_back_link($u_action), E_USER_WARNING);
 				}
 
 				// set_portal_config will take care of escaping the welcome message
@@ -209,20 +217,20 @@ class welcome extends module_base
 
 				$text = generate_text_for_display($text, $uid, $bitfield, $options);
 
-				$this->template->assign_vars(array(
+				$this->template->assign_vars([
 					'PREVIEW_TEXT'		=> $text,
 					'S_PREVIEW'			=> true,
-				));
+				]);
 
 			// Edit or add menu item
 			case 'reset':
 			default:
 				if (!isset($welcome_message))
 				{
-					$welcome_message = generate_text_for_edit($portal_config['board3_welcome_message_' . $module_id], $this->config['board3_welcome_message_uid_' . $module_id], '');
+					$welcome_message = generate_text_for_edit($portal_config['board3_welcome_message_' . $module_id], $this->config['board3_welcome_message_uid_' . $module_id], 0);
 				}
 
-				$this->template->assign_vars(array(
+				$this->template->assign_vars([
 					'WELCOME_MESSAGE'		=> (is_array($welcome_message)) ? $welcome_message['text'] : $welcome_message,
 					//'U_BACK'				=> $u_action,
 					'U_ACTION'				=> $u_action,
@@ -233,7 +241,7 @@ class welcome extends module_base
 					'S_BBCODE_QUOTE'		=> true,
 					'S_BBCODE_ALLOWED'		=> true,
 					'MAX_FONT_SIZE'			=> (int) $this->config['max_post_font_size'],
-				));
+				]);
 
 				if (!function_exists('display_forums'))
 				{

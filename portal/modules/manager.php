@@ -1,50 +1,56 @@
 <?php
 /**
- *
- * @package Board3 Portal v2.1
- * @copyright (c) 2014 Board3 Group ( www.board3.de )
- * @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
- *
- */
+*
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
+*
+*/
 
 namespace board3\portal\portal\modules;
 
+use board3\portal\controller\helper as b3p_controller_helper;
 use board3\portal\includes\helper;
 use board3\portal\modules\module_interface;
 use board3\portal\portal\columns;
+use phpbb\cache\service;
 use phpbb\db\driver\driver_interface;
 use phpbb\request\request_interface;
+use phpbb\user;
 
 class manager
 {
-	/** @var \phpbb\cache\service */
+	/** @var service */
 	protected $cache;
 
-	/** @var \board3\portal\controller\helper */
+	/** @var b3p_controller_helper */
 	protected $controller_helper;
 
-	/** @var \board3\portal\portal\columns */
+	/** @var columns */
 	protected $portal_columns;
 
-	/** @var \board3\portal\includes\helper */
+	/** @var helper */
 	protected $portal_helper;
 
-	/** @var \board3\portal\portal\modules\constraints_handler */
+	/** @var constraints_handler */
 	protected $constraints_handler;
 
-	/** @var \board3\portal\portal\modules\database_handler */
+	/** @var database_handler */
 	protected $database_handler;
 
-	/** @var \phpbb\db\driver\driver_interface */
+	/** @var driver_interface */
 	protected $db;
 
-	/** @var \phpbb\request\request_interface */
+	/** @var request_interface */
 	protected $request;
 
-	/** @var \phpbb\user */
+	/** @var user */
 	protected $user;
 
-	/** @var \board3\portal\modules\module_interface */
+	/** @var \phpbb\language\language */
+	protected $language;
+
+	/** @var module_interface */
 	protected $module;
 
 	/** @var string u_action of acp module */
@@ -54,29 +60,42 @@ class manager
 	protected $acp_class;
 
 	/**
-	 * Constructor for modules manager
-	 *
-	 * @param \phpbb\cache\service $cache phpBB cache
-	 * @param \phpbb\db\driver\driver_interface $db Database driver
-	 * @param \board3\portal\controller\helper $controller_helper Board3 Portal controller helper
-	 * @param \board3\portal\portal\columns $portal_columns Portal columns helper
-	 * @param \board3\portal\includes\helper $portal_helper Portal helper
-	 * @param \board3\portal\portal\modules\constraints_handler $constraints_handler Modules constraints handler
-	 * @param \board3\portal\portal\modules\database_handler $database_handler Modules database handler
-	 * @param \phpbb\request\request_interface $request phpBB request
-	 * @param \phpbb\user $user phpBB user
-	 */
-	public function __construct($cache, driver_interface $db, \board3\portal\controller\helper $controller_helper, columns $portal_columns, helper $portal_helper, constraints_handler $constraints_handler, database_handler $database_handler, request_interface $request, $user)
+	* Constructor for modules manager
+	*
+	* @param service $cache phpBB cache
+	* @param driver_interface $db Database driver
+	* @param b3p_controller_helper		$controller_helper		Board3 Portal controller helper
+	* @param columns					$portal_columns			Portal columns helper
+	* @param helper						$portal_helper			Portal helper
+	* @param constraints_handler		$constraints_handler	Modules constraints handler
+	* @param database_handler			$database_handler		Modules database handler
+	* @param request_interface			$request				phpBB request
+	* @param user 						$user					phpBB user
+	* @param \phpbb\language\language	$language				Language
+	*/
+	public function __construct(
+		service $cache,
+		driver_interface $db,
+		b3p_controller_helper $controller_helper,
+		columns $portal_columns,
+		helper $portal_helper,
+		constraints_handler $constraints_handler,
+		database_handler $database_handler,
+		request_interface $request,
+		user $user,
+		$language,
+	)
 	{
-		$this->cache = $cache;
-		$this->db = $db;
-		$this->controller_helper = $controller_helper;
-		$this->portal_columns = $portal_columns;
-		$this->portal_helper = $portal_helper;
-		$this->constraints_handler = $constraints_handler;
-		$this->database_handler = $database_handler;
-		$this->request = $request;
-		$this->user = $user;
+		$this->cache				= $cache;
+		$this->db					= $db;
+		$this->controller_helper	= $controller_helper;
+		$this->portal_columns		= $portal_columns;
+		$this->portal_helper		= $portal_helper;
+		$this->constraints_handler	= $constraints_handler;
+		$this->database_handler		= $database_handler;
+		$this->request				= $request;
+		$this->user					= $user;
+		$this->language				= $language;
 	}
 
 	/**
@@ -84,7 +103,7 @@ class manager
 	 *
 	 * @param string $u_action u_action for module
 	 *
-	 * @return \board3\portal\portal\modules\manager This class
+	 * @return manager This class
 	 */
 	public function set_u_action($u_action)
 	{
@@ -99,7 +118,7 @@ class manager
 	 *
 	 * @param string $acp_class ACP module class
 	 *
-	 * @return \board3\portal\portal\modules\manager This class
+	 * @return manager This class
 	 */
 	public function set_acp_class($acp_class)
 	{
@@ -120,7 +139,7 @@ class manager
 
 		if (!$module instanceof module_interface)
 		{
-			trigger_error('CLASS_NOT_FOUND', E_USER_ERROR);
+			trigger_error($this->language->lang('CLASS_NOT_FOUND') . adm_back_link($this->u_action), E_USER_WARNING);
 		}
 		else
 		{
@@ -169,7 +188,7 @@ class manager
 			{
 				// We need to return to the module config
 				meta_refresh(3, $this->get_module_link('config', $module_id));
-				trigger_error($this->user->lang['MODULE_NOT_EXISTS'] . adm_back_link($this->u_action . "&amp;module_id=$module_id"), E_USER_WARNING);
+				trigger_error($this->language->lang('MODULE_NOT_EXISTS') . adm_back_link($this->u_action . "&amp;module_id=$module_id"), E_USER_WARNING);
 			}
 
 			$this->cache->destroy('config');
@@ -181,17 +200,17 @@ class manager
 			// We need to return to the module config
 			meta_refresh(3, $this->get_module_link('config', $module_id));
 
-			trigger_error($this->user->lang['MODULE_RESET_SUCCESS'] . adm_back_link($this->u_action . "&amp;module_id=$module_id"));
+			trigger_error($this->language->lang('MODULE_RESET_SUCCESS') . adm_back_link($this->u_action . "&amp;module_id=$module_id"));
 		}
 		else
 		{
-			$confirm_text = (isset($this->user->lang[$module_data['module_name']])) ? sprintf($this->user->lang['MODULE_RESET_CONFIRM'], $this->user->lang[$module_data['module_name']]) : sprintf($this->user->lang['DELETE_MODULE_CONFIRM'], utf8_normalize_nfc($module_data['module_name']));
-			confirm_box(false, $confirm_text, build_hidden_fields(array(
+			$confirm_text = $this->language->lang($module_data['module_name']) ? sprintf($this->language->lang('MODULE_RESET_CONFIRM'), $this->language->lang($module_data['module_name'])) : sprintf($this->language->lang('DELETE_MODULE_CONFIRM'), utf8_normalize_nfc($module_data['module_name']));
+			confirm_box(false, $confirm_text, build_hidden_fields([
 				'i'				=> $id,
 				'mode'			=> $mode,
 				'module_reset'	=> true,
 				'module_id'		=> $module_id,
-			)));
+			]));
 		}
 	}
 
@@ -217,13 +236,13 @@ class manager
 	{
 		if (!$success)
 		{
-			trigger_error($this->user->lang['UNABLE_TO_MOVE' . (($is_row) ? '_ROW' : '')] . adm_back_link($this->u_action));
+			trigger_error($this->language->lang('UNABLE_TO_MOVE' . (($is_row) ? '_ROW' : '')) . adm_back_link($this->u_action));
 		}
 
 		$this->cache->destroy('sql', PORTAL_MODULES_TABLE);
 
 		// Handle ajax requests
-		$this->handle_ajax_request(array('success' => true));
+		$this->handle_ajax_request(['success' => true]);
 
 		redirect($this->u_action); // redirect in order to get rid of excessive URL parameters
 	}
@@ -355,13 +374,13 @@ class manager
 				$this->cache->purge(); // make sure we don't get errors after re-adding a module
 
 				// Handle ajax request
-				$this->handle_ajax_request(array(
+				$this->handle_ajax_request([
 					'success' => true,
-					'MESSAGE_TITLE'	=> $this->user->lang['INFORMATION'],
-					'MESSAGE_TEXT'	=> $this->user->lang['SUCCESS_DELETE'],
-				));
+					'MESSAGE_TITLE'	=> $this->language->lang('INFORMATION'),
+					'MESSAGE_TEXT'	=> $this->language->lang('SUCCESS_DELETE'),
+				]);
 
-				trigger_error($this->user->lang['SUCCESS_DELETE'] . adm_back_link($this->u_action));
+				trigger_error($this->language->lang('SUCCESS_DELETE') . adm_back_link($this->u_action));
 			}
 			else
 			{
@@ -369,14 +388,14 @@ class manager
 				{
 					$this->controller_helper->load_module_language($this->module);
 				}
-				$confirm_text = (isset($this->user->lang[$module_data['module_name']])) ? sprintf($this->user->lang['DELETE_MODULE_CONFIRM'], $this->user->lang[$module_data['module_name']]) : sprintf($this->user->lang['DELETE_MODULE_CONFIRM'], utf8_normalize_nfc($module_data['module_name']));
-				confirm_box(false, $confirm_text, build_hidden_fields(array(
+				$confirm_text = $this->language->lang($module_data['module_name']) ? sprintf($this->language->lang('DELETE_MODULE_CONFIRM'), $this->language->lang($module_data['module_name'])) : sprintf($this->language->lang('DELETE_MODULE_CONFIRM'), utf8_normalize_nfc($module_data['module_name']));
+				confirm_box(false, $confirm_text, build_hidden_fields([
 					'i'					=> $id,
 					'mode'				=> $mode,
 					'action'			=> $action,
 					'module_id'			=> $module_id,
 					'module_classname'	=> $module_classname,
-				)));
+				]));
 			}
 		}
 
@@ -393,6 +412,6 @@ class manager
 	 */
 	public function get_module_link($mode, $module_id)
 	{
-		return preg_replace(array('/i=[0-9]+/', '/mode=[a-zA-Z0-9_]+/'), array('i=-' . str_replace('\\', '-', $this->acp_class), 'mode=' . $mode), $this->u_action) . (($module_id) ? '&amp;module_id=' . $module_id : '');
+		return preg_replace(['/i=[0-9]+/', '/mode=[a-zA-Z0-9_]+/'], ['i=-' . str_replace('\\', '-', $this->acp_class), 'mode=' . $mode], $this->u_action) . (($module_id) ? '&amp;module_id=' . $module_id : '');
 	}
 }

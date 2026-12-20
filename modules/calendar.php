@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2014 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -64,6 +64,7 @@ class calendar extends module_base
 	const TIME_DAY = 86400;
 	const DAYS_PER_WEEK = 6; // indexes start at 0
 	const MONTHS_PER_YEAR = 12;
+	const MAX_MONTH_OFFSET = 1200; // 100 years in either direction
 
 	/** @var int year in numeric format (YYYY) */
 	protected $dateYYYY;
@@ -169,7 +170,8 @@ class calendar extends module_base
 		$this->mini_cal_month = 0;
 		if ($this->request->is_set('m' . $module_id))
 		{
-			$this->mini_cal_month = $this->request->variable('m' . $module_id, 0);
+			// Limit the offset, get_month() iterates over it and extreme values would never terminate
+			$this->mini_cal_month = max(-self::MAX_MONTH_OFFSET, min(self::MAX_MONTH_OFFSET, $this->request->variable('m' . $module_id, 0)));
 		}
 
 		// initialise some variables
@@ -188,10 +190,10 @@ class calendar extends module_base
 		// output our general calendar bits
 		$down = $this->mini_cal_month - 1;
 		$up = $this->mini_cal_month + 1;
-		$prev_month = '<a href="' . $this->modules_helper->route('board3_portal_controller') . "?m$module_id=$down#minical$module_id" . '" rel="nofollow"><span class="portal-arrow-left-icon" title="' . $this->user->lang['VIEW_PREVIOUS_MONTH'] . '"></span></a>';
-		$next_month = '<a href="' . $this->modules_helper->route('board3_portal_controller') . "?m$module_id=$up#minical$module_id" . '" rel="nofollow"><span class="portal-arrow-right-icon" title="' . $this->user->lang['VIEW_NEXT_MONTH'] . '"></span></a>';
+		$prev_month = '<a href="' . $this->modules_helper->route('board3_portal_controller') . "?m$module_id=$down#minical$module_id" . '" rel="nofollow"><i class="fa fa-backward" aria-hidden="true" title="' . $this->user->lang['VIEW_PREVIOUS_MONTH'] . '"></i></a>';
+		$next_month = '<a href="' . $this->modules_helper->route('board3_portal_controller') . "?m$module_id=$up#minical$module_id" . '" rel="nofollow"><i class="fa fa-forward" aria-hidden="true" title="' . $this->user->lang['VIEW_NEXT_MONTH'] . '"></i></a>';
 
-		$this->template->assign_block_vars('minical', array(
+		$this->template->assign_block_vars('minical', [
 			'S_SUNDAY_FIRST'	=> ($this->config['board3_sunday_first_' . $module_id]) ? true : false,
 			'L_MINI_CAL_MONTH'	=> (($this->config['board3_long_month_' . $module_id]) ? $this->user->lang['mini_cal']['long_month'][$this->day[0][1]] : $this->user->lang['mini_cal']['month'][$this->day[0][1]]) . " " . $this->day[0][2],
 			'L_MINI_CAL_SUN'	=> '<span style="color: ' . $this->config['board3_calendar_sunday_color_' . $module_id] . ';">' . $this->user->lang['mini_cal']['day'][1] . '</span>',
@@ -205,7 +207,7 @@ class calendar extends module_base
 			'U_NEXT_MONTH'		=> $next_month,
 			'S_DISPLAY_EVENTS'	=> ($this->config['board3_display_events_' . $module_id]) ? true : false,
 			'MODULE_ID'			=> $module_id,
-		));
+		]);
 
 		// output the days for the current month
 		for ($i = 0; $i < $mini_cal_month_days;)
@@ -213,9 +215,9 @@ class calendar extends module_base
 			// is this the first day of the week?
 			if ($mini_cal_count == $this->mini_cal_fdow)
 			{
-				$this->template->assign_block_vars('minical.mini_cal_row', array(
+				$this->template->assign_block_vars('minical.mini_cal_row', [
 					'MODULE_ID'		=> $module_id,
-				));
+				]);
 			}
 
 			// is this a valid weekday?
@@ -226,16 +228,16 @@ class calendar extends module_base
 				$d_mini_cal_today = $mini_cal_this_year . (($mini_cal_this_month <= 9) ? '0' . $mini_cal_this_month : $mini_cal_this_month) . (($mini_cal_this_day <= 9) ? '0' . $mini_cal_this_day : $mini_cal_this_day);
 				$mini_cal_day = ($mini_cal_today == $d_mini_cal_today) ? '<span style="font-weight: bold; color: ' . $this->config['board3_calendar_today_color_' . $module_id] . ';">' . $mini_cal_this_day . '</span>' : $mini_cal_this_day;
 
-				$this->template->assign_block_vars('minical.mini_cal_row.mini_cal_days', array(
-					'MINI_CAL_DAY'		=> ($mini_cal_count == 0) ? '<span style="color: ' . $this->config['board3_calendar_sunday_color_' . $module_id] . ';">' . $mini_cal_day . '</span>' : $mini_cal_day)
-				);
+				$this->template->assign_block_vars('minical.mini_cal_row.mini_cal_days', [
+					'MINI_CAL_DAY'		=> ($mini_cal_count == 0) ? '<span style="color: ' . $this->config['board3_calendar_sunday_color_' . $module_id] . ';">' . $mini_cal_day . '</span>' : $mini_cal_day
+				]);
 				$i++;
 			}
 			// no day
 			else
 			{
-				$this->template->assign_block_vars('minical.mini_cal_row.mini_cal_days', array(
-					'MINI_CAL_DAY'		=> ' ')
+				$this->template->assign_block_vars('minical.mini_cal_row.mini_cal_days', [
+					'MINI_CAL_DAY'		=> ' ']
 				);
 			}
 
@@ -255,8 +257,8 @@ class calendar extends module_base
 		// fill table with empty strings
 		while ($mini_cal_count <= self::DAYS_PER_WEEK)
 		{
-			$this->template->assign_block_vars('minical.mini_cal_row.mini_cal_days', array(
-				'MINI_CAL_DAY'		=> ' ')
+			$this->template->assign_block_vars('minical.mini_cal_row.mini_cal_days', [
+				'MINI_CAL_DAY'		=> ' ']
 			);
 			$mini_cal_count++;
 		}
@@ -269,7 +271,7 @@ class calendar extends module_base
 
 		if (!empty($events) && $this->config['board3_display_events_' . $module_id])
 		{
-			$time_ary = array();
+			$time_ary = [];
 			// we sort the $events array by the start time
 			foreach ($events as $key => $cur_event)
 			{
@@ -281,6 +283,9 @@ class calendar extends module_base
 
 			foreach ($events as $key => $cur_event)
 			{
+				$cur_event['start_time'] = (int) $cur_event['start_time'];
+				$cur_event['end_time'] = (int) $cur_event['end_time'];
+
 				if (($cur_event['start_time'] + $this->time->getOffset()) >= $today_timestamp ||
 					($cur_event['end_time'] + $this->time->getOffset()) >= $today_timestamp ||
 					(($cur_event['start_time'] + $this->time->getOffset() + self::TIME_DAY) >= $today_timestamp && $cur_event['all_day']))
@@ -310,29 +315,29 @@ class calendar extends module_base
 						if ((($cur_event['start_time'] + $this->time->getOffset() - $today_timestamp) <= self::TIME_DAY && $cur_event['all_day']) ||
 						(($cur_event['start_time'] + $this->time->getOffset() - $today_timestamp) <= self::TIME_DAY && ($cur_event['end_time'] + $this->time->getOffset()) >= $today_timestamp))
 						{
-							$this->template->assign_block_vars('minical.cur_events', array(
-								'EVENT_URL'		=> (isset($cur_event['url']) && $cur_event['url'] != '') ? $this->validate_url($cur_event['url']) : '',
-								'EVENT_TITLE'	=> $cur_event['title'],
-								'START_TIME'	=> $this->user->format_date($cur_event['start_time']),
-								'END_TIME'		=> (!empty($cur_event['end_time'])) ? $this->user->format_date($cur_event['end_time']) : false,
-								'EVENT_DESC'	=> (isset($cur_event['desc']) && $cur_event['desc'] != '') ? $cur_event['desc'] : '',
-								'ALL_DAY'	=> ($cur_event['all_day']) ? true : false,
-								'MODULE_ID'		=> $module_id,
+							$this->template->assign_block_vars('minical.cur_events', [
+								'EVENT_URL'				=> (isset($cur_event['url']) && $cur_event['url'] != '') ? $this->validate_url($cur_event['url']) : '',
+								'EVENT_TITLE'			=> $cur_event['title'],
+								'START_TIME'			=> $this->user->format_date($cur_event['start_time']),
+								'END_TIME'				=> (!empty($cur_event['end_time'])) ? $this->user->format_date($cur_event['end_time']) : false,
+								'EVENT_DESC'			=> (isset($cur_event['desc']) && $cur_event['desc'] != '') ? $cur_event['desc'] : '',
+								'ALL_DAY'				=> ($cur_event['all_day']) ? true : false,
+								'MODULE_ID'				=> $module_id,
 								'EVENT_URL_NEW_WINDOW'	=> ($is_external && $this->config['board3_events_url_new_window_' . $module_id]) ? true : false,
-							));
+							]);
 						}
 						else
 						{
-							$this->template->assign_block_vars('minical.upcoming_events', array(
-								'EVENT_URL'		=> (isset($cur_event['url']) && $cur_event['url'] != '') ? $this->validate_url($cur_event['url']) : '',
-								'EVENT_TITLE'	=> $cur_event['title'],
-								'START_TIME'	=> $this->user->format_date($cur_event['start_time']),
-								'END_TIME'		=> (!$cur_event['all_day']) ? $this->user->format_date($cur_event['end_time']) : '',
-								'EVENT_DESC'	=> (isset($cur_event['desc']) && $cur_event['desc'] != '') ? $cur_event['desc'] : '',
-								'ALL_DAY'	=> (($cur_event['start_time'] - $cur_event['end_time']) == 1) ? true : false,
-								'MODULE_ID'		=> $module_id,
+							$this->template->assign_block_vars('minical.upcoming_events', [
+								'EVENT_URL'				=> (isset($cur_event['url']) && $cur_event['url'] != '') ? $this->validate_url($cur_event['url']) : '',
+								'EVENT_TITLE'			=> $cur_event['title'],
+								'START_TIME'			=> $this->user->format_date($cur_event['start_time']),
+								'END_TIME'				=> (!$cur_event['all_day']) ? $this->user->format_date($cur_event['end_time']) : '',
+								'EVENT_DESC'			=> (isset($cur_event['desc']) && $cur_event['desc'] != '') ? $cur_event['desc'] : '',
+								'ALL_DAY'				=> ($cur_event['all_day']) ? true : false,
+								'MODULE_ID'				=> $module_id,
 								'EVENT_URL_NEW_WINDOW'	=> ($is_external && $this->config['board3_events_url_new_window_' . $module_id]) ? true : false,
-							));
+							]);
 						}
 					}
 				}
@@ -347,19 +352,19 @@ class calendar extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_CALENDAR',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'								=> 'ACP_PORTAL_CALENDAR',
-				'board3_calendar_today_color_' . $module_id		=> array('lang' => 'PORTAL_CALENDAR_TODAY_COLOR'	 ,	'validate' => 'string', 'type' => 'text:10:10',	 'explain' => true),
-				'board3_calendar_sunday_color_' . $module_id	=> array('lang' => 'PORTAL_CALENDAR_SUNDAY_COLOR' ,	'validate' => 'string', 'type' => 'text:10:10',	 'explain' => true),
-				'board3_long_month_' . $module_id				=> array('lang' => 'PORTAL_LONG_MONTH' ,	'validate' => 'bool',	'type' => 'radio:yes_no',	 'explain' => true),
-				'board3_sunday_first_' . $module_id				=> array('lang' => 'PORTAL_SUNDAY_FIRST' ,	'validate' => 'bool',	'type' => 'radio:yes_no',	 'explain' => true),
-				'board3_display_events_' . $module_id			=> array('lang' => 'PORTAL_DISPLAY_EVENTS',	'validate' => 'bool',	'type' => 'radio:yes_no',	 'explain' => true),
-				'board3_events_url_new_window_' . $module_id	=> array('lang' => 'PORTAL_EVENTS_URL_NEW_WINDOW', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => false),
-				'board3_events_' . $module_id					=> array('lang' => 'PORTAL_EVENTS_MANAGE', 'validate' => 'string',	'type' => 'custom',	'explain' => false, 'method' => 'manage_events', 'submit' => 'update_events'),
-			),
-		);
+				'board3_calendar_today_color_' . $module_id		=> ['lang' => 'PORTAL_CALENDAR_TODAY_COLOR',	'validate' => 'string',	'type' => 'text:10:10',		'explain' => true],
+				'board3_calendar_sunday_color_' . $module_id	=> ['lang' => 'PORTAL_CALENDAR_SUNDAY_COLOR',	'validate' => 'string',	'type' => 'text:10:10',		'explain' => true],
+				'board3_long_month_' . $module_id				=> ['lang' => 'PORTAL_LONG_MONTH',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_sunday_first_' . $module_id				=> ['lang' => 'PORTAL_SUNDAY_FIRST',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_display_events_' . $module_id			=> ['lang' => 'PORTAL_DISPLAY_EVENTS',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_events_url_new_window_' . $module_id	=> ['lang' => 'PORTAL_EVENTS_URL_NEW_WINDOW',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_events_' . $module_id					=> ['lang' => 'PORTAL_EVENTS_MANAGE',			'validate' => 'string',	'type' => 'custom',			'explain' => false, 'method' => 'manage_events', 'submit' => 'update_events'],
+			],
+		];
 	}
 
 	/**
@@ -384,15 +389,15 @@ class calendar extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_calendar_events_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . PORTAL_CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 
 		$db->sql_query($sql);
 
-		$del_config = array(
+		$del_config = [
 			'board3_sunday_first_' . $module_id,
 			'board3_calendar_today_color_' . $module_id,
 			'board3_calendar_sunday_color_' . $module_id,
@@ -400,7 +405,7 @@ class calendar extends module_base
 			'board3_display_events_' . $module_id,
 			'board3_events_' . $module_id,
 			'board3_events_url_new_window_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);
@@ -423,7 +428,7 @@ class calendar extends module_base
 		$link_id = $this->request->variable('id', 99999999); // 0 will trigger unwanted behavior, therefore we set a number we should never reach
 		$portal_config = obtain_portal_config();
 
-		$events = (strlen($portal_config['board3_calendar_events_' . $module_id]) >= 1) ? json_decode($portal_config['board3_calendar_events_' . $module_id], true) : array();
+		$events = (strlen($portal_config['board3_calendar_events_' . $module_id]) >= 1) ? json_decode($portal_config['board3_calendar_events_' . $module_id], true) : [];
 
 		// append_sid() adds adm/ already, no need to add it here
 		$u_action = append_sid('index.' . $this->php_ext, 'i=-board3-portal-acp-portal_module&amp;mode=config&amp;module_id=' . $module_id);
@@ -439,12 +444,12 @@ class calendar extends module_base
 
 				$event_title = $this->request->variable('event_title', '', true);
 				$event_desc = $this->request->variable('event_desc', '', true);
-				$event_start_date = trim($this->request->variable('event_start_date', ''));
-				$event_end_date = trim($this->request->variable('event_end_date', ''));
+				$event_start_date = trim($this->request->variable('event_start_date', ''), " \n\r\t\v\x00");
+				$event_end_date = trim($this->request->variable('event_end_date', ''), " \n\r\t\v\x00");
 				$event_all_day = $this->request->variable('event_all_day', false); // default to false
 				$event_url = $this->request->variable('event_url', '');
-				$event_permission = $this->request->variable('permission-setting-calendar', array(0 => ''));
-				$groups_ary = array();
+				$event_permission = $this->request->variable('permission-setting-calendar', [0 => '']);
+				$groups_ary = [];
 
 				// Now get the unix timestamps out of the entered information
 				$start_time = $this->date_to_time($event_start_date);
@@ -485,31 +490,31 @@ class calendar extends module_base
 				// Check for errors
 				if (!$event_title)
 				{
-					trigger_error($this->user->lang['NO_EVENT_TITLE'] . adm_back_link($u_action), E_USER_WARNING);
+					trigger_error($this->user->lang('NO_EVENT_TITLE') . adm_back_link($u_action), E_USER_WARNING);
 				}
 
 				// overwrite already existing events and make sure we don't try to save an event outside of the normal array size of $events
 				if (isset($link_id) && $link_id < sizeof($events))
 				{
-					$message = $this->user->lang['EVENT_UPDATED'];
+					$message = $this->user->lang('EVENT_UPDATED');
 
-					$events[$link_id] = array(
+					$events[$link_id] = [
 						'title' 		=> $event_title,
 						'desc'			=> $event_desc,
 						'start_time'	=> $start_time,
 						'end_time'		=> $end_time,
 						'all_day'		=> $event_all_day,
 						'permission'	=> $event_permission,
-						'url'			=> htmlspecialchars_decode($event_url),
-					);
+						'url'			=> htmlentities($event_url, ENT_QUOTES | ENT_SUBSTITUTE),
+					];
 
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'], 'LOG_PORTAL_EVENT_UPDATED', false, array($event_title));
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_EVENT_UPDATED', false, [$event_title]);
 				}
 				else
 				{
-					$message = $this->user->lang['EVENT_ADDED'];
+					$message = $this->user->lang('EVENT_ADDED');
 
-					$events[] = array(
+					$events[] = [
 						'title'			=> $event_title,
 						'desc'			=> $event_desc,
 						'start_time'	=> $start_time,
@@ -517,11 +522,11 @@ class calendar extends module_base
 						'all_day'		=> $event_all_day,
 						'permission'	=> $event_permission,
 						'url'			=> $event_url, // optional
-					);
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'], 'LOG_PORTAL_EVENT_ADDED', false, array($event_title));
+					];
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_EVENT_ADDED', false, [$event_title]);
 				}
 
-				$time_ary = array();
+				$time_ary = [];
 				// we sort the $events array by the start time
 				foreach ($events as $key => $cur_event)
 				{
@@ -538,7 +543,7 @@ class calendar extends module_base
 			// Delete link
 			case 'delete':
 
-				if (!isset($link_id) && $link_id >= sizeof($events))
+				if (!isset($events[$link_id]))
 				{
 					trigger_error($this->user->lang['NO_EVENT'] . adm_back_link($u_action), E_USER_WARNING);
 				}
@@ -553,14 +558,14 @@ class calendar extends module_base
 					$board3_events_array = json_encode($events);
 					set_portal_config('board3_calendar_events_' . $module_id, $board3_events_array);
 
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'], 'LOG_PORTAL_EVENT_REMOVED', false, array($cur_event_title));
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_EVENT_REMOVED', false, [$cur_event_title]);
 				}
 				else
 				{
-					confirm_box(false, $this->user->lang['CONFIRM_OPERATION'], build_hidden_fields(array(
+					confirm_box(false, $this->user->lang['CONFIRM_OPERATION'], build_hidden_fields([
 						'link_id'	=> $link_id,
 						'action'	=> 'delete',
-					)));
+					]));
 				}
 
 			break;
@@ -568,24 +573,29 @@ class calendar extends module_base
 			// Edit or add menu item
 			case 'edit':
 			case 'add':
-				$event_all_day = (isset($events[$link_id]['all_day']) && $events[$link_id]['all_day'] == true) ? true : false;
-				$date_format = str_replace(array('D '), '', $this->user->data['user_dateformat']);
+				if ($action == 'edit' && !isset($events[$link_id]))
+				{
+					trigger_error($this->user->lang['NO_EVENT'] . adm_back_link($u_action), E_USER_WARNING);
+				}
 
-				$this->template->assign_vars(array(
+				$event_all_day = (isset($events[$link_id]['all_day']) && $events[$link_id]['all_day'] == true) ? true : false;
+				$date_format = ('Y-m-d h:i a');
+
+				$this->template->assign_vars([
 					'EVENT_TITLE'		=> (isset($events[$link_id]['title']) && $action != 'add') ? $events[$link_id]['title'] : '',
 					'EVENT_DESC'		=> (isset($events[$link_id]['desc']) && $action != 'add') ? $events[$link_id]['desc'] : '',
 					'EVENT_START_DATE'	=> ($action != 'add') ? $this->user->format_date($events[$link_id]['start_time'], $date_format) : '',
 					'EVENT_END_DATE'	=> ($action != 'add' && !$event_all_day) ? $this->user->format_date($events[$link_id]['end_time'], $date_format) : '',
 					'EVENT_ALL_DAY'		=> (isset($events[$link_id]['all_day']) && $events[$link_id]['all_day'] == true) ? true : false,
-					'EVENT_URL'			=> (isset($events[$link_id]['url']) && $action != 'add') ? $events[$link_id]['url'] : '',
+					'EVENT_URL'			=> (isset($events[$link_id]['url']) && $action != 'add') ? $this->validate_url($events[$link_id]['url']) : '',
 
 					//'U_BACK'	=> $u_action,
 					'B3P_U_ACTION'	=> $u_action . '&amp;id=' . $link_id,
 
 					'S_EDIT'				=> true,
-				));
+				]);
 
-				$groups_ary = (isset($events[$link_id]['permission'])) ? explode(',', $events[$link_id]['permission']) : array();
+				$groups_ary = (isset($events[$link_id]['permission'])) ? explode(',', $events[$link_id]['permission']) : [];
 
 				// get group info from database and assign the block vars
 				$sql = 'SELECT group_id, group_name
@@ -594,11 +604,11 @@ class calendar extends module_base
 				$result = $this->db->sql_query($sql);
 				while ($row = $this->db->sql_fetchrow($result))
 				{
-					$this->template->assign_block_vars('permission_setting_calendar', array(
+					$this->template->assign_block_vars('permission_setting_calendar', [
 						'SELECTED'		=> (in_array($row['group_id'], $groups_ary)) ? true : false,
 						'GROUP_NAME'	=> (isset($this->user->lang['G_' . $row['group_name']])) ? $this->user->lang['G_' . $row['group_name']] : $row['group_name'],
 						'GROUP_ID'		=> $row['group_id'],
-					));
+					]);
 				}
 				$this->db->sql_freeresult($result);
 
@@ -609,17 +619,17 @@ class calendar extends module_base
 		{
 			$event_all_day = ($events[$i]['all_day'] == true) ? true : false;
 
-			$this->template->assign_block_vars('events', array(
+			$this->template->assign_block_vars('events', [
 				'EVENT_TITLE'	=> ($action != 'add') ? ((isset($this->user->lang[$events[$i]['title']])) ? $this->user->lang[$events[$i]['title']] : $events[$i]['title']) : '',
 				'EVENT_DESC'	=> ($action != 'add') ? $events[$i]['desc'] : '',
 				'EVENT_START'	=> ($action != 'add') ? $this->user->format_date($events[$i]['start_time']) : '',
-				'EVENT_END'		=> ($action != 'add' && !$event_all_day && !empty($end_time_format)) ? $this->user->format_date($events[$i]['end_time']) : '',
+				'EVENT_END'		=> ($action != 'add' && !$event_all_day) ? $this->user->format_date($events[$i]['end_time']) : '',
 				'EVENT_URL'		=> ($action != 'add' && isset($events[$i]['url']) && !empty($events[$i]['url'])) ? $this->validate_url($events[$i]['url']) : '',
 				'EVENT_URL_RAW'	=> ($action != 'add' && isset($events[$i]['url']) && !empty($events[$i]['url'])) ? $events[$i]['url'] : '',
 				'U_EDIT'		=> $u_action . '&amp;action=edit&amp;id=' . $i,
 				'U_DELETE'		=> $u_action . '&amp;action=delete&amp;id=' . $i,
 				'EVENT_ALL_DAY'	=> $event_all_day,
-			));
+			]);
 		}
 
 	}
@@ -692,12 +702,12 @@ class calendar extends module_base
 		for ($i = 1; $i < $this->daysMonth + 1; $i++)
 		{
 			$this->make_timestamp("$i {$this->ext_dateMM} {$this->dateYYYY}");
-			$this->day[] = array(
+			$this->day[] = [
 				'0' => "$i",
 				'1' => $this->dateMM,
 				'2' => $this->dateYYYY,
 				'3' => date('w', $this->stamp)
-				);
+			];
 		}
 	}
 
@@ -710,15 +720,9 @@ class calendar extends module_base
 	*/
 	protected function validate_url($url)
 	{
-		$url = str_replace("\r\n", "\n", str_replace('\"', '"', trim($url)));
+		$url = str_replace("\r\n", "\n", str_replace('\"', '"', trim($url, " \n\r\t\v\x00")));
 		$url = str_replace(' ', '%20', $url);
-		$url = str_replace('&', '&amp;', $url);
-
-		// if there is no scheme, then add http schema
-		if (!preg_match('#^[a-z][a-z\d+\-.]*:/{2}#i', $url))
-		{
-			$url = 'http://' . $url;
-		}
+		$url = str_replace('&amp;', '&', $url);
 
 		// Is this a link to somewhere inside this board? If so then run reapply_sid()
 		if (strpos($url, generate_board_url()) !== false)

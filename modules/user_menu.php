@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -129,7 +129,7 @@ class user_menu extends module_base
 						FROM ' . TOPICS_TABLE . ' t
 						WHERE t.topic_last_post_time > ' . (int) $this->user->data['user_lastvisit'] . '
 							AND t.topic_moved_id = 0
-							' . str_replace(array('p.', 'post_'), array('t.', 'topic_'), $m_approve_fid_sql) . '
+							' . str_replace(['p.', 'post_'], ['t.', 'topic_'], $m_approve_fid_sql) . '
 							' . ((sizeof($ex_fid_ary)) ? 'AND ' . $this->db->sql_in_set('t.forum_id', $ex_fid_ary, true) : '');
 			$result = $this->db->sql_query($sql, 600);
 			$new_posts_count = (int) $this->db->sql_fetchfield('total');
@@ -137,7 +137,7 @@ class user_menu extends module_base
 
 			// unread posts
 			$sql_where = 'AND t.topic_moved_id = 0
-							' . str_replace(array('p.', 'post_'), array('t.', 'topic_'), $m_approve_fid_sql) . '
+							' . str_replace(['p.', 'post_'], ['t.', 'topic_'], $m_approve_fid_sql) . '
 							' . ((sizeof($ex_fid_ary)) ? 'AND ' . $this->db->sql_in_set('t.forum_id', $ex_fid_ary, true) : '');
 			$unread_list = get_unread_topics($this->user->data['user_id'], $sql_where, 'ORDER BY t.topic_id DESC');
 			$unread_posts_count = sizeof($unread_list);
@@ -150,27 +150,27 @@ class user_menu extends module_base
 			$rank_data = phpbb_get_user_rank($this->user->data, $this->user->data['user_posts']);
 
 			// Assign specific vars
-			$this->template->assign_vars(array(
-				'L_NEW_POSTS'	=> $this->user->lang['SEARCH_NEW'] . '&nbsp;(' . $new_posts_count . ')',
-				'L_SELF_POSTS'	=> $this->user->lang['SEARCH_SELF'] . '&nbsp;(' . $this->user->data['user_posts'] . ')',
-				'L_UNREAD_POSTS'=> $this->user->lang['SEARCH_UNREAD'] . '&nbsp;(' . $unread_posts_count . ')',
+			$this->template->assign_vars([
+				'L_NEW_POSTS'				=> $this->user->lang['SEARCH_NEW'] . '&nbsp;(' . $new_posts_count . ')',
+				'L_SELF_POSTS'				=> $this->user->lang['SEARCH_SELF'] . '&nbsp;(' . $this->user->data['user_posts'] . ')',
+				'L_UNREAD_POSTS'			=> $this->user->lang['SEARCH_UNREAD'] . '&nbsp;(' . $unread_posts_count . ')',
 
-				'B3P_AVATAR_IMG'    => $avatar_img,
-				'B3P_RANK_TITLE'    => $rank_data['title'],
-				'B3P_RANK_IMG'        => $rank_data['img'],
-				'RANK_IMG_SRC'    => $rank_data['img_src'],
+				'B3P_AVATAR_IMG'			=> $avatar_img,
+				'B3P_RANK_TITLE'			=> $rank_data['title'],
+				'B3P_RANK_IMG'				=> $rank_data['img'],
+				'RANK_IMG_SRC'				=> $rank_data['img_src'],
 
-				'USERNAME_FULL'        => get_username_string('full', $user_id, $username, $colour),
-				'U_VIEW_PROFILE'	=> get_username_string('profile', $user_id, $username, $colour),
+				'USERNAME_FULL'				=> get_username_string('full', $user_id, $username, $colour),
+				'U_VIEW_PROFILE'			=> get_username_string('profile', $user_id, $username, $colour),
 
-				'U_NEW_POSTS'			=> append_sid("{$this->phpbb_root_path}search.{$this->php_ext}", 'search_id=newposts'),
-				'U_SELF_POSTS'			=> append_sid("{$this->phpbb_root_path}search.{$this->php_ext}", 'search_id=egosearch'),
-				'U_UNREAD_POSTS'		=> append_sid("{$this->phpbb_root_path}search.{$this->php_ext}", 'search_id=unreadposts'),
-				'U_UM_BOOKMARKS'		=> ($this->config['allow_bookmarks']) ? append_sid("{$this->phpbb_root_path}ucp.{$this->php_ext}", 'i=main&amp;mode=bookmarks') : '',
-				'U_UM_MAIN_SUBSCRIBED'	=> append_sid("{$this->phpbb_root_path}ucp.{$this->php_ext}", 'i=main&amp;mode=subscribed'),
-				'U_UM_MCP'				=> ($this->auth->acl_get('m_') || $this->auth->acl_getf_global('m_')) ? append_sid("{$this->phpbb_root_path}mcp.{$this->php_ext}", 'i=main&amp;mode=front', true, $this->user->session_id) : '',
-				'S_DISPLAY_SUBSCRIPTIONS' => ($this->config['allow_topic_notify'] || $this->config['allow_forum_notify']) ? true : false,
-			));
+				'U_NEW_POSTS'				=> append_sid("{$this->phpbb_root_path}search.{$this->php_ext}", 'search_id=newposts'),
+				'U_SELF_POSTS'				=> append_sid("{$this->phpbb_root_path}search.{$this->php_ext}", 'search_id=egosearch'),
+				'U_UNREAD_POSTS'			=> append_sid("{$this->phpbb_root_path}search.{$this->php_ext}", 'search_id=unreadposts'),
+				'U_UM_BOOKMARKS'			=> ($this->config['allow_bookmarks']) ? append_sid("{$this->phpbb_root_path}ucp.{$this->php_ext}", 'i=main&amp;mode=bookmarks') : '',
+				'U_UM_MAIN_SUBSCRIBED'		=> append_sid("{$this->phpbb_root_path}ucp.{$this->php_ext}", 'i=main&amp;mode=subscribed'),
+				'U_UM_MCP'					=> ($this->auth->acl_get('m_') || $this->auth->acl_getf_global('m_')) ? append_sid("{$this->phpbb_root_path}mcp.{$this->php_ext}", 'i=main&amp;mode=front', true, $this->user->session_id) : '',
+				'S_DISPLAY_SUBSCRIPTIONS'	=> ($this->config['allow_topic_notify'] || $this->config['allow_forum_notify']) ? true : false,
+			]);
 
 			return 'user_menu_side.html';
 		}
@@ -181,13 +181,13 @@ class user_menu extends module_base
 			* Need to remove web root path as ucp.php will do the
 			* redirect
 			*/
-			$this->template->assign_vars(array(
-				'U_PORTAL_REDIRECT'	=> $this->path_helper->remove_web_root_path($this->controller_helper->route('board3_portal_controller')),
+			$this->template->assign_vars([
+				'U_PORTAL_REDIRECT'		=> $this->path_helper->remove_web_root_path($this->controller_helper->route('board3_portal_controller')),
 				'S_DISPLAY_FULL_LOGIN'	=> true,
 				'S_AUTOLOGIN_ENABLED'	=> ($this->config['allow_autologin']) ? true : false,
-				'S_LOGIN_ACTION'	=> append_sid("{$this->phpbb_root_path}ucp.{$this->php_ext}", 'mode=login'),
-				'S_SHOW_REGISTER'	=> ($this->config['board3_user_menu_register_' . $module_id]) ? true : false,
-			));
+				'S_LOGIN_ACTION'		=> append_sid("{$this->phpbb_root_path}ucp.{$this->php_ext}", 'mode=login'),
+				'S_SHOW_REGISTER'		=> ($this->config['board3_user_menu_register_' . $module_id]) ? true : false,
+			]);
 
 			return 'login_box_side.html';
 		}
@@ -198,13 +198,13 @@ class user_menu extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'USER_MENU',
-			'vars'	=> array(
-				'legend1'					=> 'USER_MENU_SETTINGS',
-				'board3_user_menu_register_' . $module_id	=> array('lang' => 'USER_MENU_REGISTER', 'validate' => 'bool', 'type' => 'radio:yes_no',	 'explain' => false),
-			),
-		);
+			'vars'	=> [
+				'legend1'									=> 'USER_MENU_SETTINGS',
+				'board3_user_menu_register_' . $module_id	=> ['lang' => 'USER_MENU_REGISTER', 'validate' => 'bool', 'type' => 'radio:yes_no',	 'explain' => true],
+			],
+		];
 	}
 
 	/**
@@ -222,9 +222,9 @@ class user_menu extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_user_menu_register_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);

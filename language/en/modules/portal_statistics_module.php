@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1 - Statistics
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4 - Statistics
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -17,7 +17,7 @@ if (!defined('IN_PHPBB'))
 
 if (empty($lang) || !is_array($lang))
 {
-	$lang = array();
+	$lang = [];
 }
 
 // DEVELOPERS PLEASE NOTE
@@ -31,11 +31,11 @@ if (empty($lang) || !is_array($lang))
 // You do not need this where single placeholders are used, e.g. 'Message %d' is fine
 // equally where a string contains only two placeholders which are used to wrap text
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
-$lang = array_merge($lang, array(
-	'ST_TOP'		=> 'Totals',
-	'ST_TOP_ANNS'	=> 'Total Announcements:',
-	'ST_TOP_STICKYS'=> 'Total Stickies:',
-	'ST_TOT_ATTACH'	=> 'Total Attachments:',
+$lang = array_merge($lang, [
+	'ST_TOP'				=> 'Totals',
+	'ST_TOP_ANNS'			=> 'Total Announcements:',
+	'ST_TOP_STICKYS'		=> 'Total Stickies:',
+	'ST_TOT_ATTACH'			=> 'Total Attachments:',
 	'TOPICS_PER_DAY_OTHER'	=> 'Topics per day: <strong>%d</strong>',
 	'TOPICS_PER_DAY_ZERO'	=> 'Topics per day: <strong>0</strong>',
 	'POSTS_PER_DAY_OTHER'	=> 'Posts per day: <strong>%d</strong>',
@@ -48,4 +48,4 @@ $lang = array_merge($lang, array(
 	'POSTS_PER_USER_ZERO'	=> 'Posts per user: <strong>0</strong>',
 	'POSTS_PER_TOPIC_OTHER'	=> 'Posts per topic: <strong>%d</strong>',
 	'POSTS_PER_TOPIC_ZERO'	=> 'Posts per topic: <strong>0</strong>',
-));
+]);

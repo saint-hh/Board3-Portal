@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -121,17 +121,17 @@ class poll extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_POLLS_SETTINGS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'							=> 'ACP_PORTAL_POLLS_SETTINGS',
-				'board3_poll_topic_id_' . $module_id	=> array('lang' => 'PORTAL_POLL_TOPIC_ID'				,	'validate' => 'string',		'type' => 'custom',			'explain' => true, 'method' => array('board3.portal.modules_helper', 'generate_forum_select'), 'submit' => array('board3.portal.modules_helper', 'store_selected_forums')),
-				'board3_poll_exclude_id_' . $module_id	=> array('lang' => 'PORTAL_POLL_EXCLUDE_ID'				,	'validate' => 'bool',		'type' => 'radio:yes_no',	'explain' => true),
-				'board3_poll_limit_' . $module_id		=> array('lang' => 'PORTAL_POLL_LIMIT'					,	'validate' => 'int',		'type' => 'text:3:3',	 	'explain' => true),
-				'board3_poll_allow_vote_' . $module_id	=> array('lang' => 'PORTAL_POLL_ALLOW_VOTE'				,	'validate' => 'ibool',		'type' => 'radio:yes_no',	 'explain' => true),
-				'board3_poll_hide_' . $module_id		=> array('lang' => 'PORTAL_POLL_HIDE'					,	'validate' => 'bool',		'type' => 'radio:yes_no',	 'explain' => true),
-			)
-		);
+				'board3_poll_topic_id_' . $module_id	=> ['lang' => 'PORTAL_POLL_TOPIC_ID',					'validate' => 'string',		'type' => 'custom',			'explain' => true, 'method' => ['board3.portal.modules_helper', 'generate_forum_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_forums']],
+				'board3_poll_exclude_id_' . $module_id	=> ['lang' => 'PORTAL_POLL_EXCLUDE_ID',					'validate' => 'bool',		'type' => 'radio:yes_no',	'explain' => true],
+				'board3_poll_limit_' . $module_id		=> ['lang' => 'PORTAL_POLL_LIMIT',						'validate' => 'int',		'type' => 'number:1:999',	 	'explain' => true],
+				'board3_poll_allow_vote_' . $module_id	=> ['lang' => 'PORTAL_POLL_ALLOW_VOTE',					'validate' => 'ibool',		'type' => 'radio:yes_no',	 'explain' => true],
+				'board3_poll_hide_' . $module_id		=> ['lang' => 'PORTAL_POLL_HIDE',						'validate' => 'bool',		'type' => 'radio:yes_no',	 'explain' => true],
+			]
+		];
 	}
 
 	/**
@@ -152,13 +152,13 @@ class poll extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_poll_allow_vote_' . $module_id,
 			'board3_poll_topic_id_' . $module_id,
 			'board3_poll_exclude_id_' . $module_id,
 			'board3_poll_hide_' . $module_id,
 			'board3_poll_limit_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);
@@ -183,18 +183,26 @@ class poll extends module_base
 		}
 
 		$view = $this->request->variable('view', '');
-		$update = $this->request->variable('update', false);
+		// The portal can be displayed on all pages, only react to its own poll forms
+		$update = $this->request->is_set_post('update') && $this->request->is_set_post('b3p_poll_vote');
 		$poll_view = $this->request->variable('polls', '');
 
-		$poll_view_ar = (strpos($poll_view, ',') !== false) ? explode(',', $poll_view) : (($poll_view != '') ? array($poll_view) : array());
+		$poll_view_ar = (strpos($poll_view, ',') !== false) ? explode(',', $poll_view) : (($poll_view != '') ? [$poll_view] : []);
 
 		if ($update && $this->config['board3_poll_allow_vote_' . $module_id])
 		{
 			$up_topic_id = $this->request->variable('t', 0);
 			$up_forum_id = $this->request->variable('f', 0);
-			$voted_id = $this->request->variable('vote_id', array('' => 0));
 
-			$cur_voted_id = array();
+			if (!check_form_key('board3_portal_poll'))
+			{
+				$redirect_url = $this->modules_helper->route('board3_portal_controller');
+				trigger_error($this->user->lang['FORM_INVALID'] . '<br><br>' . sprintf($this->user->lang['RETURN_PORTAL'], '<a href="' . $redirect_url . '">', '</a>'), E_USER_WARNING);
+			}
+
+			$voted_id = $this->request->variable('vote_id', ['' => 0]);
+
+			$cur_voted_id = [];
 			if ($this->user->data['is_registered'])
 			{
 				$sql = 'SELECT poll_option_id
@@ -224,13 +232,16 @@ class poll extends module_base
 			$sql = 'SELECT t.poll_length, t.poll_start, t.poll_vote_change, t.topic_status, f.forum_status, t.poll_max_options
 				FROM ' . TOPICS_TABLE . ' t, ' . FORUMS_TABLE . " f
 				WHERE t.forum_id = f.forum_id
+					AND t.topic_visibility = " . ITEM_APPROVED . "
+					AND t.poll_start > 0
 					AND t.topic_id = " . (int) $up_topic_id . "
 					AND t.forum_id = " . (int) $up_forum_id;
 			$result = $this->db->sql_query_limit($sql, 1);
 			$topic_data = $this->db->sql_fetchrow($result);
 			$this->db->sql_freeresult($result);
 
-			$s_can_up_vote = (((!sizeof($cur_voted_id) && $this->auth->acl_get('f_vote', $up_forum_id)) ||
+			$s_can_up_vote = ($topic_data && in_array($up_forum_id, $this->modules_helper->get_readable_forums()) &&
+				((!sizeof($cur_voted_id) && $this->auth->acl_get('f_vote', $up_forum_id)) ||
 				($this->auth->acl_get('f_votechg', $up_forum_id) && $topic_data['poll_vote_change'])) &&
 				(($topic_data['poll_length'] != 0 && $topic_data['poll_start'] + $topic_data['poll_length'] > time()) || $topic_data['poll_length'] == 0) &&
 				$topic_data['topic_status'] != ITEM_LOCKED &&
@@ -256,7 +267,7 @@ class poll extends module_base
 						$message = 'VOTE_CONVERTED';
 					}
 
-					$message = $this->user->lang[$message] . '<br /><br />' . sprintf($this->user->lang['RETURN_PORTAL'], '<a href="' . $redirect_url . '">', '</a>');
+					$message = $this->user->lang[$message] . '<br><br>' . sprintf($this->user->lang['RETURN_PORTAL'], '<a href="' . $redirect_url . '">', '</a>');
 					trigger_error($message);
 				}
 
@@ -275,12 +286,12 @@ class poll extends module_base
 
 					if ($this->user->data['is_registered'])
 					{
-						$sql_ary = array(
+						$sql_ary = [
 							'topic_id'			=> (int) $up_topic_id,
 							'poll_option_id'	=> (int) $option,
 							'vote_user_id'		=> (int) $this->user->data['user_id'],
 							'vote_user_ip'		=> (string) $this->user->ip,
-						);
+						];
 
 						$sql = 'INSERT INTO ' . POLL_VOTES_TABLE . ' ' . $this->db->sql_build_array('INSERT', $sql_ary);
 						$this->db->sql_query($sql);
@@ -320,14 +331,18 @@ class poll extends module_base
 				$this->db->sql_query($sql);
 
 				meta_refresh(5, $redirect_url);
-				trigger_error($this->user->lang['VOTE_SUBMITTED'] . '<br /><br />' . sprintf($this->user->lang['RETURN_PORTAL'], '<a href="' . $redirect_url . '">', '</a>'));
+				trigger_error($this->user->lang['VOTE_SUBMITTED'] . '<br><br>' . sprintf($this->user->lang['RETURN_PORTAL'], '<a href="' . $redirect_url . '">', '</a>'));
 			}
 		}
+
+		// Every poll form contains the token via S_HIDDEN_FIELDS
+		add_form_key('board3_portal_poll', '_B3P_POLL');
+		$poll_hidden_fields = build_hidden_fields(['b3p_poll_vote' => 1]) . $this->template->retrieve_var('S_FORM_TOKEN_B3P_POLL');
 
 		$poll_forums = false;
 
 		// Get readable forums
-		$forum_list = array_unique(array_keys($this->auth->acl_getf('f_read', true)));
+		$forum_list = $this->modules_helper->get_readable_forums();
 
 		if ($this->config['board3_poll_topic_id_' . $module_id] !== '')
 		{
@@ -387,7 +402,7 @@ class poll extends module_base
 					$topic_id = (int) $data['topic_id'];
 					$forum_id = (int) $data['forum_id'];
 
-					$cur_voted_id = array();
+					$cur_voted_id = [];
 					if ($this->config['board3_poll_allow_vote_' . $module_id])
 					{
 						if ($this->user->data['is_registered'])
@@ -411,7 +426,7 @@ class poll extends module_base
 							// the need to delete cookies to mess with results.
 							if ($this->request->is_set($this->config['cookie_name'] . '_poll_' . $topic_id, \phpbb\request\request_interface::COOKIE))
 							{
-								$cur_voted_id = explode(',', $this->request->variable($this->config['cookie_name'] . '_poll_' . $topic_id, 0, false, true));
+								$cur_voted_id = explode(',', $this->request->variable($this->config['cookie_name'] . '_poll_' . $topic_id, '', true, \phpbb\request\request_interface::COOKIE));
 								$cur_voted_id = array_map('intval', $cur_voted_id);
 							}
 						}
@@ -436,7 +451,7 @@ class poll extends module_base
 
 					$poll_result = $this->db->sql_query($poll_sql);
 					$poll_total_votes = 0;
-					$poll_data = array();
+					$poll_data = [];
 
 					if ($poll_result)
 					{
@@ -449,7 +464,7 @@ class poll extends module_base
 					}
 					$this->db->sql_freeresult($poll_result);
 
-					$make_poll_view = array();
+					$make_poll_view = [];
 
 					if (in_array($topic_id, $poll_view_ar) === false)
 					{
@@ -474,6 +489,7 @@ class poll extends module_base
 					}
 
 					$data['poll_title'] = censor_text($data['poll_title']);
+					decode_message($data['poll_title'], $data['bbcode_uid']);
 
 					if ($poll_bbcode !== false)
 					{
@@ -484,7 +500,7 @@ class poll extends module_base
 					$data['poll_title'] = smiley_text($data['poll_title']);
 					unset($poll_bbcode);
 
-					$this->template->assign_block_vars(($type !== '') ? 'poll_' . $type : 'poll', array(
+					$this->template->assign_block_vars(($type !== '') ? 'poll_' . $type : 'poll', [
 						'S_POLL_HAS_OPTIONS'	=> $poll_has_options,
 						'POLL_QUESTION'			=> $data['poll_title'],
 						'U_POLL_TOPIC'			=> append_sid($this->phpbb_root_path . 'viewtopic.' . $this->php_ext, 't=' . $topic_id . '&amp;f=' . $forum_id),
@@ -497,9 +513,10 @@ class poll extends module_base
 						'S_DISPLAY_RESULTS'		=> $s_display_results,
 						'S_IS_MULTI_CHOICE'		=> ($data['poll_max_options'] > 1) ? true : false,
 						'S_POLL_ACTION'			=> $portalvote_url,
+						'S_HIDDEN_FIELDS'		=> $poll_hidden_fields,
 						'U_VIEW_RESULTS'		=> $portalpoll_url . '&amp;view=viewpoll#viewpoll',
 						'U_VIEW_TOPIC'			=> $viewtopic_url,
-					));
+					]);
 
 					foreach ($poll_data as $pd)
 					{
@@ -517,6 +534,7 @@ class poll extends module_base
 						}
 
 						$pd['poll_option_text'] = censor_text($pd['poll_option_text']);
+						decode_message($pd['poll_option_text'], $data['bbcode_uid']);
 
 						if ($poll_bbcode !== false)
 						{
@@ -527,7 +545,7 @@ class poll extends module_base
 						$pd['poll_option_text'] = smiley_text($pd['poll_option_text']);
 						unset($poll_bbcode);
 
-						$this->template->assign_block_vars((($type !== '') ? 'poll_' . $type : 'poll') . '.poll_option', array(
+						$this->template->assign_block_vars((($type !== '') ? 'poll_' . $type : 'poll') . '.poll_option', [
 							'POLL_OPTION_ID'		=> $pd['poll_option_id'],
 							'POLL_OPTION_CAPTION'	=> $pd['poll_option_text'],
 							'POLL_OPTION_RESULT'	=> $pd['poll_option_total'],
@@ -535,17 +553,17 @@ class poll extends module_base
 							'POLL_OPTION_PCT'		=> round($option_pct * 100),
 							'POLL_OPTION_IMG'		=> $this->user->img('poll_center', $option_pct_txt, round($option_pct * 35) . 'px'),
 							'POLL_OPTION_VOTED'		=> (in_array($pd['poll_option_id'], $cur_voted_id)) ? true : false
-						));
+						]);
 					}
 				}
 			}
 			$this->db->sql_freeresult($result);
 
-			$this->template->assign_vars(array(
-				'S_HAS_POLL'			=> $has_poll,
+			$this->template->assign_vars([
+				'S_HAS_B3P_POLL'			=> $has_poll,
 				'POLL_LEFT_CAP_IMG'		=> $this->user->img('poll_left'),
 				'POLL_RIGHT_CAP_IMG'	=> $this->user->img('poll_right'),
-			));
+			]);
 		}
 		return (($type !== '') ? 'poll_' . $type : 'poll_center') . '.html';
 	}

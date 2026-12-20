@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -91,10 +91,10 @@ class latest_bots extends module_base
 
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			$this->template->assign_block_vars('last_visited_bots', array(
+			$this->template->assign_block_vars('last_visited_bots', [
 				'BOT_NAME'			=> get_username_string('full', '', $row['username'], $row['user_colour']),
 				'LAST_VISIT_DATE'	=> $this->user->format_date($row['user_lastvisit']),
-			));
+			]);
 			$show_module = true;
 		}
 		$this->db->sql_freeresult($result);
@@ -110,13 +110,13 @@ class latest_bots extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_BOTS_SETTINGS',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'							=> 'ACP_PORTAL_BOTS_SETTINGS',
-				'board3_last_visited_bots_number_' . $module_id	=> array('lang' => 'PORTAL_LAST_VISITED_BOTS_NUMBER' ,	'validate' => 'int',		'type' => 'text:3:3',		 'explain' => true),
-			)
-		);
+				'board3_last_visited_bots_number_' . $module_id	=> ['lang' => 'PORTAL_LAST_VISITED_BOTS_NUMBER' ,	'validate' => 'int',		'type' => 'number:0:999',		 'explain' => true],
+			]
+		];
 	}
 
 	/**
@@ -133,9 +133,9 @@ class latest_bots extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_last_visited_bots_number_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);

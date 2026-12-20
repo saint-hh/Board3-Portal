@@ -1,115 +1,221 @@
-(function($) {  // Avoid conflicts with other libraries
+(function($) { // Avoid conflicts with other libraries
 
 "use strict";
 
 /**
- * The following callbacks are for reording items. row_down
- * is triggered when an item is moved down, and row_up is triggered when
- * an item is moved up. It moves the row up or down, and deactivates /
- * activates any up / down icons that require it (the ones at the top or bottom).
+ * Update move up / down icons in all module areas.
+ */
+function updateModuleMoveIcons() {
+
+	$('table.portal-modules-overview').each(function() {
+
+		var $rows = $(this).find('a[data-ajax="b3p_delete_module"]').closest('tr');
+
+		$rows.each(function(index) {
+
+			var $row = $(this);
+
+			$row.find('i.fa-arrow-circle-up.acp-icon-disabled').closest('span').toggle(index === 0);
+			$row.find('i.fa-arrow-circle-up.acp-icon-move-up').closest('span').toggle(index !== 0);
+
+			$row.find('i.fa-arrow-circle-down.acp-icon-disabled').closest('span').toggle(index === $rows.length - 1);
+			$row.find('i.fa-arrow-circle-down.acp-icon-move-down').closest('span').toggle(index !== $rows.length - 1);
+
+		});
+	});
+}
+
+
+/**
+ * Get the alternating-row class from a row.
+ */
+function getRowStripe($row) {
+	if ($row.hasClass('row1')) {
+		return 'row1';
+	}
+
+	if ($row.hasClass('row2')) {
+		return 'row2';
+	}
+
+	if ($row.hasClass('row3')) {
+		return 'row3';
+	}
+
+	return null;
+}
+
+
+/**
+ * Set the alternating-row class without changing other classes.
+ */
+function setRowStripe($row, stripe) {
+	$row.removeClass('row1 row2 row3');
+
+	if (stripe) {
+		$row.addClass(stripe);
+	}
+}
+
+
+/**
+ * Update alternating row classes.
+ */
+function updateRowClasses($row1, $row2) {
+
+	var stripe1 = getRowStripe($row1),
+		stripe2 = getRowStripe($row2);
+
+	if (stripe1 === 'row3' || stripe2 === 'row3') {
+
+		if (stripe1 === 'row3') {
+			setRowStripe($row1, stripe2 === 'row1' ? 'row2' : 'row1');
+		} else {
+			setRowStripe($row2, stripe1 === 'row1' ? 'row2' : 'row1');
+		}
+
+	} else {
+
+		setRowStripe($row1, stripe2);
+		setRowStripe($row2, stripe1);
+	}
+}
+
+
+/**
+ * Move module up / down.
+ */
+function moveModule($row, direction) {
+
+	var $otherRow = (direction === 'up') ? $row.prev() : $row.next();
+
+	if (!$otherRow.length) {
+		return;
+	}
+
+	if (direction === 'up') {
+		$row.insertBefore($otherRow);
+	} else {
+		$row.insertAfter($otherRow);
+	}
+
+	updateRowClasses($row, $otherRow);
+	updateModuleMoveIcons();
+}
+
+
+/**
+ * Reorder rows.
+ */
+phpbb.addAjaxCallback('row_down', function(res) {
+
+	if (res && res.success) {
+		var $row = $(this).closest('tr'),
+			$otherRow = $row.next();
+
+		if ($otherRow.length) {
+			$row.insertAfter($otherRow);
+			updateRowClasses($row, $otherRow);
+			updateModuleMoveIcons();
+		}
+	}
+});
+
+
+phpbb.addAjaxCallback('row_up', function(res) {
+
+	if (res && res.success) {
+		var $row = $(this).closest('tr'),
+			$otherRow = $row.prev();
+
+		if ($otherRow.length) {
+			$row.insertBefore($otherRow);
+			updateRowClasses($row, $otherRow);
+			updateModuleMoveIcons();
+		}
+	}
+});
+
+/**
+ * Move module to the right.
+ */
+phpbb.addAjaxCallback('b3p_move_module_right', function(res) {
+
+	if (res && res.success) {
+		window.location.reload();
+	}
+});
+
+/**
+ * Move module to the left.
+ */
+phpbb.addAjaxCallback('b3p_move_module_left', function(res) {
+
+	if (res && res.success) {
+		window.location.reload();
+	}
+});
+
+/**
+ * Move module up / down.
  */
 phpbb.addAjaxCallback('b3p_move_module_up', function(res) {
-	if (typeof res.success === 'undefined' || !res.success) {
-		return;
-	}
 
-	var $bottomRow = $(this).parents('tr:first'),
-		$topRow = $bottomRow.prev(),
-		topRowClass = $topRow.attr('class'),
-		bottomRowClass = $bottomRow.attr('class');
-
-	$bottomRow.insertBefore($topRow);
-	if (bottomRowClass !== 'row3' && topRowClass !== 'row3') {
-		$bottomRow.attr('class', topRowClass);
-		$topRow.attr('class', bottomRowClass);
-	} else if (bottomRowClass === 'row3') {
-		$topRow.attr('class', (topRowClass === 'row1') ? 'row2' : 'row1');
-	} else if (topRowClass === 'row3') {
-		$bottomRow.attr('class', (bottomRowClass === 'row1') ? 'row2' : 'row1');
-	}
-
-	// Swap images if swap element is first row
-	var swapIsFirstRow = $topRow.find('img[src*="icon_up_disabled"]').parents('span:first').is(':visible');
-
-	if (swapIsFirstRow) {
-		$topRow.find('img[src*="icon_up_disabled"]').parents('span:first').toggle();
-		$topRow.find('img[src*="icon_up."]').parents('span:first').toggle();
-		$bottomRow.find('img[src*="icon_up."]').parents('span:first').toggle();
-		$bottomRow.find('img[src*="icon_up_disabled"]').parents('span:first').toggle();
-	}
-
-	// Swap images if move element is last row
-	var elIsLastRow = $bottomRow.find('img[src*="icon_down_disabled"]').parents('span:first').is(':visible');
-
-	if (elIsLastRow) {
-		$topRow.find('img[src*="icon_down_disabled"]').parents('span:first').toggle();
-		$topRow.find('img[src*="icon_down."]').parents('span:first').toggle();
-		$bottomRow.find('img[src*="icon_down."]').parents('span:first').toggle();
-		$bottomRow.find('img[src*="icon_down_disabled"]').parents('span:first').toggle();
+	if (res && res.success) {
+		moveModule($(this).closest('tr'), 'up');
 	}
 });
+
 
 phpbb.addAjaxCallback('b3p_move_module_down', function(res) {
-	if (typeof res.success === 'undefined' || !res.success) {
-		return;
-	}
 
-	var $topRow = $(this).parents('tr:first'),
-		$bottomRow = $topRow.next(),
-		bottomRowClass = $bottomRow.attr('class'),
-		topRowClass = $topRow.attr('class');
-
-	$topRow.insertAfter($bottomRow);
-	if (bottomRowClass !== 'row3' && topRowClass !== 'row3') {
-		$bottomRow.attr('class', topRowClass);
-		$topRow.attr('class', bottomRowClass);
-	} else if (bottomRowClass === 'row3') {
-		$topRow.attr('class', (topRowClass === 'row1') ? 'row2' : 'row1');
-	} else if (topRowClass === 'row3') {
-		$bottomRow.attr('class', (bottomRowClass === 'row1') ? 'row2' : 'row1');
-	}
-
-	// Swap images if swap element is last row
-	var swapIsLastRow = $bottomRow.find('img[src*="icon_down_disabled"]').parents('span:first').is(':visible');
-
-	if (swapIsLastRow) {
-		$bottomRow.find('img[src*="icon_down_disabled"]').parents('span:first').toggle();
-		$bottomRow.find('img[src*="icon_down."]').parents('span:first').toggle();
-		$topRow.find('img[src*="icon_down."]').parents('span:first').toggle();
-		$topRow.find('img[src*="icon_down_disabled"]').parents('span:first').toggle();
-	}
-
-	// Swap images if move element is first row
-	var elIsFirstRow = $topRow.find('img[src*="icon_up_disabled"]').parents('span:first').is(':visible');
-
-	if (elIsFirstRow) {
-		$bottomRow.find('img[src*="icon_up_disabled"]').parents('span:first').toggle();
-		$bottomRow.find('img[src*="icon_up."]').parents('span:first').toggle();
-		$topRow.find('img[src*="icon_up."]').parents('span:first').toggle();
-		$topRow.find('img[src*="icon_up_disabled"]').parents('span:first').toggle();
+	if (res && res.success) {
+		moveModule($(this).closest('tr'), 'down');
 	}
 });
 
+
+/**
+ * Delete module.
+ */
 phpbb.addAjaxCallback('b3p_delete_module', function(res) {
-	if (typeof res.success === 'undefined' || !res.success) {
+
+	if (!res || !res.success) {
 		return;
 	}
 
-	var $deletedRow = $(this).parents('tr:first'),
+	var $deletedRow = $(this).closest('tr'),
+		$table = $deletedRow.closest('table'),
 		$nextRow = $deletedRow.next();
 
 	$deletedRow.remove();
 
-	// Fix classes of next elements
-	while ($nextRow !== undefined && $nextRow.is('tr')) {
-		var nextRowClass = ($nextRow.attr('class') === 'row1') ? 'row2' : 'row1';
+	// Show message if no modules remain
+	if (!$table.find('a[data-ajax="b3p_delete_module"]').length) {
 
-		if ($nextRow.attr('class') !== 'row3') {
-			$nextRow.attr('class', nextRowClass);
+		$table.append(
+			$('<tr>', { class: 'module-overview-empty' }).append(
+				$('<td>', {
+					class: 'row1',
+					style: 'text-align: center;'
+				}).text($table.attr('data-empty-message'))
+			)
+		);
+
+		return;
+	}
+
+	// Fix classes of next elements
+	while ($nextRow.length) {
+
+		if (!$nextRow.hasClass('row3')) {
+			setRowStripe($nextRow, $nextRow.hasClass('row1') ? 'row2' : 'row1');
 		}
 
 		$nextRow = $nextRow.next();
 	}
+
+	updateModuleMoveIcons();
 });
 
-})(jQuery); // Avoid conflicts with other libraries
+})(jQuery);

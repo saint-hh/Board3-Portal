@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -56,18 +56,28 @@ class random_member extends module_base
 	/** @var \phpbb\user */
 	protected $user;
 
+	/** @var string PHP file extension */
+	protected $php_ext;
+
+	/** @var string phpBB root path */
+	protected $phpbb_root_path;
+
 	/**
 	* Construct a random member object
 	*
 	* @param \phpbb\db\driver $db phpBB database system
 	* @param \phpbb\template $template phpBB template
 	* @param \phpbb\user $user phpBB user object
+	* @param string $phpbb_root_path phpBB root path
+	* @param string $phpEx PHP file extension
 	*/
-	public function __construct($db, $template, $user)
+	public function __construct($db, $template, $user, $phpbb_root_path, $phpEx)
 	{
 		$this->db = $db;
 		$this->template = $template;
 		$this->user = $user;
+		$this->phpbb_root_path = $phpbb_root_path;
+		$this->php_ext = $phpEx;
 	}
 
 	/**
@@ -106,15 +116,19 @@ class random_member extends module_base
 		$result = $this->db->sql_query_limit($sql, 1);
 		$row = $this->db->sql_fetchrow($result);
 
-		$avatar_img = phpbb_get_avatar(\phpbb\avatar\manager::clean_row($row, 'user'), 'USER_AVATAR');
+		if (!function_exists('phpbb_get_user_rank'))
+		{
+			include($this->phpbb_root_path . 'includes/functions_display.' . $this->php_ext);
+		}
 
+		$avatar_img = phpbb_get_user_avatar($row);
 		$rank_data = phpbb_get_user_rank($row, $row['user_posts']);
 
 		$username = $row['username'];
 		$user_id = (int) $row['user_id'];
 		$colour = $row['user_colour'];
 
-		$this->template->assign_block_vars('random_member', array(
+		$this->template->assign_block_vars('random_member', [
 			'USERNAME_FULL'		=> get_username_string('full', $user_id, $username, $colour),
 			'USERNAME'			=> get_username_string('username', $user_id, $username, $colour),
 			'USER_COLOR'		=> get_username_string('colour', $user_id, $username, $colour),
@@ -124,13 +138,10 @@ class random_member extends module_base
 			'RANK_IMG'			=> $rank_data['img'],
 			'RANK_IMG_SRC'		=> $rank_data['img_src'],
 
-			'USER_POSTS'	=> (int) $row['user_posts'],
-			'AVATAR_IMG'	=> $avatar_img,
-			'JOINED'		=> $this->user->format_date($row['user_regdate']),
-//			'USER_OCC'		=> censor_text($row['user_occ']),
-//			'USER_FROM'		=> censor_text($row['user_from']),
-//			'U_WWW'			=> censor_text($row['user_website']),
-		));
+			'USER_POSTS'		=> (int) $row['user_posts'],
+			'AVATAR_IMG'		=> $avatar_img,
+			'JOINED'			=> $this->user->format_date($row['user_regdate']),
+		]);
 		$this->db->sql_freeresult($result);
 
 		return 'random_member_side.html';
@@ -141,9 +152,9 @@ class random_member extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'PORTAL_RANDOM_MEMBER',
-			'vars'	=> array(),
-		);
+			'vars'	=> [],
+		];
 	}
 }

@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -121,7 +121,7 @@ class whois_online extends module_base
 		}
 		$result = $this->db->sql_query($sql);
 
-		$legend = array();
+		$legend = [];
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$colour_text = ($row['group_colour']) ? ' style="color:#' . $row['group_colour'] . '"' : '';
@@ -158,9 +158,9 @@ class whois_online extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'PORTAL_WHOIS_ONLINE',
-			'vars'	=> array(),
-		);
+			'vars'	=> [],
+		 ];
 	}
 }

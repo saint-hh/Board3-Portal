@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -114,24 +114,24 @@ class main_menu extends module_base
 
 		$links = json_decode($portal_config['board3_menu_array_' . $module_id], true);
 
-		$this->template->assign_block_vars('portal_menu', array('MODULE_ID' => $module_id));
+		$this->template->assign_block_vars('portal_menu', ['MODULE_ID' => $module_id]);
 
 		// get user's groups
 		$groups_ary = get_user_groups();
 
 		for ($i = 0; $i < sizeof($links); $i++)
 		{
-			if ($links[$i]['type'] == self::LINK_CAT)
+			if ((int) $links[$i]['type'] === self::LINK_CAT)
 			{
-				$this->template->assign_block_vars('portal_menu.category', array(
+				$this->template->assign_block_vars('portal_menu.category', [
 					'CAT_TITLE'		=> (isset($this->user->lang[$links[$i]['title']])) ? $this->user->lang[$links[$i]['title']] : $links[$i]['title'],
-				));
+				]);
 			}
 			else
 			{
 				if ($links[$i]['type'] == self::LINK_INT)
 				{
-					$links[$i]['url'] = str_replace('&', '&amp;', $links[$i]['url']); // we need to do this in order to prevent XHTML validation errors
+					$links[$i]['url'] = str_replace('&amp;', '&', $links[$i]['url']); // we need to do this in order to prevent XHTML validation errors
 					$cur_url = append_sid($this->phpbb_root_path . $links[$i]['url']); // the user should know what kind of file it is
 				}
 				else
@@ -144,11 +144,11 @@ class main_menu extends module_base
 
 				if (!empty($permission_check) || $links[$i]['permission'] == '')
 				{
-					$this->template->assign_block_vars('portal_menu.category.links', array(
+					$this->template->assign_block_vars('portal_menu.category.links', [
 						'LINK_TITLE'		=> (isset($this->user->lang[$links[$i]['title']])) ? $this->user->lang[$links[$i]['title']] : $links[$i]['title'],
 						'LINK_URL'			=> $cur_url,
 						'NEW_WINDOW'		=> ($links[$i]['type'] != self::LINK_INT && $this->config['board3_menu_url_new_window_' . $module_id]) ? true : false,
-					));
+					]);
 				}
 			}
 		}
@@ -161,14 +161,14 @@ class main_menu extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'ACP_PORTAL_MENU',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'				=> 'ACP_PORTAL_MENU',
-				'board3_menu_' . $module_id	=> array('lang' => 'ACP_PORTAL_MENU_MANAGE', 'validate' => 'string',	'type' => 'custom',	'explain' => true, 'method' => 'manage_links', 'submit' => 'update_links'),
-				'board3_menu_url_new_window_' . $module_id => array('lang' => 'ACP_PORTAL_MENU_EXT_NEW_WINDOW', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => false),
-			),
-		);
+				'board3_menu_' . $module_id	=> ['lang' => 'ACP_PORTAL_MENU_MANAGE', 'validate' => 'string',	'type' => 'custom',	'explain' => true, 'method' => 'manage_links', 'submit' => 'update_links'],
+				'board3_menu_url_new_window_' . $module_id => ['lang' => 'ACP_PORTAL_MENU_EXT_NEW_WINDOW', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true],
+			],
+		];
 	}
 
 	/**
@@ -177,8 +177,8 @@ class main_menu extends module_base
 	public function install($module_id)
 	{
 		// get the correct group IDs from the database
-		$in_ary = array('GUESTS', 'REGISTERED', 'REGISTERED_COPPA');
-		$groups_ary = array();
+		$in_ary = ['GUESTS', 'REGISTERED', 'REGISTERED_COPPA'];
+		$groups_ary = [];
 
 		$sql = 'SELECT group_id, group_name FROM ' . GROUPS_TABLE . ' WHERE ' . $this->db->sql_in_set('group_name', $in_ary);
 		$result = $this->db->sql_query($sql);
@@ -187,9 +187,9 @@ class main_menu extends module_base
 			$groups_ary[$row['group_name']] = $row['group_id'];
 		}
 
-		$links = array();
+		$links = [];
 
-		$links_titles = array(
+		$links_titles = [
 			'M_CONTENT',
 			'INDEX',
 			'SEARCH',
@@ -201,9 +201,9 @@ class main_menu extends module_base
 			'M_BBCODE',
 			'M_TERMS',
 			'M_PRV',
-		);
+		];
 
-		$links_types = array(
+		$links_types = [
 			self::LINK_CAT,
 			self::LINK_INT,
 			self::LINK_INT,
@@ -215,9 +215,9 @@ class main_menu extends module_base
 			self::LINK_INT,
 			self::LINK_INT,
 			self::LINK_INT,
-		);
+		];
 
-		$links_urls = array(
+		$links_urls = [
 			'',
 			'index.' . $this->php_ext,
 			'search.' . $this->php_ext,
@@ -229,9 +229,9 @@ class main_menu extends module_base
 			'faq.' . $this->php_ext . '?mode=bbcode',
 			'ucp.' . $this->php_ext . '?mode=terms',
 			'ucp.' . $this->php_ext . '?mode=privacy',
-		);
+		];
 
-		$links_permissions = array(
+		$links_permissions = [
 			'',
 			'',
 			'',
@@ -243,16 +243,16 @@ class main_menu extends module_base
 			'',
 			'',
 			'',
-		);
+		];
 
 		foreach ($links_urls as $i => $url)
 		{
-			$links[] = array(
+			$links[] = [
 				'title' 		=> $links_titles[$i],
 				'url'			=> $links_urls[$i],
 				'type'			=> $links_types[$i],
 				'permission'	=> $links_permissions[$i],
-			);
+			];
 		}
 
 		$board3_menu_array = json_encode($links);
@@ -268,18 +268,18 @@ class main_menu extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_menu_array_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . PORTAL_CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 
 		$db->sql_query($sql);
 
-		$del_config = array(
+		$del_config = [
 			'board3_menu_' . $module_id,
 			'board3_menu_url_new_window_' . $module_id,
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return $db->sql_query($sql);
@@ -316,12 +316,13 @@ class main_menu extends module_base
 				}
 
 				$link_title = $this->request->variable('link_title', ' ', true);
+				$log_link_title = (isset($this->user->lang[$link_title])) ? $this->user->lang[$link_title] : $link_title;
 				$link_is_cat = $this->request->variable('link_is_cat', false);
 				$link_type = (!$link_is_cat) ? $this->request->variable('link_type', self::LINK_INT) : self::LINK_CAT;
 				$link_url = ($link_is_cat) ? ' ' : $this->request->variable('link_url', ' ', true);
 				$link_url = str_replace('&amp;', '&', $link_url);
-				$link_permission = $this->request->variable('permission-setting-menu', array(0 => ''));
-				$groups_ary = array();
+				$link_permission = $this->request->variable('permission-setting-menu', [0 => '']);
+				$groups_ary = [];
 
 				// get groups and check if the selected groups actually exist
 				$sql = 'SELECT group_id
@@ -353,14 +354,14 @@ class main_menu extends module_base
 				{
 					$message = $this->user->lang['LINK_UPDATED'];
 
-					$links[$link_id] = array(
+					$links[$link_id] = [
 						'title' 		=> $link_title,
-						'url'			=> htmlspecialchars_decode($link_url),
+						'url'			=> htmlentities($link_url, ENT_QUOTES | ENT_SUBSTITUTE),
 						'type'			=> $link_type,
 						'permission'	=> $link_permissions,
-					);
+					];
 
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'], 'LOG_PORTAL_LINK_UPDATED', false, array($link_title));
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_LINK_UPDATED', false, [$log_link_title]);
 				}
 				else
 				{
@@ -370,13 +371,13 @@ class main_menu extends module_base
 					{
 						trigger_error($this->user->lang['ACP_PORTAL_MENU_CREATE_CAT'] . adm_back_link($u_action), E_USER_WARNING);
 					}
-					$links[] = array(
+					$links[] = [
 						'title' 		=> $link_title,
-						'url'			=> htmlspecialchars_decode($link_url),
+						'url'			=> htmlentities($link_url, ENT_QUOTES | ENT_SUBSTITUTE),
 						'type'			=> $link_type,
 						'permission'	=> $link_permissions,
-					);
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'], 'LOG_PORTAL_LINK_ADDED', false, array($link_title));
+					];
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_LINK_ADDED', false, [$log_link_title]);
 				}
 
 				$board3_menu_array = json_encode($links);
@@ -389,7 +390,7 @@ class main_menu extends module_base
 			// Delete link
 			case 'delete':
 
-				if (!isset($link_id) && $link_id >= sizeof($links))
+				if (!isset($links[$link_id]))
 				{
 					trigger_error($this->user->lang['MUST_SELECT_LINK'] . adm_back_link($u_action), E_USER_WARNING);
 				}
@@ -397,6 +398,7 @@ class main_menu extends module_base
 				if (confirm_box(true))
 				{
 					$cur_link_title = $links[$link_id]['title'];
+					$log_link_title = (isset($this->user->lang[$cur_link_title])) ? $this->user->lang[$cur_link_title] : $cur_link_title;
 					// delete the selected link and reset the array numbering afterwards
 					array_splice($links, $link_id, 1);
 					$links = array_merge($links);
@@ -404,14 +406,14 @@ class main_menu extends module_base
 					$board3_menu_array = json_encode($links);
 					set_portal_config('board3_menu_array_' . $module_id, $board3_menu_array);
 
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'], 'LOG_PORTAL_LINK_REMOVED', false, array($cur_link_title));
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_LINK_REMOVED', false, [$log_link_title]);
 				}
 				else
 				{
-					confirm_box(false, $this->user->lang['CONFIRM_OPERATION'], build_hidden_fields(array(
+					confirm_box(false, $this->user->lang['CONFIRM_OPERATION'], build_hidden_fields([
 						'link_id'	=> $link_id,
 						'action'	=> 'delete',
-					)));
+					]));
 				}
 
 			break;
@@ -420,7 +422,7 @@ class main_menu extends module_base
 			case 'move_up':
 			case 'move_down':
 
-				if (!isset($link_id) && $link_id >= sizeof($links))
+				if (!isset($links[$link_id]))
 				{
 					trigger_error($this->user->lang['MUST_SELECT_LINK'] . adm_back_link($u_action), E_USER_WARNING);
 				}
@@ -439,20 +441,20 @@ class main_menu extends module_base
 				$switch_order_id = ($action == 'move_down') ? $link_id + 1 : $link_id - 1;
 
 				// back up the info of the link we want to move
-				$cur_link = array(
+				$cur_link = [
 					'title' 		=> $links[$link_id]['title'],
 					'url'			=> $links[$link_id]['url'],
 					'type'			=> $links[$link_id]['type'],
 					'permission'	=> $links[$link_id]['permission'],
-				);
+				];
 
 				// move the info of the links we replace in the order
-				$links[$link_id] = array(
+				$links[$link_id] = [
 					'title'			=> $links[$switch_order_id]['title'],
 					'url'			=> $links[$switch_order_id]['url'],
 					'type'			=> $links[$switch_order_id]['type'],
 					'permission'	=> $links[$switch_order_id]['permission'],
-				);
+				];
 
 				// insert the info of the moved link
 				$links[$switch_order_id] = $cur_link;
@@ -465,18 +467,18 @@ class main_menu extends module_base
 			// Edit or add menu item
 			case 'edit':
 			case 'add':
-				$this->template->assign_vars(array(
+				$this->template->assign_vars([
 					'LINK_TITLE'	=> (isset($links[$link_id]['title']) && $action != 'add') ? $links[$link_id]['title'] : '',
-					'LINK_URL'		=> (isset($links[$link_id]['url']) && $links[$link_id]['type'] != self::LINK_CAT && $action != 'add') ? str_replace('&', '&amp;', $links[$link_id]['url']) : '',
+					'LINK_URL'		=> (isset($links[$link_id]['url']) && (int) $links[$link_id]['type'] !== self::LINK_CAT && $action != 'add') ? str_replace('&amp;', '&', $links[$link_id]['url']) : '',
 
 					'LINK_ID'		=> $link_id,
 
 					'S_EDIT'				=> true,
-					'S_LINK_IS_CAT'			=> (!isset($links[$link_id]['type']) || $links[$link_id]['type'] == self::LINK_CAT) ? true : false,
+					'S_LINK_IS_CAT'			=> (!isset($links[$link_id]['type']) || (int) $links[$link_id]['type'] === self::LINK_CAT) ? true : false,
 					'S_LINK_IS_INT'			=> (isset($links[$link_id]['type']) && $links[$link_id]['type'] == self::LINK_INT) ? true : false,
-				));
+				]);
 
-				$groups_ary = (isset($links[$link_id]['permission'])) ? explode(',', $links[$link_id]['permission']) : array();
+				$groups_ary = (isset($links[$link_id]['permission'])) ? explode(',', $links[$link_id]['permission']) : [];
 
 				// get group info from database and assign the block vars
 				$sql = 'SELECT group_id, group_name 
@@ -485,11 +487,11 @@ class main_menu extends module_base
 				$result = $this->db->sql_query($sql);
 				while ($row = $this->db->sql_fetchrow($result))
 				{
-					$this->template->assign_block_vars('permission_setting_menu', array(
+					$this->template->assign_block_vars('permission_setting_menu', [
 						'SELECTED'		=> (in_array($row['group_id'], $groups_ary)) ? true : false,
 						'GROUP_NAME'	=> (isset($this->user->lang['G_' . $row['group_name']])) ? $this->user->lang['G_' . $row['group_name']] : $row['group_name'],
 						'GROUP_ID'		=> $row['group_id'],
-					));
+					]);
 				}
 				$this->db->sql_freeresult($result);
 
@@ -498,7 +500,7 @@ class main_menu extends module_base
 
 		for ($i = 0; $i < sizeof($links); $i++)
 		{
-			$this->template->assign_block_vars('links', array(
+			$this->template->assign_block_vars('links', [
 				'LINK_TITLE'	=> ($action != 'add') ? ((isset($this->user->lang[$links[$i]['title']])) ? $this->user->lang[$links[$i]['title']] : $links[$i]['title']) : '',
 				'LINK_URL'		=> ($action != 'add') ? str_replace('&', '&amp;', $links[$i]['url']) : '',
 
@@ -507,8 +509,8 @@ class main_menu extends module_base
 				'U_MOVE_UP'		=> $u_action . '&amp;action=move_up&amp;id=' . $i,
 				'U_MOVE_DOWN'	=> $u_action . '&amp;action=move_down&amp;id=' . $i,
 
-				'S_LINK_IS_CAT'	=> ($links[$i]['type'] == self::LINK_CAT) ? true : false,
-			));
+				'S_LINK_IS_CAT'	=> ((int) $links[$i]['type'] === self::LINK_CAT) ? true : false,
+			]);
 		}
 	}
 

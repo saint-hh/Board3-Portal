@@ -1,9 +1,9 @@
 <?php
 /**
 *
-* @package Board3 Portal v2.1
-* @copyright (c) 2013 Board3 Group ( www.board3.de )
-* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+* @package Board3 Portal v2.4
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license GNU General Public License, version 2 (GPL-2.0-only)
 *
 */
 
@@ -119,13 +119,13 @@ class custom extends module_base
 	*/
 	public function get_template_acp($module_id)
 	{
-		return array(
+		return [
 			'title'	=> 'PORTAL_CUSTOM',
-			'vars'	=> array(
+			'vars'	=> [
 				'legend1'								=> 'PORTAL_CUSTOM',
-				'board3_custom_' . $module_id . '_code'	=> array('lang' => 'PORTAL_CUSTOM',		'validate' => 'string',	'type' => 'custom', 'method' => 'manage_custom', 'submit' => 'update_custom', 'explain' => true),
-			),
-		);
+				'board3_custom_' . $module_id . '_code'	=> ['lang' => 'PORTAL_CUSTOM',		'validate' => 'string',	'type' => 'custom', 'method' => 'manage_custom', 'submit' => 'update_custom', 'explain' => true],
+			],
+		];
 	}
 
 	/**
@@ -149,22 +149,22 @@ class custom extends module_base
 	*/
 	public function uninstall($module_id, $db)
 	{
-		$del_config = array(
+		$del_config = [
 			'board3_custom_' . $module_id . '_code',
-		);
+		];
 		$sql = 'DELETE FROM ' . PORTAL_CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 
 		$check = $db->sql_query($sql);
 
-		$del_config = array(
+		$del_config = [
 			'board3_custom_' . $module_id . '_bbcode',
 			'board3_custom_' . $module_id . '_title',
 			'board3_custom_' . $module_id . '_image_src',
 			'board3_custom_' . $module_id . '_uid',
 			'board3_custom_' . $module_id . '_bitfield',
 			'board3_custom_' . $module_id . '_permission',
-		);
+		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);
 		return ((!$check) ? $check : $db->sql_query($sql)); // if something went wrong, make sure we are aware of the first query
@@ -200,10 +200,10 @@ class custom extends module_base
 
 				$custom_code = $this->request->variable('custom_code', '', true);
 				$custom_bbcode = $this->request->variable('custom_use_bbcode', 1); // default to BBCode
-				$custom_permission = $this->request->variable('permission-setting', array(0 => ''));
+				$custom_permission = $this->request->variable('permission-setting', [0 => '']);
 				$custom_title = $this->request->variable('module_name', '', true);
 				$custom_image_src = $this->request->variable('module_image', '', true);
-				$groups_ary = array();
+				$groups_ary = [];
 				$uid = $bitfield = $flags = '';
 
 				if ($custom_bbcode)
@@ -214,7 +214,7 @@ class custom extends module_base
 				// first check for obvious errors, we don't want to waste server resources
 				if (empty($custom_code))
 				{
-					trigger_error($this->user->lang['ACP_PORTAL_CUSTOM_CODE_SHORT']. adm_back_link($u_action), E_USER_WARNING);
+					trigger_error($this->user->lang['TOO_FEW_CHARS']. adm_back_link($u_action), E_USER_WARNING);
 				}
 
 				// get groups and check if the selected groups actually exist
@@ -240,7 +240,7 @@ class custom extends module_base
 					$log_title = $custom_title;
 				}
 
-				$this->log->add('admin', $this->user->data['user_id'], $this->user->data['user_ip'], 'LOG_PORTAL_CONFIG', false, array($this->user->lang['PORTAL_CUSTOM'] . ':&nbsp;' . $log_title));
+				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_CONFIG', false, [$this->user->lang['PORTAL_CUSTOM'] . ':&nbsp;' . $log_title]);
 
 				// set_portal_config will take care of escaping the welcome message
 				set_portal_config('board3_custom_' . $module_id . '_code', $custom_code);
@@ -258,15 +258,15 @@ class custom extends module_base
 			case 'preview':
 				$custom_code = $text = $this->request->variable('custom_code', '', true);
 				$custom_bbcode = $this->request->variable('custom_use_bbcode', 1); // default to BBCode
-				$custom_permission = $this->request->variable('permission-setting', array(0 => ''));
+				$custom_permission = $this->request->variable('permission-setting', [0 => '']);
 				$custom_title = $this->request->variable('module_name', '', true);
 				$custom_image_src = $this->request->variable('module_image', '', true);
-				$groups_ary = array();
+				$groups_ary = [];
 
 				// first check for obvious errors, we don't want to waste server resources
 				if (empty($custom_code))
 				{
-					trigger_error($this->user->lang['ACP_PORTAL_CUSTOM_CODE_SHORT']. adm_back_link($u_action), E_USER_WARNING);
+					trigger_error($this->user->lang['TOO_FEW_CHARS']. adm_back_link($u_action), E_USER_WARNING);
 				}
 
 				if ($custom_bbcode)
@@ -284,10 +284,10 @@ class custom extends module_base
 					$text = htmlspecialchars_decode($text, ENT_QUOTES);
 				}
 
-				$this->template->assign_vars(array(
+				$this->template->assign_vars([
 					'PREVIEW_TEXT'		=> $text,
 					'S_PREVIEW'			=> true,
-				));
+				]);
 
 				// get groups and check if the selected groups actually exist
 				$sql = 'SELECT group_id
@@ -307,10 +307,10 @@ class custom extends module_base
 			default:
 				if (!isset($custom_code))
 				{
-					$custom_code = generate_text_for_edit($portal_config['board3_custom_' . $module_id . '_code'], $this->config['board3_custom_' . $module_id . '_uid'], '');
+					$custom_code = generate_text_for_edit($portal_config['board3_custom_' . $module_id . '_code'], $this->config['board3_custom_' . $module_id . '_uid'], 0);
 				}
 
-				$this->template->assign_vars(array(
+				$this->template->assign_vars([
 					'CUSTOM_CODE'			=> (is_array($custom_code)) ? $custom_code['text'] : $custom_code,
 					'CUSTOM_USE_BBCODE'		=> (isset($custom_bbcode)) ? $custom_bbcode : (($this->config['board3_custom_' . $module_id . '_bbcode'] != '') ? $this->config['board3_custom_' . $module_id . '_bbcode'] : true), // BBCodes are selected by default
 					//'U_BACK'				=> $u_action,
@@ -322,9 +322,9 @@ class custom extends module_base
 					'S_BBCODE_QUOTE'		=> true,
 					'S_BBCODE_ALLOWED'		=> true,
 					'MAX_FONT_SIZE'			=> (int) $this->config['max_post_font_size'],
-				));
+				]);
 
-				$groups_ary = (isset($temp_permissions)) ? $temp_permissions : ((isset($this->config['board3_custom_' . $module_id . '_permission'])) ? explode(',', $this->config['board3_custom_' . $module_id . '_permission']) : array());
+				$groups_ary = (isset($temp_permissions)) ? $temp_permissions : ((isset($this->config['board3_custom_' . $module_id . '_permission'])) ? explode(',', $this->config['board3_custom_' . $module_id . '_permission']) : []);
 
 				// get group info from database and assign the block vars
 				$sql = 'SELECT group_id, group_name 
@@ -333,11 +333,11 @@ class custom extends module_base
 				$result = $this->db->sql_query($sql);
 				while ($row = $this->db->sql_fetchrow($result))
 				{
-					$this->template->assign_block_vars('permission_setting', array(
+					$this->template->assign_block_vars('permission_setting', [
 						'SELECTED'		=> (in_array($row['group_id'], $groups_ary)) ? true : false,
 						'GROUP_NAME'	=> (isset($this->user->lang['G_' . $row['group_name']])) ? $this->user->lang['G_' . $row['group_name']] : $row['group_name'],
 						'GROUP_ID'		=> $row['group_id'],
-					));
+					]);
 				}
 				$this->db->sql_freeresult($result);
 
@@ -401,13 +401,12 @@ class custom extends module_base
 
 		if (!empty($assign_code))
 		{
-			return array(
+			return [
 				'template'	=> 'custom_' . $type . '.html',
 				'title'		=> $title,
 				'code'		=> $assign_code,
-				// no image for center blocks
-				'image_src'	=> ($type === 'center') ? '' : ((!empty($this->config['board3_custom_' . $module_id . '_image_src'])) ? $this->config['board3_custom_' . $module_id . '_image_src'] : $this->image_src),
-			);
+				'image_src'	=> ((!empty($this->config['board3_custom_' . $module_id . '_image_src'])) ? $this->config['board3_custom_' . $module_id . '_image_src'] : $this->image_src),
+			];
 		}
 	}
 }
