@@ -1002,3 +1002,19 @@ a.portal-carousel-slide:hover {
 .portal-module:focus {
 	outline: 0;
 }
+
+.portal-most-viewed {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 2px 0;
+}
+
+.portal-most-viewed a {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.portal-most-viewed span {
+	flex: none;
+}

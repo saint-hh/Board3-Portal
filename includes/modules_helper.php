@@ -261,6 +261,21 @@ class modules_helper
 	}
 
 	/**
+	* Replace the placeholder {USERNAME} in texts of the administrator
+	*
+	* @param string $text HTML code
+	*
+	* @return string HTML code with the name of the current user
+	*/
+	public function replace_username($text)
+	{
+		$username = ($this->user->data['is_registered']) ? $this->user->data['username'] : $this->user->lang('GUEST');
+
+		// The name is already escaped except for single quotes, it might be used inside of an attribute
+		return str_replace('{USERNAME}', str_replace("'", '&#039;', $username), $text);
+	}
+
+	/**
 	* Generate group select box
 	*
 	* @param string $value	Comma separated list of selected groups

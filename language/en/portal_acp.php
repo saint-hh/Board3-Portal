@@ -134,4 +134,11 @@ $lang = array_merge($lang, [
 	'MODULE_HIDE_TITLE'						=> 'Hide title bar',
 	'MODULE_HIDE_TITLE_EXP'					=> 'Only shows the content of the module without title and image. The module is not collapsible then.',
 	'B3P_USERS_NOT_FOUND'					=> 'The following users could not be found: %s',
+	'PORTAL_LOGIN_REDIRECT'					=> 'Go to the portal after login and logout',
+	'PORTAL_LOGIN_REDIRECT_EXP'				=> 'Users get to the portal instead of the board index. Users who log in while reading a topic still return to it.',
+	'MODULE_GROUP_MODE'						=> 'How to use the groups',
+	'MODULE_GROUP_MODE_EXP'					=> 'Defines the meaning of the selected groups. Everyone is able to see the module if no group is selected.',
+	'MODULE_GROUP_MODE_DEFAULT'				=> 'Only the default group counts',
+	'MODULE_GROUP_MODE_ANY'					=> 'All members of these groups see the module',
+	'MODULE_GROUP_MODE_EXCLUDE'				=> 'Members of these groups do not see the module',
 ]);

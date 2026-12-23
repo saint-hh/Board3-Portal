@@ -1,0 +1,24 @@
+{{ definition.C_BLOCK_H_L }}
+	{% if definition.S_BLOCK_ICON %}
+		{% if definition.FA_ENABLED %}
+			<i class="icon b3p-icon fa {{ definition.FA_ICON }}" style="font-size: {{ definition.FA_SIZE }}px;" aria-hidden="true"></i>
+		{% else %}
+			<img src="{{ definition.IMAGE_SRC }}" width="{{ definition.IMAGE_WIDTH }}" height="{{ definition.IMAGE_HEIGHT }}" alt="">
+		{% endif %}
+	{% endif %}
+{{ definition.TITLE }}{{ definition.C_BLOCK_H_R }}
+
+<div class="panel bg1 portal-no-margin">
+	<div class="inner">
+{% for portal_most_viewed in loops.portal_most_viewed %}
+{% if portal_most_viewed.MODULE_ID eq definition.MODULE_ID %}
+	{% for topic in portal_most_viewed.topic %}
+		<div class="portal-most-viewed"><a href="{{ topic.U_TOPIC }}" title="{{ topic.FULL_TITLE }}">{{ topic.TITLE }}</a> <span title="{{ lang('VIEWS') }}">{{ topic.VIEWS }}</span></div>
+	{% else %}
+		<strong>{{ lang('PORTAL_NO_MOST_VIEWED') }}</strong>
+	{% endfor %}
+{% endif %}
+{% endfor %}
+	</div>
+</div>
+{{ definition.C_BLOCK_F_L }}{{ definition.C_BLOCK_F_R }}

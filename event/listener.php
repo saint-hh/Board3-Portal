@@ -106,6 +106,8 @@ class listener implements EventSubscriberInterface
 			'core.viewonline_overwrite_location'	=> 'viewonline_page',
 			'core.page_header'						=> 'add_portal_link',
 			'core.permissions'						=> 'load_permissions',
+			'core.login_box_redirect'				=> 'login_redirect',
+			'core.functions.redirect'				=> 'logout_redirect',
 			'core.ucp_prefs_personal_data'			=> 'ucp_prefs_data',
 			'core.ucp_prefs_personal_update_data'	=> 'ucp_prefs_update',
 		];
@@ -124,6 +126,60 @@ class listener implements EventSubscriberInterface
 			// The session ID prevents a second session for visitors without cookies, e.g. bots
 			redirect(append_sid($this->root_path . ($this->config['enable_mod_rewrite'] ? '' : "app.{$this->php_ext}/") . 'portal', false, false));
 		}
+	}
+
+	/**
+	 * Redirect to the portal instead of the index page after logging in
+	 *
+	 * @param object $event The event object
+	 */
+	public function login_redirect($event)
+	{
+		if (!$event['admin'] && $this->use_login_redirect() && !$this->user_hides_portal() && $this->is_index_url($event['redirect']))
+		{
+			$event['redirect'] = $this->root_path . ($this->config['enable_mod_rewrite'] ? '' : "app.{$this->php_ext}/") . 'portal';
+		}
+	}
+
+	/**
+	 * Redirect to the portal instead of the index page after logging out
+	 *
+	 * @param object $event The event object
+	 */
+	public function logout_redirect($event)
+	{
+		if ($event['return'] || !$this->use_login_redirect() || ($this->user->page['page_name'] ?? '') !== 'ucp.' . $this->php_ext || $this->request->variable('mode', '') !== 'logout' || !$this->is_index_url($event['url']))
+		{
+			return;
+		}
+
+		$event['url'] = append_sid(generate_board_url() . '/' . ($this->config['enable_mod_rewrite'] ? '' : "app.{$this->php_ext}/") . 'portal', false, false);
+	}
+
+	/**
+	 * Check whether users should get to the portal after logging in or out
+	 *
+	 * @return bool True if the redirect is enabled, false if not
+	 */
+	protected function use_login_redirect()
+	{
+		return $this->config['board3_enable'] && $this->config['board3_login_redirect'];
+	}
+
+	/**
+	 * Check whether a URL points to the index page.
+	 * Users who want to get back to a topic should not end up on the portal.
+	 *
+	 * @param string $url URL
+	 *
+	 * @return bool True if URL points to the index page, false if not
+	 */
+	protected function is_index_url($url)
+	{
+		$url = preg_replace('/(?:&(?:amp;)?|(?<=\?))sid=[0-9a-f]*/', '', (string) $url);
+		$path = (string) parse_url($url, PHP_URL_PATH);
+
+		return !parse_url($url, PHP_URL_QUERY) && preg_match('#(?:^|/)(?:index\.' . preg_quote($this->php_ext, '#') . ')?$#', $path) && strpos($path, '/adm/') === false;
 	}
 
 	/**

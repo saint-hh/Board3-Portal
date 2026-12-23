@@ -24,6 +24,9 @@ class recent extends module_base
 	*/
 	public $columns = 21;
 
+	/** @inheritdoc */
+	protected $multiple_includes = true;
+
 	/**
 	* Default modulename
 	*/
@@ -105,6 +108,12 @@ class recent extends module_base
 	*/
 	public function get_template_center($module_id)
 	{
+		$columns = [
+			'latest_announcements'	=> false,
+			'latest_hot_topics'		=> false,
+			'latest_topics'			=> false,
+		];
+
 		//
 		// Exclude forums
 		//
@@ -160,7 +169,9 @@ class recent extends module_base
 			// auto auth
 			if (($this->auth->acl_get('f_read', $row['forum_id'])) || ($row['forum_id'] == '0'))
 			{
+				$columns['latest_announcements'] = true;
 				$this->template->assign_block_vars('latest_announcements', [
+					'MODULE_ID'		=> $module_id,
 					'TITLE'			=> character_limit($row['topic_title'], $this->config['board3_recent_title_limit_' . $module_id]),
 					'FULL_TITLE'	=> censor_text($row['topic_title']),
 					'U_VIEW_TOPIC'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (($row['forum_id'] == 0) ? $g_forum_id : $row['forum_id']) . '&amp;t=' . $row['topic_id'])
@@ -186,7 +197,9 @@ class recent extends module_base
 			// auto auth
 			if (($this->auth->acl_get('f_read', $row['forum_id'])) || ($row['forum_id'] == '0'))
 			{
+				$columns['latest_hot_topics'] = true;
 				$this->template->assign_block_vars('latest_hot_topics', [
+					'MODULE_ID'		=> $module_id,
 					'TITLE'			=> character_limit($row['topic_title'], $this->config['board3_recent_title_limit_' . $module_id]),
 					'FULL_TITLE'	=> censor_text($row['topic_title']),
 					'U_VIEW_TOPIC'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (($row['forum_id'] == 0) ? $g_forum_id : $row['forum_id']) . '&amp;t=' . $row['topic_id'])
@@ -213,7 +226,9 @@ class recent extends module_base
 			// auto auth
 			if (($this->auth->acl_get('f_read', $row['forum_id'])) || ($row['forum_id'] == '0'))
 			{
+				$columns['latest_topics'] = true;
 				$this->template->assign_block_vars('latest_topics', [
+					'MODULE_ID'		=> $module_id,
 					'TITLE'			=> character_limit($row['topic_title'], $this->config['board3_recent_title_limit_' . $module_id]),
 					'FULL_TITLE'	=> censor_text($row['topic_title']),
 					'U_VIEW_TOPIC'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . $row['forum_id'] . '&amp;t=' . $row['topic_id'])
@@ -221,6 +236,13 @@ class recent extends module_base
 			}
 		}
 		$this->db->sql_freeresult($result);
+
+		$this->template->assign_block_vars('portal_recent', [
+			'MODULE_ID'			=> $module_id,
+			'S_ANNOUNCEMENTS'	=> $columns['latest_announcements'],
+			'S_HOT_TOPICS'		=> $columns['latest_hot_topics'],
+			'S_TOPICS'			=> $columns['latest_topics'],
+		]);
 
 		return 'recent_center.html';
 	}

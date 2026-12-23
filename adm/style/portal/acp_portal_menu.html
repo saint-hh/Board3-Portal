@@ -141,6 +141,16 @@
 				</select>
 			</dd>
 		</dl>
+		<dl>
+			<dt><label for="module_group_mode">{{ lang('MODULE_GROUP_MODE') }}{{ lang('COLON') }}</label><br><span>{{ lang('MODULE_GROUP_MODE_EXP') }}</span></dt>
+			<dd>
+				<select id="module_group_mode" name="module_group_mode">
+					<option value="0"{% if MODULE_GROUP_MODE == 0 %} selected{% endif %}>{{ lang('MODULE_GROUP_MODE_DEFAULT') }}</option>
+					<option value="1"{% if MODULE_GROUP_MODE == 1 %} selected{% endif %}>{{ lang('MODULE_GROUP_MODE_ANY') }}</option>
+					<option value="2"{% if MODULE_GROUP_MODE == 2 %} selected{% endif %}>{{ lang('MODULE_GROUP_MODE_EXCLUDE') }}</option>
+				</select>
+			</dd>
+		</dl>
 		{% endif %}
 	</fieldset>
 	{% endif %}	

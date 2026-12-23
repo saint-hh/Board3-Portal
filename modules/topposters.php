@@ -24,6 +24,9 @@ class topposters extends module_base
 	*/
 	public $columns = 10;
 
+	/** @inheritdoc */
+	protected $multiple_includes = true;
+
 	/**
 	* Default modulename
 	*/
@@ -84,12 +87,32 @@ class topposters extends module_base
 	*/
 	public function get_template_side($module_id)
 	{
-		$sql = 'SELECT user_id, username, user_posts, user_colour
-			FROM ' . USERS_TABLE . '
-			WHERE user_type <> ' . USER_IGNORE . "
-				AND user_posts <> 0
-				AND username <> ''
-			ORDER BY user_posts DESC";
+		$days = (int) $this->config['board3_topposters_days_' . $module_id];
+
+		if ($days > 0)
+		{
+			// Start at midnight, otherwise the query would never be cached
+			$start_time = (int) (floor(time() / 86400) - $days) * 86400;
+
+			$sql = 'SELECT u.user_id, u.username, u.user_colour, COUNT(p.post_id) AS user_posts
+				FROM ' . POSTS_TABLE . ' p, ' . USERS_TABLE . ' u
+				WHERE p.post_time >= ' . (int) $start_time . '
+					AND p.post_visibility = ' . ITEM_APPROVED . '
+					AND p.post_postcount = 1
+					AND u.user_id = p.poster_id
+					AND u.user_type <> ' . USER_IGNORE . '
+				GROUP BY u.user_id, u.username, u.user_colour
+				ORDER BY user_posts DESC, u.user_id ASC';
+		}
+		else
+		{
+			$sql = 'SELECT user_id, username, user_posts, user_colour
+				FROM ' . USERS_TABLE . '
+				WHERE user_type <> ' . USER_IGNORE . "
+					AND user_posts <> 0
+					AND username <> ''
+				ORDER BY user_posts DESC";
+		}
 		$result = $this->db->sql_query_limit($sql, $this->config['board3_topposters_' . $module_id], 0, 600);
 
 		while (($row = $this->db->sql_fetchrow($result)))
@@ -98,6 +121,7 @@ class topposters extends module_base
 				'S_SEARCH_ACTION'	=> append_sid("{$this->phpbb_root_path}search.{$this->php_ext}", 'author_id=' . $row['user_id'] . '&amp;sr=posts'),
 				'USERNAME_FULL'		=> get_username_string('full', $row['user_id'], $row['username'], $row['user_colour']),
 				'POSTER_POSTS'		=> $row['user_posts'],
+				'MODULE_ID'			=> $module_id,
 			]);
 		}
 		$this->db->sql_freeresult($result);
@@ -115,6 +139,7 @@ class topposters extends module_base
 			'vars'	=> [
 				'legend1'							=> 'TOPPOSTERS',
 				'board3_topposters_' . $module_id	=> ['lang' => 'NUM_TOPPOSTERS',		'validate' => 'int',	'type' => 'number:1:999',		'explain' => true],
+				'board3_topposters_days_' . $module_id	=> ['lang' => 'TOPPOSTERS_DAYS',	'validate' => 'int:0:365',	'type' => 'number:0:365',	'explain' => true],
 			],
 		];
 	}
@@ -125,6 +150,7 @@ class topposters extends module_base
 	public function install($module_id)
 	{
 		$this->config->set('board3_topposters_' . $module_id, 5);
+		$this->config->set('board3_topposters_days_' . $module_id, 0);
 		return true;
 	}
 
@@ -135,6 +161,7 @@ class topposters extends module_base
 	{
 		$del_config = [
 			'board3_topposters_' . $module_id,
+			'board3_topposters_days_' . $module_id,
 		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);

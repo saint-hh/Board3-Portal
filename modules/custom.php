@@ -79,6 +79,9 @@ class custom extends module_base
 	/** @var \phpbb\log\log phpBB log*/
 	protected $log;
 
+	/** @var \board3\portal\includes\modules_helper */
+	protected $modules_helper;
+
 	/**
 	* Construct a custom module object
 	*
@@ -90,8 +93,9 @@ class custom extends module_base
 	* @param string $phpbb_root_path phpBB root path
 	* @param \phpbb\user $user phpBB user object
 	* @param \phpbb\log\log $log phpBB log
+	* @param \board3\portal\includes\modules_helper $modules_helper Portal modules helper
 	*/
-	public function __construct($config, $template, $db, $request, $phpbb_root_path, $phpEx, $user, $log)
+	public function __construct($config, $template, $db, $request, $phpbb_root_path, $phpEx, $user, $log, $modules_helper)
 	{
 		$this->config = $config;
 		$this->template = $template;
@@ -101,6 +105,7 @@ class custom extends module_base
 		$this->phpbb_root_path = $phpbb_root_path;
 		$this->user = $user;
 		$this->log = $log;
+		$this->modules_helper = $modules_helper;
 	}
 
 	/**
@@ -409,7 +414,7 @@ class custom extends module_base
 			return [
 				'template'	=> 'custom_' . $type . '.html',
 				'title'		=> $title,
-				'code'		=> $assign_code,
+				'code'		=> $this->modules_helper->replace_username($assign_code),
 				'image_src'	=> ((!empty($this->config['board3_custom_' . $module_id . '_image_src'])) ? $this->config['board3_custom_' . $module_id . '_image_src'] : $this->image_src),
 			];
 		}

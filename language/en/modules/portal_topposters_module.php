@@ -38,4 +38,8 @@ $lang = array_merge($lang, [
 	// ACP
 	'NUM_TOPPOSTERS'		=> 'Number of Top Posters',
 	'NUM_TOPPOSTERS_EXP'	=> 'Enter how many users should be displayed in the top posters block.',
+
+	// Version 3.3
+	'TOPPOSTERS_DAYS'						=> 'Period in days',
+	'TOPPOSTERS_DAYS_EXP'					=> 'Only counts the posts of the last days, e.g. 7 or 30. 0 counts all posts. The module can be added multiple times.',
 ]);

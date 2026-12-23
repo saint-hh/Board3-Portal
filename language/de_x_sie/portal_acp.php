@@ -135,4 +135,11 @@ $lang = array_merge($lang, [
 	'MODULE_HIDE_TITLE'						=> 'Titelleiste ausblenden',
 	'MODULE_HIDE_TITLE_EXP'					=> 'Zeigt nur den Inhalt des Moduls ohne Titel und Bild an. Das Modul kann dann nicht eingeklappt werden.',
 	'B3P_USERS_NOT_FOUND'					=> 'Folgende Benutzer wurden nicht gefunden: %s',
+	'PORTAL_LOGIN_REDIRECT'					=> 'Nach dem An- und Abmelden aufs Portal',
+	'PORTAL_LOGIN_REDIRECT_EXP'				=> 'Benutzer landen danach auf dem Portal statt auf der Foren-Übersicht. Wer sich von einem Thema aus anmeldet, kommt weiterhin dorthin zurück.',
+	'MODULE_GROUP_MODE'						=> 'Auswertung der Gruppen',
+	'MODULE_GROUP_MODE_EXP'					=> 'Legt fest, was die Auswahl der Gruppen bedeutet. Ohne ausgewählte Gruppe sehen alle das Modul.',
+	'MODULE_GROUP_MODE_DEFAULT'				=> 'Nur die Hauptgruppe zählt',
+	'MODULE_GROUP_MODE_ANY'					=> 'Alle Mitglieder dieser Gruppen sehen das Modul',
+	'MODULE_GROUP_MODE_EXCLUDE'				=> 'Mitglieder dieser Gruppen sehen das Modul nicht',
 ]);

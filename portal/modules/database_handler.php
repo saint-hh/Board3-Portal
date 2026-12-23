@@ -82,6 +82,7 @@ class database_handler
 			'module_fa_size'		=> self::DEFAULT_ICON_SIZE,
 			'module_status'			=> self::B3_MODULE_ENABLED,
 			'module_hide_title'		=> 0,
+			'module_group_mode'		=> 1,
 		];
 		$sql = 'UPDATE ' . PORTAL_MODULES_TABLE . '
 					SET ' . $this->db->sql_build_array('UPDATE', $sql_ary) . '

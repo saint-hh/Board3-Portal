@@ -82,6 +82,11 @@ class helper
 	/** @var \phpbb\event\dispatcher_interface */
 	protected $dispatcher;
 
+	/** Ways of checking the groups of a module */
+	const GROUP_MODE_DEFAULT = 0;
+	const GROUP_MODE_ANY = 1;
+	const GROUP_MODE_EXCLUDE = 2;
+
 	/** @var int Board3 module disabled */
 	const B3_MODULE_DISABLED = 0;
 
@@ -165,10 +170,7 @@ class helper
 			return false;
 		}
 
-		/**
-		* Check for permissions before loading anything
-		* the default group of a user always defines his/her permission
-		*/
+		// Check for permissions before loading anything
 		return ($this->check_group_access($row)) ? $module : false;
 	}
 
@@ -195,14 +197,26 @@ class helper
 	*/
 	protected function check_group_access($row)
 	{
-		$group_ary = (!empty($row['module_group_ids'])) ? explode(',', $row['module_group_ids']) : '';
-		if ((is_array($group_ary) && !in_array($this->user->data['group_id'], $group_ary)))
-		{
-			return false;
-		}
-		else
+		if (empty($row['module_group_ids']))
 		{
 			return true;
+		}
+
+		$group_ary = explode(',', $row['module_group_ids']);
+
+		switch ($row['module_group_mode'] ?? self::GROUP_MODE_DEFAULT)
+		{
+			// Members of any of the groups are able to see the module
+			case self::GROUP_MODE_ANY:
+				return (bool) array_intersect($group_ary, get_user_groups());
+
+			// Members of the groups are not able to see the module
+			case self::GROUP_MODE_EXCLUDE:
+				return !array_intersect($group_ary, get_user_groups());
+
+			// Only the default group of the user counts
+			default:
+				return in_array($this->user->data['group_id'], $group_ary);
 		}
 	}
 

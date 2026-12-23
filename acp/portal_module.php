@@ -103,6 +103,7 @@ class portal_module
 						'board3_right_column'		=> ['lang' => 'PORTAL_RIGHT_COLUMN',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_display_jumpbox'	=> ['lang' => 'PORTAL_DISPLAY_JUMPBOX',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_root_redirect'		=> ['lang' => 'PORTAL_ROOT_REDIRECT',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_login_redirect'		=> ['lang' => 'PORTAL_LOGIN_REDIRECT',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 
 						'legend2'					=> 'ACP_PORTAL_COLUMN_WIDTH_SETTINGS',
 						'board3_left_column_width'	=> ['lang' => 'PORTAL_LEFT_COLUMN_WIDTH',	'validate' => 'int',	'type' => 'number:150:400',	'explain' => true, 'append' => ' ' . $this->language->lang('PIXEL')],
@@ -156,6 +157,7 @@ class portal_module
 							'MODULE_FA_SIZE'		=> $module_data['module_fa_size'],
 							'MODULE_ENABLED'		=> ($module_data['module_status']) ? true : false,
 							'MODULE_HIDE_TITLE'		=> !empty($module_data['module_hide_title']),
+							'MODULE_GROUP_MODE'		=> (int) $module_data['module_group_mode'],
 							'MODULE_SHOW_IMAGE'		=> (in_array($this->portal_columns->number_to_string($module_data['module_column']), [''])) ? false : true,
 						]);
 
@@ -294,6 +296,7 @@ class portal_module
 						'module_group_ids'		=> $module_permission,
 						'module_status'			=> $this->request->variable('module_status', self::B3_MODULE_ENABLED),
 						'module_hide_title'		=> (int) $this->request->variable('module_hide_title', false),
+						'module_group_mode'		=> max(0, min(2, $this->request->variable('module_group_mode', 0))),
 					];
 
 					if (!(isset($this->c_class->hide_name) && $this->c_class->hide_name == true))
@@ -501,6 +504,7 @@ class portal_module
 							'module_image_width'	=> 16,
 							'module_status'			=> self::B3_MODULE_ENABLED,
 							'module_fa_icon'		=> $this->c_class->fa_icon ?? '',
+							'module_group_mode'		=> 1,
 						];
 						$sql = 'INSERT INTO ' . PORTAL_MODULES_TABLE . ' ' . $this->db->sql_build_array('INSERT', $sql_ary);
 						$this->db->sql_query($sql);

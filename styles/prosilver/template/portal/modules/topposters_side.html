@@ -11,6 +11,7 @@
 	<span class="portal-user-span"><strong>{{ lang('USERNAME') }}</strong></span>
 	<span class="portal-user-annotation"><strong>{{ lang('POSTS') }}</strong></span><br class="portal-clear">
 	{% for topposters in loops.topposters %}
+	{% if topposters.MODULE_ID eq definition.MODULE_ID %}
 		<span class="portal-user-icon"></span>
 		<span class="portal-user-span">
 			<i class="icon fa-user fa-fw" aria-hidden="true"></i>
@@ -23,5 +24,6 @@
 				&nbsp;{{ topposters.POSTER_POSTS }}
 			{%- endif -%}
 		</span><br class="portal-clear">
+	{% endif %}
 	{% endfor %}
 {{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

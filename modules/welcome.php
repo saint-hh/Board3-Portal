@@ -70,6 +70,9 @@ class welcome extends module_base
 	/** @var string phpBB root path */
 	protected $phpbb_root_path;
 
+	/** @var \board3\portal\includes\modules_helper */
+	protected $modules_helper;
+
 	/**
 	* Construct a welcome object
 	*
@@ -80,6 +83,7 @@ class welcome extends module_base
 	* @param \phpbb\language\language	$language			Language
 	* @param string $phpbb_root_path phpBB root path
 	* @param string $phpEx php file extension
+	* @param \board3\portal\includes\modules_helper $modules_helper Portal modules helper
 	*/
 	public function __construct(
 		$config,
@@ -88,6 +92,7 @@ class welcome extends module_base
 		$user,
 		$phpbb_root_path,
 		$phpEx,
+		$modules_helper,
 	)
 	{
 		$this->config			= $config;
@@ -96,6 +101,7 @@ class welcome extends module_base
 		$this->user				= $user;
 		$this->phpbb_root_path	= $phpbb_root_path;
 		$this->php_ext			= $phpEx;
+		$this->modules_helper	= $modules_helper;
 	}
 
 	/**
@@ -112,7 +118,7 @@ class welcome extends module_base
 		$text = generate_text_for_display($portal_config['board3_welcome_message_' . $module_id], $uid, $bitfield, $bbcode_options);
 
 		$this->template->assign_vars([
-			'PORTAL_WELCOME_MSG'	=> $text,
+			'PORTAL_WELCOME_MSG'	=> $this->modules_helper->replace_username($text),
 		]);
 
 		return 'welcome_center.html';

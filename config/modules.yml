@@ -77,6 +77,7 @@ services:
             - '%core.php_ext%'
             - '@user'
             - '@log'
+            - '@board3.portal.modules_helper'
         tags:
             - { name: board3.portal.module }
 
@@ -308,6 +309,7 @@ services:
             - '@user'
             - '%core.root_path%'
             - '%core.php_ext%'
+            - '@board3.portal.modules_helper'
         tags:
             - { name: board3.portal.module }
 
@@ -371,6 +373,18 @@ services:
             - '@board3.portal.post_content'
             - '@template'
             - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: board3.portal.module }
+
+    board3.portal.module.most_viewed:
+        class: board3\portal\modules\most_viewed
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@board3.portal.modules_helper'
+            - '@template'
             - '%core.root_path%'
             - '%core.php_ext%'
         tags:

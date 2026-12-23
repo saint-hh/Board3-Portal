@@ -1,4 +1,5 @@
-{% if latest_announcements is defined || latest_hot_topics is defined || latest_topics is defined %}
+{% for portal_recent in loops.portal_recent %}
+{% if portal_recent.MODULE_ID eq definition.MODULE_ID and (portal_recent.S_ANNOUNCEMENTS or portal_recent.S_HOT_TOPICS or portal_recent.S_TOPICS) %}
 	{{ definition.C_BLOCK_H_L }}
 	{% if definition.S_BLOCK_ICON %}
 		{% if definition.FA_ENABLED %}
@@ -19,35 +20,35 @@
 							<dd class="portal-responsive-show portal-module-postbody portal-whois-online-content">
 								<table class="portal-module-postbody">
 									<tr class="menutitle">
-										{% if latest_announcements is defined %}<td class="portal-responsive-hide"><strong>{{ lang('PORTAL_RECENT_ANN') }}</strong></td>{% endif %}
-										{% if latest_hot_topics is defined %}<td class="portal-responsive-hide"><strong>{{ lang('PORTAL_RECENT_HOT_TOPIC') }}</strong></td>{% endif %}
-										{% if latest_topics is defined %}<td><strong>{{ lang('PORTAL_RECENT_TOPIC') }}</strong></td>{% endif %}
+										{% if portal_recent.S_ANNOUNCEMENTS %}<td class="portal-responsive-hide"><strong>{{ lang('PORTAL_RECENT_ANN') }}</strong></td>{% endif %}
+										{% if portal_recent.S_HOT_TOPICS %}<td class="portal-responsive-hide"><strong>{{ lang('PORTAL_RECENT_HOT_TOPIC') }}</strong></td>{% endif %}
+										{% if portal_recent.S_TOPICS %}<td><strong>{{ lang('PORTAL_RECENT_TOPIC') }}</strong></td>{% endif %}
 									</tr>
 									<tr>
-										{% if latest_announcements is defined %}
+										{% if portal_recent.S_ANNOUNCEMENTS %}
 											<td class="row1 portal-responsive-hide portal-recent-column">
 												<span class="gensmall">
-													{% for latest_announcements in loops.latest_announcements %}
+													{% for latest_announcements in loops.latest_announcements %}{% if latest_announcements.MODULE_ID eq definition.MODULE_ID %}
 															<a href="{{ latest_announcements.U_VIEW_TOPIC }}" title="{{ latest_announcements.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_announcements.TITLE }}</span></a>
-													{% endfor %}
+													{% endif %}{% endfor %}
 												</span>
 											</td>
 										{% endif %}
-										{% if latest_hot_topics is defined %}
+										{% if portal_recent.S_HOT_TOPICS %}
 											<td class="row1 portal-responsive-hide portal-recent-column">
 												<span class="gensmall">
-													{% for latest_hot_topics in loops.latest_hot_topics %}
+													{% for latest_hot_topics in loops.latest_hot_topics %}{% if latest_hot_topics.MODULE_ID eq definition.MODULE_ID %}
 														<a href="{{ latest_hot_topics.U_VIEW_TOPIC }}" title="{{ latest_hot_topics.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_hot_topics.TITLE }}</span></a>
-													{% endfor %}
+													{% endif %}{% endfor %}
 												</span>
 											</td>
 										{% endif %}
-										{% if latest_topics is defined %}
+										{% if portal_recent.S_TOPICS %}
 											<td class="row1 portal-recent-column">
 												<span class="gensmall">
-													{% for latest_topics in loops.latest_topics %}
+													{% for latest_topics in loops.latest_topics %}{% if latest_topics.MODULE_ID eq definition.MODULE_ID %}
 														<a href="{{ latest_topics.U_VIEW_TOPIC }}" title="{{ latest_topics.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_topics.TITLE }}</span></a>
-													{% endfor %}
+													{% endif %}{% endfor %}
 												</span>
 											</td>
 										{% endif %}
@@ -62,3 +63,4 @@
 	</div>
 	{{ definition.C_BLOCK_F_L }}{{ definition.C_BLOCK_F_R }}
 {% endif %}
+{% endfor %}

@@ -39,5 +39,5 @@ $lang = array_merge($lang, [
 	'TOO_FEW_CHARS'						=> 'Die eingegebene Nachricht ist nicht lang genug.',
 	'ACP_PORTAL_WELCOME_PREVIEW'		=> 'Willkommens-Nachricht Vorschau',
 	'ACP_PORTAL_WELCOME_MESSAGE'		=> 'Willkommens-Nachricht',
-	'ACP_PORTAL_WELCOME_MESSAGE_EXP'	=> 'Du kannst die Willkommens-Nachricht in der Textbox verändern. BBCode, Bilder und Links sind erlaubt.',
+	'ACP_PORTAL_WELCOME_MESSAGE_EXP'	=> 'Du kannst die Willkommens-Nachricht in der Textbox verändern. BBCode, Bilder und Links sind erlaubt. <samp>{USERNAME}</samp> wird durch den Namen des Benutzers ersetzt.',
 ]);
