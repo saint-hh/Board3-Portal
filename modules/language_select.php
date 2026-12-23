@@ -82,8 +82,7 @@ class language_select extends module_base
 	*/
 	public function get_template_side($module_id)
 	{
-		// Registered users choose their language in the user control panel
-		if ($this->user->data['is_registered'] || $this->user->data['is_bot'])
+		if ($this->user->data['is_bot'])
 		{
 			return '';
 		}
@@ -109,7 +108,11 @@ class language_select extends module_base
 			]);
 		}
 
-		$this->template->assign_var('U_PORTAL_LANGUAGE_SELECT', $this->modules_helper->route('board3_portal_controller'));
+		$this->template->assign_vars([
+			'U_PORTAL_LANGUAGE_SELECT'		=> $this->modules_helper->route('board3_portal_controller'),
+			// Registered users save the language in their profile
+			'PORTAL_LANGUAGE_SELECT_HASH'	=> ($this->user->data['is_registered']) ? generate_link_hash('board3_portal_language') : '',
+		]);
 
 		return 'language_select_side.html';
 	}

@@ -50,6 +50,9 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\user */
 	protected $user;
 
+	/** @var \phpbb\db\driver\driver_interface */
+	protected $db;
+
 	/** @var string phpBB web root path */
 	protected $root_path;
 
@@ -66,6 +69,7 @@ class listener implements EventSubscriberInterface
 	* @param \phpbb\request\request		$request			Request object
 	* @param string						$php_ext			phpEx
 	* @param \phpbb\user				$user				User object
+	* @param \phpbb\db\driver\driver_interface	$db		Database driver
 	*/
 	public function __construct(
 		\board3\portal\controller\main $board3_controller,
@@ -78,6 +82,7 @@ class listener implements EventSubscriberInterface
 		\phpbb\request\request $request,
 		$php_ext,
 		\phpbb\user $user,
+		\phpbb\db\driver\driver_interface $db,
 	)
 	{
 		$this->board3_controller	= $board3_controller;
@@ -90,6 +95,7 @@ class listener implements EventSubscriberInterface
 		$this->php_ext				= $php_ext;
 		$this->request				= $request;
 		$this->user					= $user;
+		$this->db					= $db;
 
 		$this->root_path			= $this->path_helper->get_web_root_path();
 	}
@@ -102,7 +108,7 @@ class listener implements EventSubscriberInterface
 	public static function getSubscribedEvents()
 	{
 		return [
-			'core.user_setup_after'					=> 'check_redirect',
+			'core.user_setup_after'					=> [['change_language'], ['check_redirect']],
 			'core.viewonline_overwrite_location'	=> 'viewonline_page',
 			'core.page_header'						=> 'add_portal_link',
 			'core.permissions'						=> 'load_permissions',
@@ -111,6 +117,45 @@ class listener implements EventSubscriberInterface
 			'core.ucp_prefs_personal_data'			=> 'ucp_prefs_data',
 			'core.ucp_prefs_personal_update_data'	=> 'ucp_prefs_update',
 		];
+	}
+
+	/**
+	 * Save the language that a registered user has selected in the language selection module
+	 *
+	 * phpBB itself only handles the parameter for guests. The hash makes sure that
+	 * links of other users are not able to change the profile.
+	 */
+	public function change_language()
+	{
+		$hash = $this->request->variable('portal_language_hash', '');
+
+		if (!$hash || empty($this->user->data['is_registered']))
+		{
+			return;
+		}
+
+		$language = $this->request->variable('language', '');
+
+		if (check_link_hash($hash, 'board3_portal_language') && $language !== $this->user->data['user_lang'])
+		{
+			$sql = 'SELECT lang_iso
+				FROM ' . LANG_TABLE . "
+				WHERE lang_iso = '" . $this->db->sql_escape($language) . "'";
+			$result = $this->db->sql_query($sql);
+			$lang_iso = $this->db->sql_fetchfield('lang_iso');
+			$this->db->sql_freeresult($result);
+
+			if ($lang_iso)
+			{
+				$sql = 'UPDATE ' . USERS_TABLE . '
+					SET ' . $this->db->sql_build_array('UPDATE', ['user_lang' => $lang_iso]) . '
+					WHERE user_id = ' . (int) $this->user->data['user_id'];
+				$this->db->sql_query($sql);
+			}
+		}
+
+		// Load the page again with the new language and without the parameters
+		redirect(build_url(['language', 'portal_language_hash']));
 	}
 
 	/**

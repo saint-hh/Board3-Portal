@@ -15,6 +15,7 @@
 			<option value="{{ portal_language_select.ISO }}"{% if portal_language_select.S_SELECTED %} selected{% endif %}>{{ portal_language_select.NAME }}</option>
 			{% endfor %}
 		</select>
+		{% if PORTAL_LANGUAGE_SELECT_HASH %}<input type="hidden" name="portal_language_hash" value="{{ PORTAL_LANGUAGE_SELECT_HASH }}">{% endif %}
 		<input type="submit" class="button2" value="{{ lang('GO') }}">
 	</form>
 {{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

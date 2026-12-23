@@ -35,5 +35,5 @@ $lang = array_merge($lang, [
 	'PORTAL_LANGUAGE_SELECT'				=> 'Language selection',
 
 	// ACP
-	'PORTAL_LANGUAGE_SELECT_EXP'			=> 'Allows guests to select the language of the board. The module is only shown to guests and only if at least two language packs are installed.',
+	'PORTAL_LANGUAGE_SELECT_EXP'			=> 'Allows visitors to select the language of the board. It is saved in the profile of registered users and in a cookie for guests. The module is only shown if at least two language packs are installed.',
 ]);

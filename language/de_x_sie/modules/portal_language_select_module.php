@@ -35,5 +35,5 @@ $lang = array_merge($lang, [
 	'PORTAL_LANGUAGE_SELECT'				=> 'Sprachauswahl',
 
 	// ACP
-	'PORTAL_LANGUAGE_SELECT_EXP'			=> 'Gäste können damit die Sprache des Forums wählen. Das Modul erscheint nur bei Gästen und nur, wenn mindestens zwei Sprachpakete installiert sind.',
+	'PORTAL_LANGUAGE_SELECT_EXP'			=> 'Damit lässt sich die Sprache des Forums wählen. Bei Mitgliedern wird sie im Profil gespeichert, bei Gästen in einem Cookie. Das Modul erscheint nur, wenn mindestens zwei Sprachpakete installiert sind.',
 ]);

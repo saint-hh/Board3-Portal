@@ -2,6 +2,11 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour.
 
+## 3.3.0-b5
+
+### Changed
+- The language selection is available for registered users too, their choice is saved in the profile
+
 ## 3.3.0-b4
 
 ### Changed
@@ -50,7 +55,7 @@ All new settings are disabled after an update, the portal keeps its behaviour.
 - Recent: filter by topic icon
 - Team: select the groups
 - Calendar: events of the selected month
-- New modules: carousel, random images, random topic, language selection for guests
+- New modules: carousel, random images, random topic, language selection
 - Paging, calendar, "read all", polls and random modules work without loading the page again
 - Events for other extensions: `board3.portal.modules_load`, `board3.portal.assign_module_vars`, `board3.portal.assign_template_vars`, `board3.portal.fetch_posts_row`, template events `board3_portal_body_before` and `board3_portal_body_after`
 

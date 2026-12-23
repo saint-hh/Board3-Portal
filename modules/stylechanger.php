@@ -88,61 +88,60 @@ class stylechanger extends module_base
 	/**
 	* {@inheritdoc}
 	*/
-
-public function get_template_side($module_id)
-{
-	$style_count = 0;
-	$style_select = '';
-
-	// Get the current request URL
-	$current_url = $this->request->server('REQUEST_URI', '');
-
-	// Decode HTML entities before parsing the URL
-	$current_url = html_entity_decode($current_url, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-
-	$url_parts = parse_url($current_url);
-	$current_path = $url_parts['path'] ?? '';
-	$query_params = [];
-
-	if (!empty($url_parts['query']))
+	public function get_template_side($module_id)
 	{
-		parse_str($url_parts['query'], $query_params);
+		$style_count = 0;
+		$style_select = '';
+
+		// Get the current request URL
+		$current_url = $this->request->server('REQUEST_URI', '');
+
+		// Decode HTML entities before parsing the URL
+		$current_url = html_entity_decode($current_url, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+		$url_parts = parse_url($current_url);
+		$current_path = $url_parts['path'] ?? '';
+		$query_params = [];
+
+		if (!empty($url_parts['query']))
+		{
+			parse_str($url_parts['query'], $query_params);
+		}
+
+		$sql = 'SELECT style_id, style_name
+			FROM ' . STYLES_TABLE . '
+			WHERE style_active = 1
+			ORDER BY LOWER(style_name) ASC';
+		$result = $this->db->sql_query($sql, 3600);
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			// Keep the current page and replace the style parameter
+			$query_params['style'] = (int) $row['style_id'];
+
+			$url = $current_path . '?' . http_build_query($query_params);
+
+			++$style_count;
+
+			$style_select .= '<option value="' . htmlentities($url, ENT_QUOTES) . '"' .
+				($row['style_id'] == $this->user->style['style_id'] ? ' selected' : '') .
+				'>' . utf8_htmlspecialchars(htmlspecialchars_decode($row['style_name'], ENT_COMPAT)) . '</option>';
+		}
+
+		$this->db->sql_freeresult($result);
+
+		if (strlen($style_select))
+		{
+			$this->template->assign_var('STYLE_SELECT', $style_select);
+		}
+
+		// Assign specific vars
+		$this->template->assign_vars([
+			'S_STYLE_OPTIONS'	=> ($this->config['override_user_style'] || $style_count < 2) ? '' : $style_select,
+		]);
+
+		return 'stylechanger_side.html';
 	}
-
-	$sql = 'SELECT style_id, style_name
-		FROM ' . STYLES_TABLE . '
-		WHERE style_active = 1
-		ORDER BY LOWER(style_name) ASC';
-	$result = $this->db->sql_query($sql, 3600);
-
-	while ($row = $this->db->sql_fetchrow($result))
-	{
-		// Keep the current page and replace the style parameter
-		$query_params['style'] = (int) $row['style_id'];
-
-		$url = $current_path . '?' . http_build_query($query_params);
-
-		++$style_count;
-
-		$style_select .= '<option value="' . htmlentities($url, ENT_QUOTES) . '"' .
-			($row['style_id'] == $this->user->style['style_id'] ? ' selected' : '') .
-			'>' . utf8_htmlspecialchars(htmlspecialchars_decode($row['style_name'], ENT_COMPAT)) . '</option>';
-	}
-
-	$this->db->sql_freeresult($result);
-
-	if (strlen($style_select))
-	{
-		$this->template->assign_var('STYLE_SELECT', $style_select);
-	}
-
-	// Assign specific vars
-	$this->template->assign_vars([
-		'S_STYLE_OPTIONS'	=> ($this->config['override_user_style'] || $style_count < 2) ? '' : $style_select,
-	]);
-
-	return 'stylechanger_side.html';
-}
 
 	/**
 	* {@inheritdoc}

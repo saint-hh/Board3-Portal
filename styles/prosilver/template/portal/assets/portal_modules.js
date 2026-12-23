@@ -447,6 +447,9 @@ function initLanguageSelect(form) {
 			event.preventDefault();
 		}
 		url.searchParams.set('language', form.elements.language.value);
+		if (form.elements.portal_language_hash) {
+			url.searchParams.set('portal_language_hash', form.elements.portal_language_hash.value);
+		}
 		window.location.href = url.href;
 	}
 
