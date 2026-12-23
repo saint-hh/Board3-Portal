@@ -36,6 +36,11 @@ class statistics extends module_base
 	public $image_src = 'portal_statistics.png';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-bar-chart';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/

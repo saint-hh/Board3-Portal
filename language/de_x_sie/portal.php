@@ -43,6 +43,11 @@ $lang = array_merge($lang, [
 	'PORTAL_COLLAPSE'						=> 'Einklappen',
 	'PORTAL_EXPAND'							=> 'Ausklappen',
 	'PORTAL_RELOAD'							=> 'Neu laden',
-	'PORTAL_USER_HIDE_UCP'					=> 'Portal auf allen Seiten anzeigen',
-	'PORTAL_USER_HIDE_UCP_EXP'				=> 'Bei "Nein" sehen Sie das Portal nur auf der Portalseite selbst.',
+	'PORTAL_USER_HIDE_UCP'					=> 'Portal auf anderen Seiten',
+	'PORTAL_USER_HIDE_UCP_EXP'				=> 'Welche Spalten des Portals möchten Sie auf den Forenseiten sehen?',
+	'PORTAL_USER_DEFAULT'		=> 'Einstellung des Boards',
+	'PORTAL_USER_NONE'		=> 'Portal nur auf der Portalseite',
+	'PORTAL_USER_LEFT'		=> 'Linke Spalte',
+	'PORTAL_USER_RIGHT'		=> 'Rechte Spalte',
+	'PORTAL_USER_BOTH'		=> 'Beide Spalten',
 ]);

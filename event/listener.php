@@ -13,6 +13,13 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class listener implements EventSubscriberInterface
 {
+	/** Values of user_b3p_hide, 0 is the setting of the administrator */
+	const USER_DEFAULT = 0;
+	const USER_HIDE = 1;
+	const USER_LEFT = 2;
+	const USER_RIGHT = 3;
+	const USER_BOTH = 4;
+
 	/** @var \board3\portal\controller\main */
 	protected $board3_controller;
 
@@ -114,7 +121,8 @@ class listener implements EventSubscriberInterface
 	{
 		if ($this->config['board3_root_redirect'] && !$this->user_hides_portal() && $this->request->server('REQUEST_URI', '') == (rtrim($this->config['script_path'], '/') . '/'))
 		{
-			redirect($this->root_path . ($this->config['enable_mod_rewrite'] ? '' : "app.{$this->php_ext}/") . 'portal');
+			// The session ID prevents a second session for visitors without cookies, e.g. bots
+			redirect(append_sid($this->root_path . ($this->config['enable_mod_rewrite'] ? '' : "app.{$this->php_ext}/") . 'portal', false, false));
 		}
 	}
 
@@ -197,6 +205,12 @@ class listener implements EventSubscriberInterface
 		// 0 = left, 1 = right, 2 = both columns
 		$side = (int) $this->config['board3_show_all_side'];
 
+		// The user might have chosen other columns
+		if ($this->config['board3_user_hide'] && $this->user->data['is_registered'] && $this->user->data['user_b3p_hide'] >= self::USER_LEFT)
+		{
+			$side = $this->user->data['user_b3p_hide'] - self::USER_LEFT;
+		}
+
 		$this->board3_controller->handle([
 			'left'	=> $side !== 1,
 			'right'	=> $side !== 0,
@@ -210,7 +224,7 @@ class listener implements EventSubscriberInterface
 	 */
 	protected function user_hides_portal()
 	{
-		return $this->config['board3_user_hide'] && $this->user->data['is_registered'] && !empty($this->user->data['user_b3p_hide']);
+		return $this->config['board3_user_hide'] && $this->user->data['is_registered'] && $this->user->data['user_b3p_hide'] == self::USER_HIDE;
 	}
 
 	/**
@@ -237,12 +251,30 @@ class listener implements EventSubscriberInterface
 
 		$this->language->add_lang('portal', 'board3/portal');
 		$event['data'] = array_merge($event['data'], [
-			'user_b3p_hide'	=> $this->request->variable('user_b3p_hide', (bool) $this->user->data['user_b3p_hide']),
+			'user_b3p_hide'	=> $this->request->variable('user_b3p_hide', (int) $this->user->data['user_b3p_hide']),
 		]);
-		$this->template->assign_vars([
-			'S_B3P_USER_HIDE_OPTION'	=> true,
-			'S_B3P_USER_HIDE'			=> $event['data']['user_b3p_hide'],
-		]);
+
+		$options = [
+			self::USER_DEFAULT	=> 'PORTAL_USER_DEFAULT',
+			self::USER_HIDE		=> 'PORTAL_USER_NONE',
+		];
+		if ($this->config['board3_show_all_pages'])
+		{
+			$options += [
+				self::USER_LEFT		=> 'PORTAL_USER_LEFT',
+				self::USER_RIGHT	=> 'PORTAL_USER_RIGHT',
+				self::USER_BOTH		=> 'PORTAL_USER_BOTH',
+			];
+		}
+
+		foreach ($options as $value => $lang)
+		{
+			$this->template->assign_block_vars('b3p_user_hide', [
+				'VALUE'			=> $value,
+				'TITLE'			=> $this->language->lang($lang),
+				'S_SELECTED'	=> $event['data']['user_b3p_hide'] == $value,
+			]);
+		}
 	}
 
 	/**
@@ -255,7 +287,7 @@ class listener implements EventSubscriberInterface
 		if (isset($event['data']['user_b3p_hide']))
 		{
 			$event['sql_ary'] = array_merge($event['sql_ary'], [
-				'user_b3p_hide'	=> (int) $event['data']['user_b3p_hide'],
+				'user_b3p_hide'	=> max(self::USER_DEFAULT, min(self::USER_BOTH, (int) $event['data']['user_b3p_hide'])),
 			]);
 		}
 	}

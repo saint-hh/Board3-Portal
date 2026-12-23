@@ -36,6 +36,11 @@ class latest_members extends module_base
 	public $image_src = 'portal_members.png';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-user-plus';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/

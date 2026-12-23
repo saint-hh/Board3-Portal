@@ -1,9 +1,12 @@
-{% if S_B3P_USER_HIDE_OPTION %}
+{% if loops.b3p_user_hide|length %}
 	<dl>
-		<dt><label for="user_b3p_hide0">{{ lang('PORTAL_USER_HIDE_UCP') }}{{ lang('COLON') }}</label><br><span>{{ lang('PORTAL_USER_HIDE_UCP_EXP') }}</span></dt>
+		<dt><label for="user_b3p_hide">{{ lang('PORTAL_USER_HIDE_UCP') }}{{ lang('COLON') }}</label><br><span>{{ lang('PORTAL_USER_HIDE_UCP_EXP') }}</span></dt>
 		<dd>
-			<label for="user_b3p_hide1"><input type="radio" name="user_b3p_hide" id="user_b3p_hide1" value="0"{% if not S_B3P_USER_HIDE %} checked="checked"{% endif %}> {{ lang('YES') }}</label>
-			<label for="user_b3p_hide0"><input type="radio" name="user_b3p_hide" id="user_b3p_hide0" value="1"{% if S_B3P_USER_HIDE %} checked="checked"{% endif %}> {{ lang('NO') }}</label>
+			<select name="user_b3p_hide" id="user_b3p_hide">
+				{% for b3p_user_hide in loops.b3p_user_hide %}
+				<option value="{{ b3p_user_hide.VALUE }}"{% if b3p_user_hide.S_SELECTED %} selected{% endif %}>{{ b3p_user_hide.TITLE }}</option>
+				{% endfor %}
+			</select>
 		</dd>
 	</dl>
 {% endif %}

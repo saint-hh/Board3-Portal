@@ -42,6 +42,11 @@ $lang = array_merge($lang, [
 	'PORTAL_COLLAPSE'						=> 'Collapse',
 	'PORTAL_EXPAND'							=> 'Expand',
 	'PORTAL_RELOAD'							=> 'Reload',
-	'PORTAL_USER_HIDE_UCP'					=> 'Show portal on all pages',
-	'PORTAL_USER_HIDE_UCP_EXP'				=> 'If set to "No" you will only see the portal on its own page.',
+	'PORTAL_USER_HIDE_UCP'					=> 'Portal on other pages',
+	'PORTAL_USER_HIDE_UCP_EXP'				=> 'Which columns of the portal would you like to see on the pages of the board?',
+	'PORTAL_USER_DEFAULT'		=> 'Setting of the board',
+	'PORTAL_USER_NONE'		=> 'Portal on its own page only',
+	'PORTAL_USER_LEFT'		=> 'Left column',
+	'PORTAL_USER_RIGHT'		=> 'Right column',
+	'PORTAL_USER_BOTH'		=> 'Both columns',
 ]);

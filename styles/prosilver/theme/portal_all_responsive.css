@@ -45,16 +45,6 @@
 	}
 }
 
-@media (max-width: 740px) {
-	#portal-right > .portal-clear,
-	#portal-body > .portal-clear, #portal-left > .portal-clear,
-	#portal-center > .portal-clear,
-	.portal-module > .portal-clear,
-	#portal-login-box .portal-clear {
-		display: none !important;
-	}
-}
-
 @media (max-width: 700px) {
 	#portal-left ul.topiclist dd,
 	#portal-right ul.topiclist dd {

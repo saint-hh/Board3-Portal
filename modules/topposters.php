@@ -36,6 +36,11 @@ class topposters extends module_base
 	public $image_src = 'portal_top_poster.png';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-pencil-square-o';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/

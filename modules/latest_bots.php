@@ -36,6 +36,11 @@ class latest_bots extends module_base
 	public $image_src = 'portal_bots.png';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-android';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/

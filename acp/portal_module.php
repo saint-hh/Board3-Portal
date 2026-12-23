@@ -500,6 +500,7 @@ class portal_module
 							'module_image_height'	=> 16,
 							'module_image_width'	=> 16,
 							'module_status'			=> self::B3_MODULE_ENABLED,
+							'module_fa_icon'		=> $this->c_class->fa_icon ?? '',
 						];
 						$sql = 'INSERT INTO ' . PORTAL_MODULES_TABLE . ' ' . $this->db->sql_build_array('INSERT', $sql_ary);
 						$this->db->sql_query($sql);

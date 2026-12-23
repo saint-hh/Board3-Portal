@@ -78,7 +78,7 @@ class database_handler
 			'module_group_ids'		=> '',
 			'module_image_height'	=> self::DEFAULT_ICON_SIZE,
 			'module_image_width'	=> self::DEFAULT_ICON_SIZE,
-			'module_fa_icon'		=> '',
+			'module_fa_icon'		=> $module->fa_icon ?? '',
 			'module_fa_size'		=> self::DEFAULT_ICON_SIZE,
 			'module_status'			=> self::B3_MODULE_ENABLED,
 			'module_hide_title'		=> 0,

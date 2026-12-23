@@ -36,6 +36,11 @@ class custom extends module_base
 	public $image_src = 'portal_custom.png';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-wrench';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/

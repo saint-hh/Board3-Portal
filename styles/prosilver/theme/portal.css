@@ -757,6 +757,23 @@ li.header.portal-collapsible dl {
 	color: inherit;
 }
 
+.portal-collapsible-block {
+	transition: opacity 0.2s;
+}
+
+.portal-collapsed {
+	opacity: 0.5;
+}
+
+.portal-collapsed:hover,
+.portal-collapsed:focus-within {
+	opacity: 1;
+}
+
+.portal-collapsing {
+	overflow: hidden;
+}
+
 .portal-collapsed > .inner > *:not(:first-child) {
 	display: none !important;
 }
@@ -823,6 +840,21 @@ a.portal-carousel-slide:hover {
 .portal-carousel-slide > img[hidden],
 .portal-thumbnail[hidden] {
 	display: none;
+}
+
+/* slides without image */
+.portal-carousel-no-image .portal-carousel-caption {
+	top: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding-top: 12px;
+	background: linear-gradient(135deg, #2c4a63, #16283a);
+	text-align: center;
+}
+
+.portal-carousel-no-image .portal-carousel-caption strong {
+	font-size: 1.8em;
 }
 
 /* do not enlarge small images, fill the space with a blurred copy instead */

@@ -36,6 +36,11 @@ class attachments extends module_base
 	public $image_src = 'portal_attach.png';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-paperclip';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/

@@ -36,6 +36,11 @@ class link_us extends module_base
 	public $image_src = 'portal_link_us.png';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-external-link';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/

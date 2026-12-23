@@ -36,6 +36,11 @@ class friends extends module_base
 	public $image_src = 'portal_friends.png';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-users';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/

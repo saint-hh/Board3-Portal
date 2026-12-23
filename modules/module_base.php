@@ -23,6 +23,9 @@ class module_base implements module_interface
 	/** @var string Module image source */
 	protected $image_src;
 
+	/** @var string Default Font Awesome icon */
+	public $fa_icon = '';
+
 	/** @var string Module language file */
 	protected $language;
 

@@ -36,6 +36,11 @@ class links extends module_base
 	public $image_src = 'portal_links.png';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-link';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/

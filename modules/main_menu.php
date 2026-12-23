@@ -36,6 +36,11 @@ class main_menu extends module_base
 	public $image_src = 'portal_menu.png';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-bars';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/

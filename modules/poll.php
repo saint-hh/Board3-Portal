@@ -36,6 +36,11 @@ class poll extends module_base
 	public $image_src = 'portal_poll.png';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-area-chart';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/

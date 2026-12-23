@@ -16,7 +16,7 @@
 		<div class="portal-carousel" role="region" aria-roledescription="carousel" aria-label="{{ definition.TITLE|striptags }}" data-interval="{{ portal_carousel.INTERVAL }}" data-lang-prev="{{ lang('PORTAL_CAROUSEL_PREV') }}" data-lang-next="{{ lang('PORTAL_CAROUSEL_NEXT') }}" style="--portal-carousel-height: {{ portal_carousel.HEIGHT }}px;">
 			<div class="portal-carousel-track" tabindex="0">
 				{% for slide in portal_carousel.slide %}
-				<a class="portal-carousel-slide" href="{{ slide.U_TOPIC }}">
+				<a class="portal-carousel-slide{% if not slide.U_IMAGE %} portal-carousel-no-image{% endif %}" href="{{ slide.U_TOPIC }}">
 					{% if slide.U_IMAGE %}<img src="{{ slide.U_IMAGE }}" alt=""{% if not slide.S_FIRST_ROW %} loading="lazy"{% endif %}>{% endif %}
 					<span class="portal-carousel-caption">
 						<strong>{{ slide.TITLE }}</strong>

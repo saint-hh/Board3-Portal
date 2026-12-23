@@ -65,11 +65,38 @@ function initCollapse(module) {
 	}
 
 	var block = header.closest('.forabg'),
-		button = document.createElement('button');
+		button = document.createElement('button'),
+		animation = null;
+
+	/**
+	 * Slide the content in or out, the class hides it afterwards
+	 */
+	function slide(collapsed) {
+		var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+			start = block.offsetHeight,
+			end;
+
+		if (animation) {
+			animation.cancel();
+		}
+		block.classList.toggle('portal-collapsed', collapsed);
+		if (reducedMotion || !block.animate) {
+			return;
+		}
+
+		end = block.offsetHeight;
+		block.classList.remove('portal-collapsed');
+		block.classList.add('portal-collapsing');
+		animation = block.animate([{height: start + 'px'}, {height: end + 'px'}], {duration: 250, easing: 'ease-in-out'});
+		animation.onfinish = animation.oncancel = function() {
+			animation = null;
+			block.classList.remove('portal-collapsing');
+			block.classList.toggle('portal-collapsed', button.getAttribute('aria-expanded') === 'false');
+		};
+	}
 
 	function update(collapsed) {
 		var text = portalBody.getAttribute(collapsed ? 'data-lang-expand' : 'data-lang-collapse');
-		block.classList.toggle('portal-collapsed', collapsed);
 		button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
 		button.setAttribute('aria-label', text);
 		button.title = text;
@@ -80,8 +107,9 @@ function initCollapse(module) {
 	button.className = 'portal-collapse-button';
 	button.innerHTML = '<i aria-hidden="true"></i>';
 	button.addEventListener('click', function() {
-		var collapsed = !block.classList.contains('portal-collapsed');
+		var collapsed = button.getAttribute('aria-expanded') === 'true';
 		update(collapsed);
+		slide(collapsed);
 		saveCollapsed(id, collapsed);
 	});
 
@@ -89,7 +117,9 @@ function initCollapse(module) {
 	header.appendChild(button);
 	// The header is not dark in every style, use the color of the title
 	button.style.color = window.getComputedStyle(header.querySelector('dt') || header).color;
+	block.classList.add('portal-collapsible-block');
 	update(!!getCollapsed()[id]);
+	block.classList.toggle('portal-collapsed', !!getCollapsed()[id]);
 }
 
 /**
@@ -391,6 +421,9 @@ function initImage(image) {
 		if (!image.naturalWidth) {
 			// Slides have got a background, a thumbnail does not make sense without image
 			(image.closest('.portal-thumbnail') || image).hidden = true;
+			if (image.closest('.portal-carousel')) {
+				image.parentNode.classList.add('portal-carousel-no-image');
+			}
 		} else if (image.clientWidth && image.naturalWidth < image.clientWidth * 0.6) {
 			image.classList.add('portal-image-small');
 			if (image.closest('.portal-carousel')) {

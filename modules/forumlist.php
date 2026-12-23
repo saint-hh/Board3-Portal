@@ -36,6 +36,11 @@ class forumlist extends module_base
 	public $image_src = '';
 
 	/**
+	* Default Font Awesome icon
+	*/
+	public $fa_icon = 'fa-list';
+
+	/**
 	* module-language file
 	* file must be in "language/{$user->lang}/mods/portal/"
 	*/
