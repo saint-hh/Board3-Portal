@@ -59,6 +59,7 @@ $lang = array_merge($lang, [
 	'MODULE_NOT_EXISTS'			=> 'Das gewählte Modul existiert nicht.',
 	'CLASS_NOT_FOUND'			=> 'Die Klasse des Moduls wurde nicht gefunden.',
 	'B3P_TOO_MANY_FORUMS'		=> 'Es wurden zu viele Foren ausgewählt. Bitte wählen Sie weniger Foren aus oder kehren Sie die Auswahl über die Option zum Ausschließen von Foren um.',
+	'B3P_TOO_MANY_SELECTED'		=> 'Es wurden zu viele Einträge ausgewählt. Bitte wählen Sie weniger Einträge aus.',
 
 	'MODULE_OPTIONS'			=> 'Modul Optionen',
 	'MODULE_NAME'				=> 'Modul Name',

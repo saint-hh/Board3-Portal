@@ -89,7 +89,7 @@ class listener implements EventSubscriberInterface
 	public static function getSubscribedEvents()
 	{
 		return [
-			'core.session_ip_after'					=> 'check_redirect',
+			'core.user_setup_after'					=> 'check_redirect',
 			'core.viewonline_overwrite_location'	=> 'viewonline_page',
 			'core.page_header'						=> 'add_portal_link',
 			'core.permissions'						=> 'load_permissions',
@@ -98,12 +98,15 @@ class listener implements EventSubscriberInterface
 
 	/**
 	 * Redirect root to Portal if redirection is enabled
+	 *
+	 * Must not run before the user setup has finished: redirect() needs the
+	 * language files and other extensions may need the user data.
 	 */
 	public function check_redirect()
 	{
 		if ($this->config['board3_root_redirect'] && $this->request->server('REQUEST_URI', '') == (rtrim($this->config['script_path'], '/') . '/'))
 		{
-			redirect(append_sid($this->root_path . ($this->config['enable_mod_rewrite'] ? '' : "app.{$this->php_ext}/") . 'portal'));
+			redirect($this->root_path . ($this->config['enable_mod_rewrite'] ? '' : "app.{$this->php_ext}/") . 'portal');
 		}
 	}
 

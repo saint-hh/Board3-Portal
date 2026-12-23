@@ -174,13 +174,7 @@ class modules_helper
 		$values = $this->request->variable($key, [0 => '']);
 		$news = implode(',', array_map('intval', $values));
 
-		// Config values are limited to 255 characters
-		if (strlen($news) > 255)
-		{
-			trigger_error($this->user->lang('B3P_TOO_MANY_FORUMS') . '<br><br><a href="javascript:history.back();">&laquo; ' . $this->user->lang('BACK_TO_PREV') . '</a>', E_USER_WARNING);
-		}
-
-		$this->config->set($key, $news);
+		$this->store_config_list($key, $news, 'B3P_TOO_MANY_FORUMS');
 	}
 
 	/**
@@ -234,23 +228,20 @@ class modules_helper
 	*/
 	public function display_fa_styles(): string
 	{
-		$portal_fa_styles = json_decode($this->config->offsetGet('board3_portal_fa_styles'));
-		if (!$portal_fa_styles)
-		{
-			$portal_fa_styles = [];
-		}
+		$portal_fa_styles = array_map([self::class, 'normalize_style_name'], (array) json_decode($this->config->offsetGet('board3_portal_fa_styles')));
 		$options = '';
 		$query = 'SELECT style_name
 			FROM ' . $this->styles_table;
 		$result = $this->db->sql_query($query);
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			$options .= '<option value="' . $row['style_name'] . '"';
-			if (in_array($row['style_name'], $portal_fa_styles))
+			$style_name = self::normalize_style_name($row['style_name']);
+			$options .= '<option value="' . utf8_htmlspecialchars($style_name) . '"';
+			if (in_array($style_name, $portal_fa_styles))
 			{
 				$options .= ' selected';
 			}
-			$options .= '>' . $row['style_name'] . '</option>';
+			$options .= '>' . utf8_htmlspecialchars($style_name) . '</option>';
 		}
 		$this->db->sql_freeresult($result);
 		return '<select id="board3_fa_styles" name="board3_fa_styles[]" multiple>' . $options . '</select>';
@@ -263,7 +254,39 @@ class modules_helper
 	*/
 	public function store_fa_styles(string $key): void
 	{
-		$style_array = $this->request->variable($key, [''], true);
-		$this->config->set('board3_portal_fa_styles', json_encode($style_array));
+		$style_array = array_map([self::class, 'normalize_style_name'], $this->request->variable($key, [''], true));
+		$this->store_config_list('board3_portal_fa_styles', json_encode($style_array, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+	}
+
+	/**
+	* Normalize a style name for comparisons
+	* phpBB stores the name unescaped when installing a style, but escaped
+	* after it has been edited in the ACP.
+	*
+	* @param string $style_name Style name
+	*
+	* @return string Style name without HTML entities
+	*/
+	public static function normalize_style_name(string $style_name): string
+	{
+		return htmlspecialchars_decode($style_name, ENT_COMPAT);
+	}
+
+	/**
+	* Store a list of selected entries in the config
+	*
+	* @param string $key Config key
+	* @param string $list Selected entries as string
+	* @param string $error Language key of the error message
+	*/
+	public function store_config_list(string $key, string $list, string $error = 'B3P_TOO_MANY_SELECTED'): void
+	{
+		// Config values are limited to 255 characters
+		if (utf8_strlen($list) > 255)
+		{
+			trigger_error($this->user->lang($error) . '<br><br><a href="javascript:history.back();">&laquo; ' . $this->user->lang('BACK_TO_PREV') . '</a>', E_USER_WARNING);
+		}
+
+		$this->config->set($key, $list);
 	}
 }

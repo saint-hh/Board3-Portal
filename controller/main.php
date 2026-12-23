@@ -298,7 +298,8 @@ class main
 	{
 		$this->module_count['total'] = sizeof($this->portal_modules);
 
-		if ($this->module_count['total'] < 1)
+		// Columns are only specified on pages other than the portal itself, never redirect from there
+		if ($this->module_count['total'] < 1 && $this->allowed_columns === 0)
 		{
 			redirect(append_sid($this->phpbb_root_path . 'index' . $this->php_ext));
 		}

@@ -209,8 +209,7 @@ class attachments extends module_base
 
 		$filetypes = implode(',', $values);
 
-		$this->config->set('board3_attachments_filetype_' . $module_id, $filetypes);
-
+		$this->helper->store_config_list('board3_attachments_filetype_' . $module_id, $filetypes);
 	}
 
 	/**

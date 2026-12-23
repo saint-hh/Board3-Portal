@@ -641,8 +641,8 @@ class fetch_posts
 	{
 		if ($text_length > 0 && (strlen($row['post_text']) > $text_length))
 		{
-			$message = str_replace(["\n", "\r"], ['<br>', "\n"], $row['post_text']);
-			$message = $this->shorten_message($message, $row['bbcode_uid'], $text_length);
+			// The text is stored as XML that already contains the line breaks, adding HTML would make it invalid
+			$message = $this->shorten_message($row['post_text'], $row['bbcode_uid'], $text_length);
 			$posts_striped = true;
 		}
 		else

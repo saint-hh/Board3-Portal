@@ -121,7 +121,7 @@ public function get_template_side($module_id)
 
 		$style_select .= '<option value="' . htmlentities($url, ENT_QUOTES) . '"' .
 			($row['style_id'] == $this->user->style['style_id'] ? ' selected' : '') .
-			'>' . utf8_htmlspecialchars($row['style_name']) . '</option>';
+			'>' . utf8_htmlspecialchars(htmlspecialchars_decode($row['style_name'], ENT_COMPAT)) . '</option>';
 	}
 
 	$this->db->sql_freeresult($result);

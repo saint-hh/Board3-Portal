@@ -295,15 +295,10 @@ class calendar extends module_base
 
 					if (!empty($permission_check) || $cur_event['permission'] == '')
 					{
+						$event_url = !empty($cur_event['url']) ? $this->validate_url($cur_event['url']) : '';
+
 						// check if this is an external link
-						if (isset($cur_event['url']) && strpos($cur_event['url'], generate_board_url()) === false)
-						{
-							$is_external = true;
-						}
-						else
-						{
-							$is_external = false;
-						}
+						$is_external = $event_url && $event_url[0] !== '/' && strpos($event_url, generate_board_url()) !== 0;
 
 						/**
 						* Current events
@@ -316,7 +311,7 @@ class calendar extends module_base
 						(($cur_event['start_time'] + $this->time->getOffset() - $today_timestamp) <= self::TIME_DAY && ($cur_event['end_time'] + $this->time->getOffset()) >= $today_timestamp))
 						{
 							$this->template->assign_block_vars('minical.cur_events', [
-								'EVENT_URL'				=> (isset($cur_event['url']) && $cur_event['url'] != '') ? $this->validate_url($cur_event['url']) : '',
+								'EVENT_URL'				=> $event_url,
 								'EVENT_TITLE'			=> $cur_event['title'],
 								'START_TIME'			=> $this->user->format_date($cur_event['start_time']),
 								'END_TIME'				=> (!empty($cur_event['end_time'])) ? $this->user->format_date($cur_event['end_time']) : false,
@@ -329,7 +324,7 @@ class calendar extends module_base
 						else
 						{
 							$this->template->assign_block_vars('minical.upcoming_events', [
-								'EVENT_URL'				=> (isset($cur_event['url']) && $cur_event['url'] != '') ? $this->validate_url($cur_event['url']) : '',
+								'EVENT_URL'				=> $event_url,
 								'EVENT_TITLE'			=> $cur_event['title'],
 								'START_TIME'			=> $this->user->format_date($cur_event['start_time']),
 								'END_TIME'				=> (!$cur_event['all_day']) ? $this->user->format_date($cur_event['end_time']) : '',
@@ -447,7 +442,7 @@ class calendar extends module_base
 				$event_start_date = trim($this->request->variable('event_start_date', ''), " \n\r\t\v\x00");
 				$event_end_date = trim($this->request->variable('event_end_date', ''), " \n\r\t\v\x00");
 				$event_all_day = $this->request->variable('event_all_day', false); // default to false
-				$event_url = $this->request->variable('event_url', '');
+				$event_url = $this->request->variable('event_url', '', true);
 				$event_permission = $this->request->variable('permission-setting-calendar', [0 => '']);
 				$groups_ary = [];
 
@@ -724,6 +719,16 @@ class calendar extends module_base
 		$url = str_replace(' ', '%20', $url);
 		$url = str_replace('&amp;', '&', $url);
 
+		// Links without a scheme are either external domains or files of this board
+		if (preg_match('#^(?:www\.|[^\s/?\#:]+\.(?!(?:php|html?)(?:[:/?\#]|$))[a-z]{2,}(?:[:/?\#]|$))#i', $url))
+		{
+			$url = 'http://' . $url;
+		}
+		else if ($url !== '' && !preg_match('#^(?:[a-z][a-z\d+\-.]*:|[/?\#])#i', $url))
+		{
+			$url = generate_board_url() . '/' . preg_replace('#^(?:\.{1,2}/)+#', '', $url);
+		}
+
 		// Is this a link to somewhere inside this board? If so then run reapply_sid()
 		if (strpos($url, generate_board_url()) !== false)
 		{
@@ -744,6 +749,19 @@ class calendar extends module_base
 	*/
 	public function date_to_time($date)
 	{
-		return strtotime($date);
+		if ($date === '')
+		{
+			return false;
+		}
+
+		// The date is entered in the time zone of the user, not in the one of the server
+		try
+		{
+			return $this->user->create_datetime($date)->getTimestamp();
+		}
+		catch (\Exception $e)
+		{
+			return false;
+		}
 	}
 }

@@ -9,6 +9,8 @@
 
 namespace board3\portal\controller;
 
+use board3\portal\includes\modules_helper;
+
 class helper
 {
 	/** @var \board3\portal\portal\columns */
@@ -231,7 +233,10 @@ class helper
 	public function assign_module_vars($row, $template_module)
 	{
 		$fa_styles = json_decode($this->config['board3_portal_fa_styles']);
-		$use_fa = !empty($fa_styles) && in_array($this->user->style['style_name'], $fa_styles);
+		$use_fa = !empty($fa_styles) && in_array(
+			modules_helper::normalize_style_name((string) $this->user->style['style_name']),
+			array_map([modules_helper::class, 'normalize_style_name'], $fa_styles)
+		);
 
 		if (is_array($template_module))
 		{
