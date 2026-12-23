@@ -323,3 +323,55 @@ services:
             - '%core.php_ext%'
         tags:
             - { name: board3.portal.module }
+
+    board3.portal.module.carousel:
+        class: board3\portal\modules\carousel
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@board3.portal.modules_helper'
+            - '@board3.portal.post_content'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: board3.portal.module }
+
+    board3.portal.module.language_select:
+        class: board3\portal\modules\language_select
+        arguments:
+            - '@dbal.conn'
+            - '@board3.portal.modules_helper'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: board3.portal.module }
+
+    board3.portal.module.random_images:
+        class: board3\portal\modules\random_images
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@board3.portal.modules_helper'
+            - '@board3.portal.post_content'
+            - '@template'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: board3.portal.module }
+
+    board3.portal.module.random_topic:
+        class: board3\portal\modules\random_topic
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@board3.portal.modules_helper'
+            - '@board3.portal.post_content'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: board3.portal.module }

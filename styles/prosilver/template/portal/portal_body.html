@@ -1,7 +1,13 @@
 {% INCLUDE 'overall_header.html' %}
 {% INCLUDE 'portal/_block_config.html' %}
 
-<div id="portal-body" role="grid">
+{% if S_PORTAL_SHOW_TIME %}
+<p class="{{ S_CONTENT_FLOW_END }} responsive-center time{% if S_USER_LOGGED_IN %} rightside{% endif %}">{% if S_USER_LOGGED_IN %}{{ LAST_VISIT_DATE }}{% else %}{{ CURRENT_TIME }}{% endif %}</p>
+{% if S_USER_LOGGED_IN %}<p class="responsive-center time">{{ CURRENT_TIME }}</p>{% endif %}
+{% endif %}
+{% EVENT board3_portal_body_before %}
+
+<div id="portal-body" role="grid"{% if S_PORTAL_COLLAPSE %} data-portal-collapse="1" data-lang-collapse="{{ lang('PORTAL_COLLAPSE') }}" data-lang-expand="{{ lang('PORTAL_EXPAND') }}"{% endif %}>
 	{# [+] top module area #}
 	{% if S_TOP_COLUMN %}
 		<div id="portal-top" role="rowgroup">
@@ -18,7 +24,9 @@
 						{% DEFINE FA_ICON = ''~ module_top.FA_ICON ~'' %}
 						{% DEFINE FA_SIZE = ''~ module_top.FA_SIZE ~'' %}
 						{% DEFINE FA_ENABLED = ''~ module_top.FA_ENABLED ~'' %}
-						{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+						<div class="portal-module{% if module_top.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ module_top.MODULE_ID }}">
+							{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+						</div>
 					{% endfor %}
 				</li>
 			</ul>
@@ -41,7 +49,9 @@
 					{% DEFINE FA_ICON = ''~ module_center.FA_ICON ~'' %}
 					{% DEFINE FA_SIZE = ''~ module_center.FA_SIZE ~'' %}
 					{% DEFINE FA_ENABLED = ''~ module_center.FA_ENABLED ~'' %}
-					{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+					<div class="portal-module{% if module_center.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ module_center.MODULE_ID }}">
+						{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+					</div>
 				{% endfor %}
 				{% if S_DISPLAY_JUMPBOX and B3P_DISPLAY_JUMPBOX %}
 					<br>
@@ -66,7 +76,9 @@
 				{% DEFINE FA_ICON = ''~ module_left.FA_ICON ~'' %}
 				{% DEFINE FA_SIZE = ''~ module_left.FA_SIZE ~'' %}
 				{% DEFINE FA_ENABLED = ''~ module_left.FA_ENABLED ~'' %}
-				{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+				<div class="portal-module{% if module_left.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ module_left.MODULE_ID }}">
+					{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+				</div>
 			{% endfor %}
 		</div>
 	{% endif %}
@@ -86,7 +98,9 @@
 				{% DEFINE FA_ICON = ''~ module_right.FA_ICON ~'' %}
 				{% DEFINE FA_SIZE = ''~ module_right.FA_SIZE ~'' %}
 				{% DEFINE FA_ENABLED = ''~ module_right.FA_ENABLED ~'' %}
-				{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+				<div class="portal-module{% if module_right.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ module_right.MODULE_ID }}">
+					{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+				</div>
 			{% endfor %}
 		</div>
 	{% endif %}
@@ -109,7 +123,9 @@
 						{% DEFINE FA_ICON = ''~ module_bottom.FA_ICON ~'' %}
 						{% DEFINE FA_SIZE = ''~ module_bottom.FA_SIZE ~'' %}
 						{% DEFINE FA_ENABLED = ''~ module_bottom.FA_ENABLED ~'' %}
-						{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+						<div class="portal-module{% if module_bottom.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ module_bottom.MODULE_ID }}">
+							{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+						</div>
 					{% endfor %}
 				</li>
 			</ul>
@@ -118,9 +134,12 @@
 	{# [-] bottom module area #}
 </div>
 
+{% EVENT board3_portal_body_after %}
+
 <div class="copyright b3p-copyright">Powered by <a href="https://www.board3.de/">Board3 Portal</a> &copy; 2009 - 2026 Board3 Group</div>
 
 {% INCLUDEJS 'portal/assets/jquery.getscrollbarwidth.js' %}
 {% INCLUDEJS 'portal/assets/portal.js' %}
+{% INCLUDEJS 'portal/assets/portal_modules.js' %}
 
 {% INCLUDE 'overall_footer.html' %}

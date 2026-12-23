@@ -1,0 +1,29 @@
+{{ definition.C_BLOCK_H_L }}
+	{% if definition.S_BLOCK_ICON %}
+		{% if definition.FA_ENABLED %}
+			<i class="icon b3p-icon fa {{ definition.FA_ICON }}" style="font-size: {{ definition.FA_SIZE }}px;" aria-hidden="true"></i>
+		{% else %}
+			<img src="{{ definition.IMAGE_SRC }}" width="{{ definition.IMAGE_WIDTH }}" height="{{ definition.IMAGE_HEIGHT }}" alt="">
+		{% endif %}
+	{% endif %}
+{{ definition.TITLE }}{{ definition.C_BLOCK_H_R }}
+
+<div class="panel bg1 portal-no-margin">
+	<div class="inner">
+{% for portal_random_topic in loops.portal_random_topic %}
+{% if portal_random_topic.MODULE_ID eq definition.MODULE_ID %}
+	<div class="portal-random-topic">
+	{% for topic in portal_random_topic.topic %}
+		<a href="{{ topic.U_TOPIC }}" class="portal-random-topic-title"><strong>{{ topic.TITLE }}</strong></a>
+		{% if topic.EXCERPT %}<p>{{ topic.EXCERPT }}</p>{% endif %}
+		<span class="portal-random-topic-meta">{{ topic.AUTHOR }} &raquo; {{ topic.TIME }}<br>{{ lang('FORUM') }}{{ lang('COLON') }} <a href="{{ topic.U_FORUM }}">{{ topic.FORUM_NAME }}</a></span>
+	{% else %}
+		<strong>{{ lang('PORTAL_NO_RANDOM_TOPIC') }}</strong>
+	{% endfor %}
+	</div>
+	{% if portal_random_topic.topic|length %}<a class="portal-reload-link" href="{{ portal_random_topic.U_RELOAD }}" rel="nofollow"><i class="icon fa-refresh fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_RELOAD') }}</span></a>{% endif %}
+{% endif %}
+{% endfor %}
+	</div>
+</div>
+{{ definition.C_BLOCK_F_L }}{{ definition.C_BLOCK_F_R }}

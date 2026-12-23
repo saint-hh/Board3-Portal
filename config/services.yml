@@ -19,6 +19,8 @@ services:
             - '.%core.php_ext%'
             - '%board3.portal.config.table%'
             - '%board3.portal.modules.table%'
+            - '@dispatcher'
+            - '@request'
 
     board3.portal.controller_helper:
         class: board3\portal\controller\helper
@@ -33,6 +35,7 @@ services:
             - '@board3.portal.helper'
             - '%core.root_path%'
             - '.%core.php_ext%'
+            - '@dispatcher'
 
     board3.portal.module_collection:
         class: phpbb\di\service_collection
@@ -70,6 +73,19 @@ services:
             - '@board3.portal.modules_helper'
             - '@user'
             - '@language'
+            - '@board3.portal.post_content'
+            - '@dispatcher'
+
+    board3.portal.post_content:
+        class: board3\portal\portal\post_content
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@text_formatter.utils'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
 
     board3.portal.listener:
         class: board3\portal\event\listener
@@ -83,6 +99,7 @@ services:
             - '@language'
             - '@request'
             - '%core.php_ext%'
+            - '@user'
         tags:
             - { name: event.listener }
 

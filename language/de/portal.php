@@ -38,4 +38,11 @@ $lang = array_merge($lang, [
 	'VIEWING_PORTAL'		=> 'Betrachtet das Portal',
 	'BACK'					=> 'Zurück',
 	'B3P_WRONG_METHOD_CALL'	=> 'Falscher Aufruf der Methode %s',
+
+	// Version 3.3
+	'PORTAL_COLLAPSE'						=> 'Einklappen',
+	'PORTAL_EXPAND'							=> 'Ausklappen',
+	'PORTAL_RELOAD'							=> 'Neu laden',
+	'PORTAL_USER_HIDE_UCP'					=> 'Portal auf allen Seiten anzeigen',
+	'PORTAL_USER_HIDE_UCP_EXP'				=> 'Bei "Nein" siehst du das Portal nur auf der Portalseite selbst.',
 ]);

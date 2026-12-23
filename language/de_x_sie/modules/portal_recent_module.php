@@ -48,4 +48,8 @@ $lang = array_merge($lang, [
 	'PORTAL_RECENT_FORUM_EXP'			=> 'Die Foren, aus welchen die Themen angezeigt werden sollen. Frei lassen, um aus allen Foren anzeigen zu lassen. Falls "Foren ausschließen" auf "Ja" steht, wählen Sie die Foren die Sie ausschließen möchten.<br>Falls "Foren ausschließen" auf "Nein" steht, wählen Sie die Foren die Sie sehen möchten.<br>Wählen Sie mehrere Foren aus/ab, indem Sie beim Klicken die <samp>Strg</samp>-Taste gedrückt halten.',
 	'PORTAL_EXCLUDE_FORUM'				=> 'Foren ausschließen',
 	'PORTAL_EXCLUDE_FORUM_EXP'			=> 'Wählen Sie "Ja" wenn Sie die ausgewählten Foren vom Aktuelle Themen-Block ausschließen möchten, und "Nein" wenn Sie nur die Themen aus den ausgewählten Foren im Aktuelle Themen-Block sehen möchten.',
+
+	// Version 3.3
+	'PORTAL_RECENT_ICONS'					=> 'Nur Themen mit diesen Themen-Symbolen',
+	'PORTAL_RECENT_ICONS_EXP'				=> 'Nichts auswählen, um alle Themen anzuzeigen.<br>Wählen Sie mehrere Symbole aus/ab, indem Sie beim Klicken die <samp>Strg</samp>-Taste drücken.',
 ]);

@@ -111,6 +111,13 @@ class recent extends module_base
 			$sql_where = ' AND ' . $this->db->sql_in_set('forum_id', array_map('intval', $exclude_forums), ($this->config['board3_recent_exclude_forums_' . $module_id]) ? true : false);
 		}
 
+		// Only show topics with certain icons
+		$icon_sql = '';
+		if (!empty($this->config['board3_recent_icons_' . $module_id]))
+		{
+			$icon_sql = ' AND ' . $this->db->sql_in_set('icon_id', array_map('intval', explode(',', $this->config['board3_recent_icons_' . $module_id])));
+		}
+
 		// Get a list of forums the user cannot read
 		$forum_ary = $this->modules_helper->get_disallowed_forums(true);
 
@@ -139,7 +146,7 @@ class recent extends module_base
 				AND topic_visibility = ' . ITEM_APPROVED . '
 				AND (topic_type = ' . POST_ANNOUNCE . ' OR topic_type = ' . POST_GLOBAL . ')
 				AND topic_moved_id = 0
-				' . $this->db->sql_escape($sql_where) .  $this->db->sql_escape($forum_sql) . '
+				' . $this->db->sql_escape($sql_where) .  $this->db->sql_escape($forum_sql) . $icon_sql . '
 			ORDER BY topic_time DESC';
 		$result = $this->db->sql_query_limit($sql, $this->config['board3_max_topics_' . $module_id], 0 , 30);
 
@@ -165,7 +172,7 @@ class recent extends module_base
 			WHERE topic_visibility = ' . ITEM_APPROVED . '
 				AND topic_posts_approved >' . (int) $this->config['hot_threshold'] . '
 				AND topic_moved_id = 0
-				' . $this->db->sql_escape($sql_where) . $this->db->sql_escape($forum_sql) . '
+				' . $this->db->sql_escape($sql_where) . $this->db->sql_escape($forum_sql) . $icon_sql . '
 			ORDER BY topic_time DESC';
 		$result = $this->db->sql_query_limit($sql, $this->config['board3_max_topics_' . $module_id], 0, 30);
 
@@ -192,7 +199,7 @@ class recent extends module_base
 				AND topic_visibility = ' . ITEM_APPROVED . '
 				AND topic_type = ' . POST_NORMAL . '
 				AND topic_moved_id = 0
-				' . $this->db->sql_escape($sql_where) . $this->db->sql_escape($forum_sql) . '
+				' . $this->db->sql_escape($sql_where) . $this->db->sql_escape($forum_sql) . $icon_sql . '
 			ORDER BY topic_time DESC';
 		$result = $this->db->sql_query_limit($sql, $this->config['board3_max_topics_' . $module_id], 0, 30);
 
@@ -226,6 +233,7 @@ class recent extends module_base
 				'board3_recent_title_limit_' . $module_id		=> ['lang' => 'PORTAL_RECENT_TITLE_LIMIT',	'validate' => 'int',		'type' => 'number:0:999',		'explain' => true],
 				'board3_recent_forum_' . $module_id				=> ['lang' => 'PORTAL_RECENT_FORUM',		'validate' => 'string',		'type' => 'custom',			'explain' => true, 'method' => ['board3.portal.modules_helper', 'generate_forum_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_forums']],
 				'board3_recent_exclude_forums_' . $module_id	=> ['lang' => 'PORTAL_EXCLUDE_FORUM',		'validate' => 'bool',		'type' => 'radio:yes_no',	'explain' => true],
+				'board3_recent_icons_' . $module_id				=> ['lang' => 'PORTAL_RECENT_ICONS',		'validate' => 'string',		'type' => 'custom',			'explain' => true, 'method' => ['board3.portal.modules_helper', 'generate_icon_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_ids']],
 			]
 		];
 	}
@@ -239,6 +247,7 @@ class recent extends module_base
 		$this->config->set('board3_recent_title_limit_' . $module_id, 100);
 		$this->config->set('board3_recent_forum_' . $module_id, '');
 		$this->config->set('board3_recent_exclude_forums_' . $module_id, 1);
+		$this->config->set('board3_recent_icons_' . $module_id, '');
 		return true;
 	}
 
@@ -252,6 +261,7 @@ class recent extends module_base
 			'board3_recent_title_limit_' . $module_id,
 			'board3_recent_forum_' . $module_id,
 			'board3_recent_exclude_forums_' . $module_id,
+			'board3_recent_icons_' . $module_id,
 		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);

@@ -5,5 +5,6 @@
 		{% INCLUDECSS '@board3_portal/portal_all_responsive.css' %}
 	{% else %}
 		{% INCLUDECSS '@board3_portal/portal_responsive.css' %}
+		{% if S_PORTAL_HIDE_NAVBAR %}<style>#page-header .navbar { display: none; }</style>{% endif %}
 	{% endif %}
 {% endif %}

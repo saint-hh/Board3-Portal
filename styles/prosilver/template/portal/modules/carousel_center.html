@@ -1,0 +1,37 @@
+{{ definition.C_BLOCK_H_L }}
+	{% if definition.S_BLOCK_ICON %}
+		{% if definition.FA_ENABLED %}
+			<i class="icon b3p-icon fa {{ definition.FA_ICON }}" style="font-size: {{ definition.FA_SIZE }}px;" aria-hidden="true"></i>
+		{% else %}
+			<img src="{{ definition.IMAGE_SRC }}" width="{{ definition.IMAGE_WIDTH }}" height="{{ definition.IMAGE_HEIGHT }}" alt="">
+		{% endif %}
+	{% endif %}
+{{ definition.TITLE }}{{ definition.C_BLOCK_H_R }}
+
+<div class="panel bg1 portal-no-margin">
+	<div class="inner">
+{% for portal_carousel in loops.portal_carousel %}
+{% if portal_carousel.MODULE_ID eq definition.MODULE_ID %}
+	{% if portal_carousel.slide|length %}
+		<div class="portal-carousel" role="region" aria-roledescription="carousel" aria-label="{{ definition.TITLE|striptags }}" data-interval="{{ portal_carousel.INTERVAL }}" data-lang-prev="{{ lang('PORTAL_CAROUSEL_PREV') }}" data-lang-next="{{ lang('PORTAL_CAROUSEL_NEXT') }}" style="--portal-carousel-height: {{ portal_carousel.HEIGHT }}px;">
+			<div class="portal-carousel-track" tabindex="0">
+				{% for slide in portal_carousel.slide %}
+				<a class="portal-carousel-slide" href="{{ slide.U_TOPIC }}">
+					{% if slide.U_IMAGE %}<img src="{{ slide.U_IMAGE }}" alt=""{% if not slide.S_FIRST_ROW %} loading="lazy"{% endif %}>{% endif %}
+					<span class="portal-carousel-caption">
+						<strong>{{ slide.TITLE }}</strong>
+						{% if slide.EXCERPT %}<span class="portal-carousel-excerpt">{{ slide.EXCERPT }}</span>{% endif %}
+						<span class="portal-carousel-meta">{{ slide.AUTHOR }} &raquo; {{ slide.TIME }} &bull; {{ slide.FORUM_NAME }}</span>
+					</span>
+				</a>
+				{% endfor %}
+			</div>
+		</div>
+	{% else %}
+		<p><strong>{{ lang('PORTAL_CAROUSEL_EMPTY') }}</strong></p>
+	{% endif %}
+{% endif %}
+{% endfor %}
+	</div>
+</div>
+{{ definition.C_BLOCK_F_L }}{{ definition.C_BLOCK_F_R }}

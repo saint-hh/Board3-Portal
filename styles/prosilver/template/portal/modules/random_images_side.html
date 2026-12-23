@@ -1,0 +1,23 @@
+{{ definition.LR_BLOCK_H_L }}
+	{% if definition.S_BLOCK_ICON %}
+		{% if definition.FA_ENABLED %}
+			<i class="icon b3p-icon fa {{ definition.FA_ICON }}" style="font-size: {{ definition.FA_SIZE }}px;" aria-hidden="true"></i>
+		{% else %}
+			<img src="{{ definition.IMAGE_SRC }}" width="{{ definition.IMAGE_WIDTH }}" height="{{ definition.IMAGE_HEIGHT }}" alt="">
+		{% endif %}
+	{% endif %}
+{{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
+
+{% for portal_random_images in loops.portal_random_images %}
+{% if portal_random_images.MODULE_ID eq definition.MODULE_ID %}
+	<div class="portal-random-images">
+	{% for image in portal_random_images.image %}
+		<a href="{{ image.U_POST }}" title="{{ image.TITLE }}"><img src="{{ image.U_IMAGE }}" alt="{{ image.TITLE }}" loading="lazy"></a>
+	{% else %}
+		<strong>{{ lang('PORTAL_NO_RANDOM_IMAGES') }}</strong>
+	{% endfor %}
+	</div>
+	{% if portal_random_images.image|length %}<a class="portal-reload-link" href="{{ portal_random_images.U_RELOAD }}" rel="nofollow"><i class="icon fa-refresh fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_RELOAD') }}</span></a>{% endif %}
+{% endif %}
+{% endfor %}
+{{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

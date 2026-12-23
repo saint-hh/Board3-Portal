@@ -79,6 +79,9 @@ class helper
 	*/
 	protected $portal_modules;
 
+	/** @var \phpbb\event\dispatcher_interface */
+	protected $dispatcher;
+
 	/** @var int Board3 module disabled */
 	const B3_MODULE_DISABLED = 0;
 
@@ -96,8 +99,9 @@ class helper
 	* @param \board3\portal\includes\helper $portal_helper Portal helper class
 	* @param string $phpbb_root_path phpBB root path
 	* @param string $php_ext PHP file extension
+	* @param \phpbb\event\dispatcher_interface $dispatcher phpBB event dispatcher
 	*/
-	public function __construct($auth, $portal_columns, $config, $language, $template, $user, $path_helper, $portal_helper, $phpbb_root_path, $php_ext)
+	public function __construct($auth, $portal_columns, $config, $language, $template, $user, $path_helper, $portal_helper, $phpbb_root_path, $php_ext, $dispatcher)
 	{
 		$this->auth = $auth;
 		$this->portal_columns = $portal_columns;
@@ -109,6 +113,7 @@ class helper
 		$this->phpbb_root_path = $phpbb_root_path;
 		$this->php_ext = $php_ext;
 		$this->portal_helper = $portal_helper;
+		$this->dispatcher = $dispatcher;
 
 		$this->root_path = str_replace($this->path_helper->get_web_root_path(), '', $phpbb_root_path . 'ext/board3/portal/');
 	}
@@ -238,35 +243,34 @@ class helper
 			array_map([modules_helper::class, 'normalize_style_name'], $fa_styles)
 		);
 
-		if (is_array($template_module))
-		{
-			$this->template->assign_block_vars('modules_' . $this->portal_columns->number_to_string($row['module_column']), [
-				'TEMPLATE_FILE'		=> $this->parse_template_file($template_module['template']),
-				'IMAGE_SRC'			=> $this->path_helper->get_web_root_path() . ltrim($this->root_path . 'styles/all/theme/images/portal/' . $template_module['image_src'], './'),
-				'TITLE'				=> $template_module['title'],
-				'CODE'				=> $template_module['code'],
-				'MODULE_ID'			=> $row['module_id'],
-				'IMAGE_WIDTH'		=> $row['module_image_width'],
-				'IMAGE_HEIGHT'		=> $row['module_image_height'],
-				'FA_ICON'			=> isset($row['module_fa_icon']) ? utf8_htmlspecialchars($row['module_fa_icon']) : '',
-				'FA_SIZE'			=> $row['module_fa_size'] ?? '',
-				'FA_ENABLED'		=> $use_fa,
-			]);
-		}
-		else
-		{
-			$this->template->assign_block_vars('modules_' . $this->portal_columns->number_to_string($row['module_column']), [
-				'TEMPLATE_FILE'		=> $this->parse_template_file($template_module),
-				'IMAGE_SRC'			=> $this->path_helper->get_web_root_path() . ltrim($this->root_path . 'styles/all/theme/images/portal/' . $row['module_image_src'], './'),
-				'IMAGE_WIDTH'		=> $row['module_image_width'],
-				'IMAGE_HEIGHT'		=> $row['module_image_height'],
-				'MODULE_ID'			=> $row['module_id'],
-				'TITLE'				=> $this->language->lang($row['module_name']) ? $this->language->lang($row['module_name']) : utf8_normalize_nfc($row['module_name']),
-				'FA_ICON'			=> isset($row['module_fa_icon']) ? utf8_htmlspecialchars($row['module_fa_icon']) : '',
-				'FA_SIZE'			=> $row['module_fa_size'] ?? '',
-				'FA_ENABLED'		=> $use_fa,
-			]);
-		}
+		$custom = is_array($template_module);
+		$image_src = $custom ? $template_module['image_src'] : $row['module_image_src'];
+		$module_vars = [
+			'TEMPLATE_FILE'		=> $this->parse_template_file($custom ? $template_module['template'] : $template_module),
+			'IMAGE_SRC'			=> $this->path_helper->get_web_root_path() . ltrim($this->root_path . 'styles/all/theme/images/portal/' . $image_src, './'),
+			'TITLE'				=> $custom ? $template_module['title'] : ($this->language->lang($row['module_name']) ? $this->language->lang($row['module_name']) : utf8_normalize_nfc($row['module_name'])),
+			'CODE'				=> $custom ? $template_module['code'] : '',
+			'MODULE_ID'			=> $row['module_id'],
+			'IMAGE_WIDTH'		=> $row['module_image_width'],
+			'IMAGE_HEIGHT'		=> $row['module_image_height'],
+			'FA_ICON'			=> isset($row['module_fa_icon']) ? utf8_htmlspecialchars($row['module_fa_icon']) : '',
+			'FA_SIZE'			=> $row['module_fa_size'] ?? '',
+			'FA_ENABLED'		=> $use_fa,
+			'S_HIDE_TITLE'		=> !empty($row['module_hide_title']),
+		];
+
+		/**
+		* Modify the template variables of a portal module
+		*
+		* @event board3.portal.assign_module_vars
+		* @var	array	row			Database row of the module
+		* @var	array	module_vars	Template variables of the module
+		* @since 3.3.0-b1
+		*/
+		$vars = ['row', 'module_vars'];
+		extract($this->dispatcher->trigger_event('board3.portal.assign_module_vars', compact($vars)));
+
+		$this->template->assign_block_vars('modules_' . $this->portal_columns->number_to_string($row['module_column']), $module_vars);
 	}
 
 	/**

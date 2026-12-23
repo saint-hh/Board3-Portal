@@ -120,4 +120,19 @@ $lang = array_merge($lang, [
 	'MODULE_FA_PORTAL_WIKI'				=> 'Passende Icons können der <a href="https://github.com/board3/Board3-Portal/wiki#empfohlene-fa-icons--recommended-fa-icons" target="_blank" rel="noopener noreferrer"><strong>Liste empfohlener FA-Icons</strong></a> entnommen werden.',
 	'MODULE_FA_SIZE'					=> 'Font Awesome Icongröße',
 	'MODULE_FA_SIZE_EXP'				=> 'Hier können Sie die Größe des Font Awesome Icons einstellen (in Pixel).',
+
+	// Version 3.3
+	'PORTAL_SHOW_ALL_BOTH'					=> 'Beide',
+	'ACP_PORTAL_DISPLAY_SETTINGS'			=> 'Darstellung des Portals',
+	'PORTAL_COLLAPSE_MODULES'				=> 'Module einklappbar',
+	'PORTAL_COLLAPSE_MODULES_EXP'			=> 'Jeder Besucher kann Module über einen Knopf in der Titelleiste ein- und ausklappen. Die Auswahl merkt sich der Browser.',
+	'PORTAL_SHOW_TIME'						=> 'Uhrzeit und letzten Besuch anzeigen',
+	'PORTAL_SHOW_TIME_EXP'					=> 'Zeigt oben auf dem Portal die aktuelle Zeit und den letzten Besuch an, so wie in der Foren-Übersicht.',
+	'PORTAL_HIDE_NAVBAR'					=> 'Navigationsleiste ausblenden',
+	'PORTAL_HIDE_NAVBAR_EXP'				=> 'Blendet die Navigationsleiste im Kopfbereich auf der Portalseite aus. Achtung: Damit fehlen dort auch die Links zum Anmelden und zum persönlichen Bereich. Das Hauptmenü und das Benutzermenü sollten deshalb auf dem Portal aktiv sein.',
+	'PORTAL_USER_HIDE'						=> 'Benutzer dürfen das Portal ausblenden',
+	'PORTAL_USER_HIDE_EXP'					=> 'Benutzer können im persönlichen Bereich unter "Einstellungen" wählen, dass das Portal nur auf der Portalseite erscheint: keine Spalten auf den Forenseiten und keine Umleitung vom Hauptverzeichnis.',
+	'MODULE_HIDE_TITLE'						=> 'Titelleiste ausblenden',
+	'MODULE_HIDE_TITLE_EXP'					=> 'Zeigt nur den Inhalt des Moduls ohne Titel und Bild an. Das Modul kann dann nicht eingeklappt werden.',
+	'B3P_USERS_NOT_FOUND'					=> 'Folgende Benutzer wurden nicht gefunden: %s',
 ]);

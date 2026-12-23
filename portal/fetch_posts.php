@@ -99,6 +99,18 @@ class fetch_posts
 	protected $type;
 
 	/**
+	* Additional filters for the current module
+	* @var array
+	*/
+	protected $filters = [];
+
+	/** @var \board3\portal\portal\post_content */
+	protected $post_content;
+
+	/** @var \phpbb\event\dispatcher_interface */
+	protected $dispatcher;
+
+	/**
 	* Constructor
 	* NOTE: The parameters of this method must match in order and type with
 	* the dependencies defined in the services.yml file for this service.
@@ -109,6 +121,8 @@ class fetch_posts
 	* @param \board3\portal\includes\modules_helper	$modules_helper	Board3 modules helper
 	* @param \phpbb\user							$user			phpBB user object
 	* @param \phpbb\language\language				$language		Language
+	* @param \board3\portal\portal\post_content		$post_content	Board3 post content helper
+	* @param \phpbb\event\dispatcher_interface		$dispatcher		phpBB event dispatcher
 	*/
 	public function __construct(
 		$auth,
@@ -118,6 +132,8 @@ class fetch_posts
 		$modules_helper,
 		$user,
 		$language,
+		$post_content,
+		$dispatcher,
 	)
 	{
 		$this->auth				= $auth;
@@ -127,6 +143,58 @@ class fetch_posts
 		$this->modules_helper	= $modules_helper;
 		$this->user				= $user;
 		$this->language			= $language;
+		$this->post_content		= $post_content;
+		$this->dispatcher		= $dispatcher;
+	}
+
+	/**
+	* Set additional filters for the module
+	* This has to be called before every call of get_posts(), modules share this object.
+	*
+	* @param array $filters Array with the following optional keys:
+	*		authors		Comma separated list of user IDs, only show their topics
+	*		icons		Comma separated list of topic icon IDs, only show topics with these icons
+	*		global_only	Only show global announcements
+	*		attachments	Maximum number of attachments below a post, -1 for unlimited
+	*		thumbs		Whether the first image of a post should be fetched
+	*
+	* @return null
+	*/
+	public function set_filters($filters)
+	{
+		$this->filters = array_merge([
+			'authors'		=> '',
+			'icons'			=> '',
+			'global_only'	=> false,
+			'attachments'	=> -1,
+			'thumbs'		=> false,
+		], $filters);
+	}
+
+	/**
+	* Get additional SQL constraints of the filters
+	*
+	* @param string $alias Alias of the topics table including the dot
+	*
+	* @return string SQL constraints
+	*/
+	public function get_filter_sql($alias = 't.')
+	{
+		$sql = '';
+		foreach (['authors' => 'topic_poster', 'icons' => 'icon_id'] as $filter => $column)
+		{
+			if (!empty($this->filters[$filter]))
+			{
+				$sql .= ' AND ' . $this->db->sql_in_set($alias . $column, array_map('intval', explode(',', $this->filters[$filter])));
+			}
+		}
+
+		if (!empty($this->filters['global_only']))
+		{
+			$sql .= ' AND ' . $alias . 'topic_type = ' . POST_GLOBAL;
+		}
+
+		return $sql;
 	}
 
 	/**
@@ -172,6 +240,8 @@ class fetch_posts
 		{
 			return [];
 		}
+
+		$this->where_string .= $this->get_filter_sql();
 
 		$result = $this->run_sql_query($post_time, $number_of_posts, $start);
 
@@ -305,6 +375,7 @@ class fetch_posts
 
 		// Get attachments
 		$attachments = $this->get_post_attachments($row);
+		$thumbnail = !empty($this->filters['thumbs']) ? $this->post_content->get_first_image($row, $attachments) : '';
 
 		$posts[$i]['bbcode_uid'] = $row['bbcode_uid'];
 
@@ -319,6 +390,12 @@ class fetch_posts
 		if (!empty($attachments))
 		{
 			parse_attachments($row['forum_id'], $message, $attachments, $update_count);
+
+			// Images inside of the text are not affected, parse_attachments() has already removed them
+			if (isset($this->filters['attachments']) && $this->filters['attachments'] >= 0)
+			{
+				$attachments = array_slice($attachments, 0, (int) $this->filters['attachments']);
+			}
 		}
 
 		// Get proper global ID
@@ -352,7 +429,27 @@ class fetch_posts
 			'topic_views'			=> $row['topic_views'],
 			'forum_name'			=> $row['forum_name'],
 			'attachments'			=> $this->get_setting_based_data($attachments, $attachments, []),
+			'thumbnail'				=> $thumbnail,
 		]);
+
+		$post = $posts[$i];
+		$module_id = $this->module_id;
+		$type = $this->type;
+
+		/**
+		* Modify the data of a post before it is shown in the news or announcements block
+		*
+		* @event board3.portal.fetch_posts_row
+		* @var	array	row			Database row of the post
+		* @var	array	post		Data that is used by the block
+		* @var	int		module_id	ID of the portal module
+		* @var	string	type		Type of the posts: announcements, news or news_all
+		* @since 3.3.0-b1
+		*/
+		$vars = ['row', 'post', 'module_id', 'type'];
+		extract($this->dispatcher->trigger_event('board3.portal.fetch_posts_row', compact($vars)));
+
+		$posts[$i] = $post;
 		$posts['global_id'] = $this->global_id;
 	}
 
@@ -666,12 +763,90 @@ class fetch_posts
 	{
 		if (class_exists('\Marc1706\TextShortener\Shortener'))
 		{
+			$original = $message;
 			$trim = new \Marc1706\TextShortener\Shortener();
 			$message = $trim->setText($message)
 				->shortenText($length);
 			unset($trim);
+
+			// The result is empty for posts without text and invalid if nested BBCodes were closed
+			// in the wrong order, in which case the renderer would refuse the whole page
+			if (!$this->load_xml($message))
+			{
+				$message = $this->shorten_xml($original, $length);
+			}
 		}
 
 		return $message;
+	}
+
+	/**
+	 * Load parsed text as XML
+	 *
+	 * @param string $text Parsed text
+	 *
+	 * @return \DOMDocument|null Document or null if the text is not valid XML
+	 */
+	protected function load_xml(string $text): ?\DOMDocument
+	{
+		if ($text === '')
+		{
+			return null;
+		}
+
+		$use_errors = libxml_use_internal_errors(true);
+		$document = new \DOMDocument();
+		$success = $document->loadXML($text, LIBXML_COMPACT | LIBXML_PARSEHUGE | LIBXML_NONET);
+		libxml_clear_errors();
+		libxml_use_internal_errors($use_errors);
+
+		return $success ? $document : null;
+	}
+
+	/**
+	 * Shorten parsed text using its XML structure, the result is always valid
+	 *
+	 * @param string $text Parsed text
+	 * @param int $length Length the text should have after shortening
+	 *
+	 * @return string Shortened text or empty string if the text is not valid XML
+	 */
+	protected function shorten_xml(string $text, int $length): string
+	{
+		$document = $this->load_xml($text);
+		if (!$document)
+		{
+			return '';
+		}
+
+		$xpath = new \DOMXPath($document);
+		foreach ($xpath->query('//text()[not(ancestor::s or ancestor::e)]') as $node)
+		{
+			$node_length = utf8_strlen($node->nodeValue);
+			if ($node_length < $length)
+			{
+				$length -= $node_length;
+				continue;
+			}
+
+			// Do not cut smilies and emojis
+			if (!in_array($node->parentNode->nodeName, ['E', 'EMOJI']))
+			{
+				$node->data = utf8_substr($node->data, 0, $length);
+			}
+
+			// Remove everything after the current node
+			for ($current = $node; $current->parentNode && $current !== $document->documentElement; $current = $current->parentNode)
+			{
+				while ($current->nextSibling)
+				{
+					$current->parentNode->removeChild($current->nextSibling);
+				}
+			}
+			$document->documentElement->appendChild($document->createTextNode(' ...'));
+			break;
+		}
+
+		return $document->saveXML($document->documentElement);
 	}
 }

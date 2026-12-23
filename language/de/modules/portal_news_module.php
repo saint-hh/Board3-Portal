@@ -66,4 +66,14 @@ $lang = array_merge($lang, [
 	'PORTAL_NEWS_ARCHIVE_EXP'			=> 'Wenn aktiviert, wird das Archivsystem und ggf. Seitenzahlen angezeigt.',
 	'PORTAL_SHOW_REPLIES_VIEWS'			=> '"Antworten" und "Zugriffe" in Extraspalten',
 	'PORTAL_SHOW_REPLIES_VIEWS_EXP'		=> 'Einstellung für den kompakter Bekanntmachungen-Block-Stil.<br>Wenn aktiviert, wird die Anzahl der Antworten und Zugriffe in gesonderten Spalten angezeigt. Wenn deaktiviert gibt es nur zwei Spalten und die Antworten und Zugriffe werden neben "Forum" angezeigt. Bei Darstellungsproblemen mit z.B. schmalen Styles bitte deaktivieren.',
+
+	// Version 3.3
+	'PORTAL_NEWS_AUTHORS'					=> 'Nur Themen dieser Benutzer',
+	'PORTAL_NEWS_AUTHORS_EXP'				=> 'Zeigt nur Themen an, die von diesen Benutzern erstellt wurden. Ein Benutzername pro Zeile, leer lassen für alle.',
+	'PORTAL_NEWS_ICONS'						=> 'Nur Themen mit diesen Themen-Symbolen',
+	'PORTAL_NEWS_ICONS_EXP'					=> 'Nichts auswählen, um alle Themen anzuzeigen.<br>Wähle mehrere Symbole aus/ab, indem du beim Klicken die <samp>Strg</samp>-Taste drückst.',
+	'PORTAL_NEWS_THUMBS'					=> 'Vorschaubilder anzeigen',
+	'PORTAL_NEWS_THUMBS_EXP'				=> 'Zeigt das erste Bild des Beitrags (Dateianhang oder [img]) neben dem Text an. Nicht im kompakten Block-Stil.',
+	'PORTAL_NEWS_ATTACHMENTS'				=> 'Anzahl der Dateianhänge',
+	'PORTAL_NEWS_ATTACHMENTS_EXP'			=> 'So viele Dateianhänge werden höchstens unter einem Beitrag angezeigt. -1 bedeutet unbegrenzt, 0 blendet sie aus. Im Text eingefügte Anhänge sind nicht betroffen.',
 ]);

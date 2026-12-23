@@ -118,7 +118,7 @@ class announcements extends module_base
 	public function get_template_center($module_id)
 	{
 		$announcement = $this->request->variable('announcement_' . $module_id, -1);
-		$announcement = ($announcement > $this->config['board3_announcements_length_' . $module_id] -1) ? -1 : $announcement;
+		$announcement = ($this->config['board3_number_of_announcements_' . $module_id] > 0 && $announcement > $this->config['board3_number_of_announcements_' . $module_id] - 1) ? -1 : $announcement;
 		$start = $this->request->variable('ap_' . $module_id, 0);
 		$start = ($start < 0) ? 0 : $start;
 		$total_announcements = 1;
@@ -126,6 +126,11 @@ class announcements extends module_base
 		// Fetch announcements from portal functions.php with check if "read full" is requested.
 		$portal_announcement_length = ($announcement < 0 && !$this->config['board3_announcements_style_' . $module_id]) ? $this->config['board3_announcements_length_' . $module_id] : 0;
 		$this->fetch_posts->set_module_id($module_id);
+		$this->fetch_posts->set_filters([
+			'global_only'	=> (bool) $this->config['board3_announcements_global_' . $module_id],
+			'attachments'	=> (int) $this->config['board3_announcements_attachments_' . $module_id],
+			'thumbs'		=> $this->config['board3_announcements_thumbs_' . $module_id] && !$this->config['board3_announcements_style_' . $module_id],
+		]);
 		$fetch_news = $this->fetch_posts->get_posts(
 			$this->config['board3_global_announcements_forum_' . $module_id],
 			$this->config['board3_announcements_permissions_' . $module_id],
@@ -224,7 +229,7 @@ class announcements extends module_base
 						AND topic_visibility = 1
 						AND topic_moved_id = 0
 						' . $this->db->sql_escape($post_time) . '
-						' . $this->db->sql_escape($str_where);
+						' . $this->db->sql_escape($str_where) . $this->fetch_posts->get_filter_sql('');
 					$result = $this->db->sql_query($sql, 30);
 					$total_announcements = (int) $this->db->sql_fetchfield('num_topics');
 					$this->db->sql_freeresult($result);
@@ -341,7 +346,7 @@ class announcements extends module_base
 						'U_VIEW_COMMENTS'		=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", (($real_forum_id) ? 'f=' . $real_forum_id . '&amp;' : '') . 't=' . $topic_id),
 						'U_VIEW_UNREAD'			=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", (($real_forum_id) ? 'f=' . $real_forum_id . '&amp;' : '') . 't=' . $topic_id . '&amp;view=unread#unread'),
 						'U_POST_COMMENT'		=> append_sid("{$this->phpbb_root_path}posting.{$this->php_ext}", 'mode=reply&amp;' . (($real_forum_id) ? 'f=' . $real_forum_id . '&amp;' : '') . 't=' . $topic_id),
-						'U_READ_FULL'			=> $this->modules_helper->route('board3_portal_controller') . '?' . $read_full_url,
+						'U_READ_FULL'			=> $this->modules_helper->portal_url($read_full_url),
 						'L_READ_FULL'			=> $read_full,
 						'OPEN'					=> $open_bracket,
 						'CLOSE'					=> $close_bracket,
@@ -349,6 +354,7 @@ class announcements extends module_base
 						'S_POLL'				=> $fetch_news[$i]['poll'],
 						'S_UNREAD_INFO'			=> $unread_topic,
 						'S_HAS_ATTACHMENTS'		=> (!empty($fetch_news[$i]['attachments'])) ? true : false,
+						'U_THUMBNAIL'			=> $fetch_news[$i]['thumbnail'],
 					]);
 
 					$this->pagination->generate_template_pagination($view_topic_url, 'announcements.center_row.pagination', 'start', $fetch_news[$i]['topic_replies'] + 1, $this->config['posts_per_page'], 1, true, true);
@@ -387,7 +393,7 @@ class announcements extends module_base
 				$read_full = $this->user->lang['BACK'];
 				$real_forum_id = ($forum_id == 0) ? $fetch_news['global_id']: $forum_id;
 
-				$read_full_url = ($this->request->is_set('ap_' . $module_id)) ? $this->modules_helper->route('board3_portal_controller') . "?ap_{$module_id}=$start#a_{$module_id}_$i" : $this->modules_helper->route('board3_portal_controller') . "#a_{$module_id}_$i";
+				$read_full_url = ($this->request->is_set('ap_' . $module_id)) ? $this->modules_helper->portal_url("ap_{$module_id}=$start#a_{$module_id}_$i") : $this->modules_helper->route('board3_portal_controller') . "#a_{$module_id}_$i";
 				$view_topic_url = append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (($fetch_news[$i]['forum_id']) ? $fetch_news[$i]['forum_id'] : $forum_id) . '&amp;t=' . $topic_id);
 
 				$this->template->assign_block_vars('announcements.center_row', [
@@ -453,6 +459,9 @@ class announcements extends module_base
 				'board3_announcements_length_' . $module_id				=> ['lang' => 'PORTAL_ANNOUNCEMENTS_LENGTH',			'validate' => 'int',	'type' => 'number:0:999',	'explain' => true],
 				'board3_global_announcements_forum_' . $module_id		=> ['lang' => 'PORTAL_GLOBAL_ANNOUNCEMENTS_FORUM',		'validate' => 'string',	'type' => 'custom',			'explain' => true, 'method' => ['board3.portal.modules_helper', 'generate_forum_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_forums']],
 				'board3_announcements_forum_exclude_' . $module_id		=> ['lang' => 'PORTAL_ANNOUNCEMENTS_FORUM_EXCLUDE',		'validate' => 'string', 'type' => 'radio:yes_no',	'explain' => true],
+				'board3_announcements_global_' . $module_id				=> ['lang' => 'PORTAL_ANNOUNCEMENTS_GLOBAL',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_announcements_thumbs_' . $module_id				=> ['lang' => 'PORTAL_ANNOUNCEMENTS_THUMBS',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_announcements_attachments_' . $module_id		=> ['lang' => 'PORTAL_ANNOUNCEMENTS_ATTACHMENTS',		'validate' => 'int:-1:99',	'type' => 'number:-1:99',	'explain' => true],
 				'board3_announcements_archive_' . $module_id			=> ['lang' => 'PORTAL_ANNOUNCEMENTS_ARCHIVE',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 				'board3_announcements_permissions_' . $module_id		=> ['lang' => 'PORTAL_ANNOUNCEMENTS_PERMISSIONS',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 				'board3_show_announcements_replies_views_' . $module_id	=> ['lang' => 'PORTAL_SHOW_REPLIES_VIEWS',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
@@ -472,6 +481,9 @@ class announcements extends module_base
 		$this->config->set('board3_global_announcements_forum_' . $module_id, '');
 		$this->config->set('board3_announcements_forum_exclude_' . $module_id, 0);
 		$this->config->set('board3_announcements_archive_' . $module_id, 1);
+		$this->config->set('board3_announcements_global_' . $module_id, 0);
+		$this->config->set('board3_announcements_thumbs_' . $module_id, 0);
+		$this->config->set('board3_announcements_attachments_' . $module_id, -1);
 		$this->config->set('board3_announcements_permissions_' . $module_id, 1);
 		$this->config->set('board3_show_announcements_replies_views_' . $module_id, 1);
 
@@ -491,6 +503,9 @@ class announcements extends module_base
 			'board3_global_announcements_forum_' . $module_id,
 			'board3_announcements_forum_exclude_' . $module_id,
 			'board3_announcements_archive_' . $module_id,
+			'board3_announcements_global_' . $module_id,
+			'board3_announcements_thumbs_' . $module_id,
+			'board3_announcements_attachments_' . $module_id,
 			'board3_announcements_permissions_' . $module_id,
 			'board3_show_announcements_replies_views_' . $module_id,
 		];

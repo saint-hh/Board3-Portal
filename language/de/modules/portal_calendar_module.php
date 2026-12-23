@@ -128,4 +128,8 @@ $lang = array_merge($lang, [
 	'LOG_PORTAL_EVENT_UPDATED'				=> '<strong>Veranstaltung aktualisiert</strong><br>&raquo; %s',
 	'LOG_PORTAL_EVENT_ADDED'				=> '<strong>Veranstaltung hinzugefügt</strong><br>&raquo; %s',
 	'LOG_PORTAL_EVENT_REMOVED'				=> '<strong>Veranstaltung entfernt</strong><br>&raquo; %s',
+
+	// Version 3.3
+	'MONTH_EVENTS'							=> 'Veranstaltungen in diesem Monat',
+	'NO_MONTH_EVENTS'						=> 'Keine Veranstaltungen in diesem Monat',
 ]);

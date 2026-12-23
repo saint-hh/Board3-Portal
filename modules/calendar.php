@@ -190,8 +190,8 @@ class calendar extends module_base
 		// output our general calendar bits
 		$down = $this->mini_cal_month - 1;
 		$up = $this->mini_cal_month + 1;
-		$prev_month = '<a href="' . $this->modules_helper->route('board3_portal_controller') . "?m$module_id=$down#minical$module_id" . '" rel="nofollow"><i class="fa fa-backward" aria-hidden="true" title="' . $this->user->lang['VIEW_PREVIOUS_MONTH'] . '"></i></a>';
-		$next_month = '<a href="' . $this->modules_helper->route('board3_portal_controller') . "?m$module_id=$up#minical$module_id" . '" rel="nofollow"><i class="fa fa-forward" aria-hidden="true" title="' . $this->user->lang['VIEW_NEXT_MONTH'] . '"></i></a>';
+		$prev_month = '<a href="' . $this->modules_helper->portal_url("m$module_id=$down#minical$module_id") . '" rel="nofollow"><i class="fa fa-backward" aria-hidden="true" title="' . $this->user->lang['VIEW_PREVIOUS_MONTH'] . '"></i></a>';
+		$next_month = '<a href="' . $this->modules_helper->portal_url("m$module_id=$up#minical$module_id") . '" rel="nofollow"><i class="fa fa-forward" aria-hidden="true" title="' . $this->user->lang['VIEW_NEXT_MONTH'] . '"></i></a>';
 
 		$this->template->assign_block_vars('minical', [
 			'S_SUNDAY_FIRST'	=> ($this->config['board3_sunday_first_' . $module_id]) ? true : false,
@@ -206,6 +206,7 @@ class calendar extends module_base
 			'U_PREV_MONTH'		=> $prev_month,
 			'U_NEXT_MONTH'		=> $next_month,
 			'S_DISPLAY_EVENTS'	=> ($this->config['board3_display_events_' . $module_id]) ? true : false,
+			'S_MONTH_EVENTS'	=> $this->mini_cal_month != 0,
 			'MODULE_ID'			=> $module_id,
 		]);
 
@@ -280,66 +281,85 @@ class calendar extends module_base
 			array_multisort($time_ary, SORT_NUMERIC, $events);
 
 			$groups_ary = get_user_groups();
+			$show_month = $this->mini_cal_month != 0;
 
 			foreach ($events as $key => $cur_event)
 			{
 				$cur_event['start_time'] = (int) $cur_event['start_time'];
 				$cur_event['end_time'] = (int) $cur_event['end_time'];
 
-				if (($cur_event['start_time'] + $this->time->getOffset()) >= $today_timestamp ||
+				$cur_permissions = explode(',', $cur_event['permission']);
+				if ($cur_event['permission'] != '' && !array_intersect($groups_ary, $cur_permissions))
+				{
+					continue;
+				}
+
+				if ($show_month)
+				{
+					// Show all events of the selected month
+					if (!$this->is_event_in_month($cur_event, (int) $mini_cal_this_year, (int) $mini_cal_this_month))
+					{
+						continue;
+					}
+					$block = 'month_events';
+				}
+				else if (($cur_event['start_time'] + $this->time->getOffset()) >= $today_timestamp ||
 					($cur_event['end_time'] + $this->time->getOffset()) >= $today_timestamp ||
 					(($cur_event['start_time'] + $this->time->getOffset() + self::TIME_DAY) >= $today_timestamp && $cur_event['all_day']))
 				{
-					$cur_permissions = explode(',', $cur_event['permission']);
-					$permission_check = array_intersect($groups_ary, $cur_permissions);
-
-					if (!empty($permission_check) || $cur_event['permission'] == '')
-					{
-						$event_url = !empty($cur_event['url']) ? $this->validate_url($cur_event['url']) : '';
-
-						// check if this is an external link
-						$is_external = $event_url && $event_url[0] !== '/' && strpos($event_url, generate_board_url()) !== 0;
-
-						/**
-						* Current events
-						*
-						* Events are treated as current if the following is met:
-						* - We have an all day event and the start of that event is less than 1 day (86400 seconds) away
-						* - We have a normal event with a start that is less then 1 day away and that hasn't ended yet
-						*/
-						if ((($cur_event['start_time'] + $this->time->getOffset() - $today_timestamp) <= self::TIME_DAY && $cur_event['all_day']) ||
-						(($cur_event['start_time'] + $this->time->getOffset() - $today_timestamp) <= self::TIME_DAY && ($cur_event['end_time'] + $this->time->getOffset()) >= $today_timestamp))
-						{
-							$this->template->assign_block_vars('minical.cur_events', [
-								'EVENT_URL'				=> $event_url,
-								'EVENT_TITLE'			=> $cur_event['title'],
-								'START_TIME'			=> $this->user->format_date($cur_event['start_time']),
-								'END_TIME'				=> (!empty($cur_event['end_time'])) ? $this->user->format_date($cur_event['end_time']) : false,
-								'EVENT_DESC'			=> (isset($cur_event['desc']) && $cur_event['desc'] != '') ? $cur_event['desc'] : '',
-								'ALL_DAY'				=> ($cur_event['all_day']) ? true : false,
-								'MODULE_ID'				=> $module_id,
-								'EVENT_URL_NEW_WINDOW'	=> ($is_external && $this->config['board3_events_url_new_window_' . $module_id]) ? true : false,
-							]);
-						}
-						else
-						{
-							$this->template->assign_block_vars('minical.upcoming_events', [
-								'EVENT_URL'				=> $event_url,
-								'EVENT_TITLE'			=> $cur_event['title'],
-								'START_TIME'			=> $this->user->format_date($cur_event['start_time']),
-								'END_TIME'				=> (!$cur_event['all_day']) ? $this->user->format_date($cur_event['end_time']) : '',
-								'EVENT_DESC'			=> (isset($cur_event['desc']) && $cur_event['desc'] != '') ? $cur_event['desc'] : '',
-								'ALL_DAY'				=> ($cur_event['all_day']) ? true : false,
-								'MODULE_ID'				=> $module_id,
-								'EVENT_URL_NEW_WINDOW'	=> ($is_external && $this->config['board3_events_url_new_window_' . $module_id]) ? true : false,
-							]);
-						}
-					}
+					/**
+					* Current events
+					*
+					* Events are treated as current if the following is met:
+					* - We have an all day event and the start of that event is less than 1 day (86400 seconds) away
+					* - We have a normal event with a start that is less then 1 day away and that hasn't ended yet
+					*/
+					$starts_soon = ($cur_event['start_time'] + $this->time->getOffset() - $today_timestamp) <= self::TIME_DAY;
+					$has_not_ended = ($cur_event['end_time'] + $this->time->getOffset()) >= $today_timestamp;
+					$block = ($starts_soon && ($cur_event['all_day'] || $has_not_ended)) ? 'cur_events' : 'upcoming_events';
 				}
+				else
+				{
+					continue;
+				}
+
+				$event_url = !empty($cur_event['url']) ? $this->validate_url($cur_event['url']) : '';
+
+				// check if this is an external link
+				$is_external = $event_url && $event_url[0] !== '/' && strpos($event_url, generate_board_url()) !== 0;
+
+				$this->template->assign_block_vars('minical.' . $block, [
+					'EVENT_URL'				=> $event_url,
+					'EVENT_TITLE'			=> $cur_event['title'],
+					'START_TIME'			=> $this->user->format_date($cur_event['start_time']),
+					'END_TIME'				=> (!$cur_event['all_day'] && $cur_event['end_time']) ? $this->user->format_date($cur_event['end_time']) : '',
+					'EVENT_DESC'			=> (isset($cur_event['desc']) && $cur_event['desc'] != '') ? $cur_event['desc'] : '',
+					'ALL_DAY'				=> ($cur_event['all_day']) ? true : false,
+					'MODULE_ID'				=> $module_id,
+					'EVENT_URL_NEW_WINDOW'	=> ($is_external && $this->config['board3_events_url_new_window_' . $module_id]) ? true : false,
+				]);
 			}
 		}
 
 		return 'calendar_side.html';
+	}
+
+	/**
+	* Check whether an event takes place in the specified month
+	*
+	* @param array	$event	Event data
+	* @param int	$year	Year
+	* @param int	$month	Month
+	*
+	* @return bool True if event takes place in this month, false if not
+	*/
+	protected function is_event_in_month($event, $year, $month)
+	{
+		$selected = $year * 100 + $month;
+		$start = (int) $this->user->format_date($event['start_time'], 'Ym', true);
+		$end = (!$event['all_day'] && $event['end_time']) ? (int) $this->user->format_date($event['end_time'], 'Ym', true) : $start;
+
+		return $start <= $selected && $end >= $selected;
 	}
 
 	/**

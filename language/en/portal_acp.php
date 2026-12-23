@@ -119,4 +119,19 @@ $lang = array_merge($lang, [
 	'MODULE_FA_PORTAL_WIKI'	=> 'Fitting icons can be selected from the <a href="https://github.com/board3/Board3-Portal/wiki#empfohlene-fa-icons--recommended-fa-icons" target="_blank" rel="noopener noreferrer"><strong>list of recommended FA icons</strong></a>.',
 	'MODULE_FA_SIZE'		=> 'Font Awesome icon size',
 	'MODULE_FA_SIZE_EXP'	=> 'Here you can change the size of the Font Awesome icon in pixel.',
+
+	// Version 3.3
+	'PORTAL_SHOW_ALL_BOTH'					=> 'Both',
+	'ACP_PORTAL_DISPLAY_SETTINGS'			=> 'Portal display',
+	'PORTAL_COLLAPSE_MODULES'				=> 'Collapsible modules',
+	'PORTAL_COLLAPSE_MODULES_EXP'			=> 'Visitors are able to collapse and expand modules with a button in the title bar. The browser remembers the selection.',
+	'PORTAL_SHOW_TIME'						=> 'Show time and last visit',
+	'PORTAL_SHOW_TIME_EXP'					=> 'Shows the current time and the last visit at the top of the portal, just like on the board index.',
+	'PORTAL_HIDE_NAVBAR'					=> 'Hide navigation bar',
+	'PORTAL_HIDE_NAVBAR_EXP'				=> 'Hides the navigation bar of the page header on the portal page. Please note: This also removes the links for logging in and to the user control panel. The main menu and user menu modules should therefore be enabled.',
+	'PORTAL_USER_HIDE'						=> 'Users are able to hide the portal',
+	'PORTAL_USER_HIDE_EXP'					=> 'Users are able to select in the board preferences of the user control panel that the portal is only shown on its own page: no columns on other pages and no redirect from the root directory.',
+	'MODULE_HIDE_TITLE'						=> 'Hide title bar',
+	'MODULE_HIDE_TITLE_EXP'					=> 'Only shows the content of the module without title and image. The module is not collapsible then.',
+	'B3P_USERS_NOT_FOUND'					=> 'The following users could not be found: %s',
 ]);

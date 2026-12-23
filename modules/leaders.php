@@ -93,7 +93,10 @@ class leaders extends module_base
 		$this->user->add_lang('groups');
 		$order_legend = ($this->config['legend_sort_groupname']) ? 'group_name' : 'group_legend';
 
-		if ($this->config['board3_leaders_ext_' . $module_id])
+		// Groups that were selected in the ACP replace the groups of the legend
+		$selected_groups = array_filter(array_map('intval', explode(',', (string) $this->config['board3_leaders_groups_' . $module_id])));
+
+		if ($this->config['board3_leaders_ext_' . $module_id] || !empty($selected_groups))
 		{
 			$legends = [];
 			$groups = [];
@@ -102,7 +105,7 @@ class leaders extends module_base
 			{
 				$sql = 'SELECT group_id, group_name, group_colour, group_type, group_legend
 					FROM ' . GROUPS_TABLE . '
-					WHERE group_legend >= 1
+					WHERE ' . (!empty($selected_groups) ? $this->db->sql_in_set('group_id', $selected_groups) : 'group_legend >= 1') . '
 					ORDER BY ' . $order_legend . ' ASC';
 			}
 			else
@@ -115,7 +118,7 @@ class leaders extends module_base
 							AND ug.user_id = ' . $this->user->data['user_id'] . '
 							AND ug.user_pending = 0
 						)
-					WHERE g.group_legend >= 1
+					WHERE ' . (!empty($selected_groups) ? $this->db->sql_in_set('g.group_id', $selected_groups) : 'g.group_legend >= 1') . '
 						AND (g.group_type <> ' . GROUP_HIDDEN . ' OR ug.user_id = ' . (int) $this->user->data['user_id'] . ')
 					ORDER BY g.' . $order_legend . ' ASC';
 			}
@@ -259,6 +262,7 @@ class leaders extends module_base
 			'vars'	=> [
 				'legend1'				=> 'ACP_PORTAL_LEADERS',
 				'board3_leaders_ext_' . $module_id	=> ['lang' => 'PORTAL_LEADERS_EXT',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_leaders_groups_' . $module_id	=> ['lang' => 'PORTAL_LEADERS_GROUPS',	'validate' => 'string',	'type' => 'custom',			'explain' => true, 'method' => ['board3.portal.modules_helper', 'generate_group_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_ids']],
 			],
 		];
 	}
@@ -270,6 +274,7 @@ class leaders extends module_base
 	{
 		// Show normal team block by default
 		$this->config->set('board3_leaders_ext_' . $module_id, 0);
+		$this->config->set('board3_leaders_groups_' . $module_id, '');
 		return true;
 	}
 
@@ -280,6 +285,7 @@ class leaders extends module_base
 	{
 		$del_config = [
 			'board3_leaders_ext_' . $module_id,
+			'board3_leaders_groups_' . $module_id,
 		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);

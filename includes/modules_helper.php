@@ -194,6 +194,21 @@ class modules_helper
 	}
 
 	/**
+	 * Get URL of the portal page with additional parameters
+	 *
+	 * @param string $params Parameters including anchor, HTML escaped
+	 *
+	 * @return string URL
+	 */
+	public function portal_url($params)
+	{
+		// The URL already contains the session ID if the browser has not sent any cookies yet
+		$url = $this->route('board3_portal_controller');
+
+		return $url . ((strpos($url, '?') === false) ? '?' : '&amp;') . $params;
+	}
+
+	/**
 	 * Display radio buttons for left/right choice
 	 *
 	 * @param int $value Selected value
@@ -203,7 +218,7 @@ class modules_helper
 	 */
 	public function display_left_right($value, $key)
 	{
-		$radio_ary = [0 => 'PORTAL_SHOW_ALL_LEFT', 1 => 'PORTAL_SHOW_ALL_RIGHT'];
+		$radio_ary = [0 => 'PORTAL_SHOW_ALL_LEFT', 1 => 'PORTAL_SHOW_ALL_RIGHT', 2 => 'PORTAL_SHOW_ALL_BOTH'];
 
 		return h_radio($key, $radio_ary, $value, $key);
 	}
@@ -218,7 +233,169 @@ class modules_helper
 		// Get selected side
 		$value = $this->request->variable($key, 0);
 
-		$this->config->set($key, $value);
+		$this->config->set($key, in_array($value, [0, 1, 2]) ? $value : 0);
+	}
+
+	/**
+	* Get SQL condition for the forums that were selected for a module.
+	* Forums the user is not allowed to read are always left out.
+	*
+	* @param string	$forums		Comma separated list of selected forums, empty for all forums
+	* @param bool	$exclude	Whether the selected forums should be excluded
+	* @param string	$column		Name of the SQL column
+	* @param array	$allowed	Only use these forums, all readable forums by default
+	*
+	* @return string|bool SQL condition or false if there is no forum left
+	*/
+	public function get_forum_sql($forums, $exclude, $column, $allowed = null)
+	{
+		$forum_ids = ($allowed === null) ? $this->get_readable_forums() : array_intersect($this->get_readable_forums(), $allowed);
+
+		if ($forums !== '')
+		{
+			$selected = array_map('intval', explode(',', $forums));
+			$forum_ids = ($exclude) ? array_diff($forum_ids, $selected) : array_intersect($forum_ids, $selected);
+		}
+
+		return empty($forum_ids) ? false : $this->db->sql_in_set($column, array_map('intval', $forum_ids));
+	}
+
+	/**
+	* Generate group select box
+	*
+	* @param string $value	Comma separated list of selected groups
+	* @param string $key	Key of select box
+	*
+	* @return string HTML code of select box
+	*/
+	public function generate_group_select($value, $key)
+	{
+		$select_ary = [];
+		$sql = 'SELECT group_id, group_name, group_type
+			FROM ' . GROUPS_TABLE . '
+			ORDER BY group_type DESC, group_name ASC';
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$select_ary[] = [
+				'value'	=> $row['group_id'],
+				'title'	=> ($row['group_type'] == GROUP_SPECIAL) ? $this->user->lang('G_' . $row['group_name']) : $row['group_name'],
+			];
+		}
+		$this->db->sql_freeresult($result);
+
+		return $this->generate_select_box($key, $select_ary, explode(',', (string) $value), true);
+	}
+
+	/**
+	* Generate topic icon select box
+	*
+	* @param string $value	Comma separated list of selected icons
+	* @param string $key	Key of select box
+	*
+	* @return string HTML code of select box
+	*/
+	public function generate_icon_select($value, $key)
+	{
+		$select_ary = [];
+		$sql = 'SELECT icons_id, icons_url, icons_alt
+			FROM ' . ICONS_TABLE . '
+			ORDER BY icons_order ASC';
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$select_ary[] = [
+				'value'	=> $row['icons_id'],
+				'title'	=> $row['icons_url'] . ((!empty($row['icons_alt'])) ? ' (' . $row['icons_alt'] . ')' : ''),
+			];
+		}
+		$this->db->sql_freeresult($result);
+
+		return $this->generate_select_box($key, $select_ary, explode(',', (string) $value), true);
+	}
+
+	/**
+	* Store selected IDs
+	*
+	* @param string $key Key name
+	*
+	* @return null
+	*/
+	public function store_selected_ids($key)
+	{
+		$ids = array_filter(array_unique($this->request->variable($key, [0 => 0])));
+
+		$this->store_config_list($key, implode(',', $ids));
+	}
+
+	/**
+	* Generate text box for user names
+	*
+	* @param string $value	Comma separated list of user IDs
+	* @param string $key	Key of the text box
+	*
+	* @return string HTML code of text box
+	*/
+	public function generate_user_input($value, $key)
+	{
+		$usernames = [];
+		if (!empty($value))
+		{
+			$sql = 'SELECT username
+				FROM ' . USERS_TABLE . '
+				WHERE ' . $this->db->sql_in_set('user_id', array_map('intval', explode(',', $value))) . '
+				ORDER BY username_clean ASC';
+			$result = $this->db->sql_query($sql);
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$usernames[] = $row['username'];
+			}
+			$this->db->sql_freeresult($result);
+		}
+
+		return '<textarea id="' . $key . '" name="' . $key . '" rows="4" cols="40">' . implode("\n", $usernames) . '</textarea>';
+	}
+
+	/**
+	* Store IDs of the users that were entered in a text box
+	*
+	* @param string $key Key name
+	*
+	* @return null
+	*/
+	public function store_users($key)
+	{
+		$usernames = $user_ids = [];
+		foreach (explode("\n", $this->request->variable($key, '', true)) as $username)
+		{
+			$username = trim($username, " \n\r\t\v\x00");
+			if ($username !== '')
+			{
+				$usernames[utf8_clean_string($username)] = $username;
+			}
+		}
+
+		if (!empty($usernames))
+		{
+			$sql = 'SELECT user_id, username_clean
+				FROM ' . USERS_TABLE . '
+				WHERE ' . $this->db->sql_in_set('username_clean', array_map('strval', array_keys($usernames)));
+			$result = $this->db->sql_query($sql);
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$user_ids[] = (int) $row['user_id'];
+				unset($usernames[$row['username_clean']]);
+			}
+			$this->db->sql_freeresult($result);
+		}
+
+		// Do not silently ignore typing errors
+		if (!empty($usernames))
+		{
+			trigger_error($this->user->lang('B3P_USERS_NOT_FOUND', implode(', ', $usernames)) . '<br><br><a href="javascript:history.back();">&laquo; ' . $this->user->lang('BACK_TO_PREV') . '</a>', E_USER_WARNING);
+		}
+
+		$this->store_config_list($key, implode(',', $user_ids));
 	}
 
 	/**

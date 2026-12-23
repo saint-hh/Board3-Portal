@@ -48,4 +48,8 @@ $lang = array_merge($lang, [
 	'PORTAL_RECENT_FORUM_EXP'			=> 'Forum(s) we pull the topics from, leave blank to pull from all forums. If "Exclude forums" is set to "Yes", select the forums you want to exclude.<br>If "Exclude forums" is set to "No" select the forums you want to see.<br>Select/Deselect multiple forums by holding <samp>CTRL</samp> and clicking.',
 	'PORTAL_EXCLUDE_FORUM'					=> 'Exclude Forums',
 	'PORTAL_EXCLUDE_FORUM_EXP'			=> 'Select "Yes" if you want to exlude the selected forums from the recent topics block, and "No" if you want to see only the selected forums in the recent topics block.',
+
+	// Version 3.3
+	'PORTAL_RECENT_ICONS'					=> 'Only topics with these topic icons',
+	'PORTAL_RECENT_ICONS_EXP'				=> 'Do not select anything to show all topics.<br>Select/deselect multiple icons by holding <samp>CTRL</samp> and clicking.',
 ]);

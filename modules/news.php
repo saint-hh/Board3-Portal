@@ -118,7 +118,7 @@ class news extends module_base
 	public function get_template_center($module_id)
 	{
 		$news = $this->request->variable('news_' . $module_id, -1);
-		$news = ($news > $this->config['board3_number_of_news_' . $module_id] -1) ? -1 : $news;
+		$news = ($this->config['board3_number_of_news_' . $module_id] > 0 && $news > $this->config['board3_number_of_news_' . $module_id] - 1) ? -1 : $news;
 		$this->user->add_lang('viewforum');
 		$start = $this->request->variable('np_' . $module_id, 0);
 		$start = ($start < 0) ? 0 : $start;
@@ -127,6 +127,12 @@ class news extends module_base
 		// Fetch news from portal functions.php with check if "read full" is requested.
 		$portal_news_length = ($news < 0 && !$this->config['board3_news_style_' . $module_id]) ? $this->config['board3_news_length_' . $module_id] : 0;
 		$this->fetch_posts->set_module_id($module_id);
+		$this->fetch_posts->set_filters([
+			'authors'		=> $this->config['board3_news_authors_' . $module_id],
+			'icons'			=> $this->config['board3_news_icons_' . $module_id],
+			'attachments'	=> (int) $this->config['board3_news_attachments_' . $module_id],
+			'thumbs'		=> $this->config['board3_news_thumbs_' . $module_id] && !$this->config['board3_news_style_' . $module_id],
+		]);
 		$fetch_news = $this->fetch_posts->get_posts(
 			$this->config['board3_news_forum_' . $module_id],
 			$this->config['board3_news_permissions_' . $module_id],
@@ -217,7 +223,7 @@ class news extends module_base
 					WHERE ' . $topic_type . '
 						AND topic_visibility = ' . ITEM_APPROVED . '
 						AND topic_moved_id = 0
-						' . $str_where;
+						' . $str_where . $this->fetch_posts->get_filter_sql('');
 					$result = $this->db->sql_query($sql, 30);
 					$total_news = (int) $this->db->sql_fetchfield('num_topics');
 					$this->db->sql_freeresult($result);
@@ -337,7 +343,7 @@ class news extends module_base
 						'U_VIEW_COMMENTS'		=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . $fetch_news[$i]['forum_id'] . '&amp;t=' . $fetch_news[$i]['topic_id']),
 						'U_VIEW_UNREAD'			=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . $fetch_news[$i]['forum_id'] . '&amp;t=' . $fetch_news[$i]['topic_id'] . '&amp;view=unread#unread'),
 						'U_POST_COMMENT'		=> append_sid("{$this->phpbb_root_path}posting.{$this->php_ext}", 'mode=reply&amp;f=' . $fetch_news[$i]['forum_id'] . '&amp;t=' . $fetch_news[$i]['topic_id']),
-						'U_READ_FULL'			=> $this->modules_helper->route('board3_portal_controller') . '?' . $read_full_url,
+						'U_READ_FULL'			=> $this->modules_helper->portal_url($read_full_url),
 						'L_READ_FULL'			=> $read_full,
 						'OPEN'					=> $open_bracket,
 						'CLOSE'					=> $close_bracket,
@@ -345,6 +351,7 @@ class news extends module_base
 						'S_POLL'				=> $fetch_news[$i]['poll'],
 						'S_UNREAD_INFO'			=> $unread_topic,
 						'S_HAS_ATTACHMENTS'		=> (!empty($fetch_news[$i]['attachments'])) ? true : false,
+						'U_THUMBNAIL'			=> $fetch_news[$i]['thumbnail'],
 					]);
 
 					// Assign pagination
@@ -379,7 +386,7 @@ class news extends module_base
 				$close_bracket = ' ]';
 				$read_full = $this->user->lang['BACK'];
 
-				$read_full_url = ($this->request->is_set('np_' . $module_id)) ? $this->modules_helper->route('board3_portal_controller') . "?np_$module_id=$start#n_{$module_id}_$i" : $this->modules_helper->route('board3_portal_controller') . "#n_{$module_id}_$i";
+				$read_full_url = ($this->request->is_set('np_' . $module_id)) ? $this->modules_helper->portal_url("np_$module_id=$start#n_{$module_id}_$i") : $this->modules_helper->route('board3_portal_controller') . "#n_{$module_id}_$i";
 				$view_topic_url = append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (($fetch_news[$i]['forum_id']) ? $fetch_news[$i]['forum_id'] : $forum_id) . '&amp;t=' . $topic_id);
 
 				$this->template->assign_block_vars('news.news_row', [
@@ -452,6 +459,10 @@ class news extends module_base
 				'board3_news_forum_' . $module_id				=> ['lang' => 'PORTAL_NEWS_FORUM',			'validate' => 'string',	'type' => 'custom',	 		'explain' => true,	'method' => ['board3.portal.modules_helper', 'generate_forum_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_forums']],
 				'board3_news_exclude_' . $module_id				=> ['lang' => 'PORTAL_NEWS_EXCLUDE',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 				'board3_news_show_last_' . $module_id			=> ['lang' => 'PORTAL_NEWS_SHOW_LAST',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_news_authors_' . $module_id				=> ['lang' => 'PORTAL_NEWS_AUTHORS',		'validate' => 'string',	'type' => 'custom',	 		'explain' => true,	'method' => ['board3.portal.modules_helper', 'generate_user_input'], 'submit' => ['board3.portal.modules_helper', 'store_users']],
+				'board3_news_icons_' . $module_id				=> ['lang' => 'PORTAL_NEWS_ICONS',			'validate' => 'string',	'type' => 'custom',	 		'explain' => true,	'method' => ['board3.portal.modules_helper', 'generate_icon_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_ids']],
+				'board3_news_thumbs_' . $module_id				=> ['lang' => 'PORTAL_NEWS_THUMBS',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+				'board3_news_attachments_' . $module_id			=> ['lang' => 'PORTAL_NEWS_ATTACHMENTS',	'validate' => 'int:-1:99',	'type' => 'number:-1:99',	'explain' => true],
 				'board3_news_archive_' . $module_id				=> ['lang' => 'PORTAL_NEWS_ARCHIVE',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 				'board3_news_permissions_' . $module_id			=> ['lang' => 'PORTAL_NEWS_PERMISSIONS',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 				'board3_show_news_replies_views_' . $module_id	=> ['lang' => 'PORTAL_SHOW_REPLIES_VIEWS',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
@@ -471,6 +482,10 @@ class news extends module_base
 		$this->config->set('board3_show_all_news_' . $module_id, 1);
 		$this->config->set('board3_news_exclude_' . $module_id, 0);
 		$this->config->set('board3_news_archive_' . $module_id, 1);
+		$this->config->set('board3_news_authors_' . $module_id, '');
+		$this->config->set('board3_news_icons_' . $module_id, '');
+		$this->config->set('board3_news_thumbs_' . $module_id, 0);
+		$this->config->set('board3_news_attachments_' . $module_id, -1);
 		$this->config->set('board3_news_show_last_' . $module_id, 0);
 		$this->config->set('board3_show_news_replies_views_' . $module_id, 1);
 		$this->config->set('board3_news_style_' . $module_id, 1);
@@ -490,6 +505,10 @@ class news extends module_base
 			'board3_show_all_news_' . $module_id,
 			'board3_news_exclude_' . $module_id,
 			'board3_news_archive_' . $module_id,
+			'board3_news_authors_' . $module_id,
+			'board3_news_icons_' . $module_id,
+			'board3_news_thumbs_' . $module_id,
+			'board3_news_attachments_' . $module_id,
 			'board3_news_show_last_' . $module_id,
 			'board3_show_news_replies_views_' . $module_id,
 			'board3_news_style_' . $module_id,

@@ -8,7 +8,7 @@
 	<img src="{{ definition.IMAGE_SRC }}" width="{{ definition.IMAGE_WIDTH }}" height="{{ definition.IMAGE_HEIGHT }}" alt="">
 {% endif %}
 {% endif %}{{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
-	<table class="portal-module-postbody">
+	<table class="portal-module-postbody" data-portal-calendar>
 		<tr>
 			<td class="portal-calendar-go-previous" colspan="2">{% if S_CONTENT_DIRECTION eq 'rtl' %}{{ minical.U_NEXT_MONTH }}{% else %}{{ minical.U_PREV_MONTH }}{% endif %}</td>
 			<td colspan="3" class="portal-calendar-current-month"><span class="genmed">{{ minical.L_MINI_CAL_MONTH }}</span></td>
@@ -39,6 +39,32 @@
 		{% endfor %}
 	</table>
 	{% if minical.S_DISPLAY_EVENTS %}
+	{% if minical.S_MONTH_EVENTS %}
+	<hr class="dashed">
+	<div class="menutitle portal-calendar-events-heading">{{ lang('MONTH_EVENTS') }}{{ lang('COLON') }}</div>
+	<ul class="portal-events">
+		{% for month_events in minical.month_events %}
+
+		<li class="row">
+			<dl class="row-item">
+				<dt class="portal-calendar-event-listing">
+					{% if month_events.EVENT_URL %}<a href="{{ month_events.EVENT_URL }}" title="{{ month_events.EVENT_TITLE }}" {% if month_events.EVENT_URL_NEW_WINDOW %}onclick="window.open(this.href); return false;"{% endif %}>{% endif %}
+					<span class="portal-calendar-event-title">{{ month_events.EVENT_TITLE }}{{ lang('COLON') }}</span><br>
+					{{ lang('EVENT_START') }}{{ lang('COLON') }}&nbsp;{{ month_events.START_TIME }}<br>
+					{% if month_events.ALL_DAY %}{{ lang('EVENT_ALL_DAY') }}<br>
+					{% elseif month_events.END_TIME %}{{ lang('EVENT_END') }}{{ lang('COLON') }}&nbsp;{{ month_events.END_TIME }}<br>
+					{% endif %}
+					{% if month_events.EVENT_DESC %}<span class="portal-calendar-event-description">{{ month_events.EVENT_DESC }}</span>{% endif %}
+					{% if month_events.EVENT_URL %}</a>{% endif %}
+				</dt>
+			</dl>
+		</li>
+
+		{% else %}
+		<li class="calendar-info"><span class="gensmall portal-title-span"><strong>{{ lang('NO_MONTH_EVENTS') }}</strong></span><br></li>
+		{% endfor %}
+	</ul>
+	{% else %}
 	<hr class="dashed">
 	<div class="menutitle portal-calendar-events-heading">{{ lang('CURRENT_EVENTS') }}{{ lang('COLON') }}</div>
 	<ul class="portal-events">
@@ -87,6 +113,7 @@
 		<li class="calendar-info"><span class="gensmall portal-title-span"><strong>{{ lang('NO_UPCOMING_EVENTS') }}</strong></span><br></li>
 		{% endfor %}
 	</ul>
+	{% endif %}
 	<br>
 	{% endif %}
 {{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

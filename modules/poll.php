@@ -330,8 +330,19 @@ class poll extends module_base
 				//, topic_last_post_time = ' . time() . " -- for bumping topics with new votes, ignore for now
 				$this->db->sql_query($sql);
 
-				meta_refresh(5, $redirect_url);
-				trigger_error($this->user->lang['VOTE_SUBMITTED'] . '<br><br>' . sprintf($this->user->lang['RETURN_PORTAL'], '<a href="' . $redirect_url . '">', '</a>'));
+				// Show the new result right away if the vote was sent by JavaScript
+				if ($this->request->is_ajax())
+				{
+					if ($this->user->data['user_id'] == ANONYMOUS)
+					{
+						$this->request->overwrite($this->config['cookie_name'] . '_poll_' . $up_topic_id, implode(',', $voted_id), \phpbb\request\request_interface::COOKIE);
+					}
+				}
+				else
+				{
+					meta_refresh(5, $redirect_url);
+					trigger_error($this->user->lang['VOTE_SUBMITTED'] . '<br><br>' . sprintf($this->user->lang['RETURN_PORTAL'], '<a href="' . $redirect_url . '">', '</a>'));
+				}
 			}
 		}
 
@@ -473,8 +484,8 @@ class poll extends module_base
 					}
 
 					$poll_view_str = urlencode(implode(',', $make_poll_view));
-					$portalpoll_url= $this->modules_helper->route('board3_portal_controller') . "?polls=$poll_view_str";
-					$portalvote_url= $this->modules_helper->route('board3_portal_controller') . "?f=$forum_id&amp;t=$topic_id";
+					$portalpoll_url= $this->modules_helper->portal_url("polls=$poll_view_str");
+					$portalvote_url= $this->modules_helper->portal_url("f=$forum_id&amp;t=$topic_id");
 					$viewtopic_url = append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", "f=$forum_id&amp;t=$topic_id");
 					$poll_end = $data['poll_length'] + $data['poll_start'];
 

@@ -70,4 +70,12 @@ $lang = array_merge($lang, [
 	'PORTAL_ANNOUNCEMENTS_ARCHIVE_EXP'			=> 'If enabled the announcements archive system / page numbers will be displayed.',
 	'PORTAL_SHOW_REPLIES_VIEWS'					=> 'Display the number of replies and views',
 	'PORTAL_SHOW_REPLIES_VIEWS_EXP'				=> 'This setting pertains to the compact block.<br>When Yes, the number of replies and views are shown in 2 extra columns. When No, replies and views will be shown beside the forum name. Select No if you have problems with the display of the extra columns due to the extra width required.',
+
+	// Version 3.3
+	'PORTAL_ANNOUNCEMENTS_GLOBAL'			=> 'Only global announcements',
+	'PORTAL_ANNOUNCEMENTS_GLOBAL_EXP'		=> 'Announcements of a single forum are not shown then.',
+	'PORTAL_ANNOUNCEMENTS_THUMBS'			=> 'Show thumbnails',
+	'PORTAL_ANNOUNCEMENTS_THUMBS_EXP'		=> 'Shows the first image of the post (attachment or [img]) next to the text. Not available for the compact block style.',
+	'PORTAL_ANNOUNCEMENTS_ATTACHMENTS'		=> 'Number of attachments',
+	'PORTAL_ANNOUNCEMENTS_ATTACHMENTS_EXP'	=> 'Maximum number of attachments below a post. -1 means unlimited, 0 hides them. Attachments that are placed inside of the text are not affected.',
 ]);

@@ -110,9 +110,15 @@ class portal_module
 
 						'legend3'					=> 'ACP_PORTAL_SHOW_ALL',
 						'board3_show_all_pages'		=> ['lang' => 'ACP_PORTAL_SHOW_ALL',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
-						'board3_show_all_side'		=> ['lang' => 'PORTAL_SHOW_ALL_SIDE',		'validate' => 'bool',	'type' => 'custom',	'method' => ['board3.portal.modules_helper', 'display_left_right'],	'submit' => ['board3.portal.modules_helper', 'store_left_right'],	'explain' => true],
+						'board3_show_all_side'		=> ['lang' => 'PORTAL_SHOW_ALL_SIDE',		'validate' => 'int',	'type' => 'custom',	'method' => ['board3.portal.modules_helper', 'display_left_right'],	'submit' => ['board3.portal.modules_helper', 'store_left_right'],	'explain' => true],
+						'board3_user_hide'			=> ['lang' => 'PORTAL_USER_HIDE',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 
-						'legend4'					=> 'ACP_FA',
+						'legend4'					=> 'ACP_PORTAL_DISPLAY_SETTINGS',
+						'board3_collapse_modules'	=> ['lang' => 'PORTAL_COLLAPSE_MODULES',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_show_time'			=> ['lang' => 'PORTAL_SHOW_TIME',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_hide_navbar'		=> ['lang' => 'PORTAL_HIDE_NAVBAR',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+
+						'legend5'					=> 'ACP_FA',
 						'board3_fa_styles'			=> ['lang' => 'ACP_FA',						'validate' => 'string',	'type' => 'custom', 'method' => ['board3.portal.modules_helper', 'display_fa_styles'], 'submit' => ['board3.portal.modules_helper', 'store_fa_styles'], 'explain' => true],
 					]
 				];
@@ -149,6 +155,7 @@ class portal_module
 							'MODULE_FA'				=> $module_data['module_fa_icon'],
 							'MODULE_FA_SIZE'		=> $module_data['module_fa_size'],
 							'MODULE_ENABLED'		=> ($module_data['module_status']) ? true : false,
+							'MODULE_HIDE_TITLE'		=> !empty($module_data['module_hide_title']),
 							'MODULE_SHOW_IMAGE'		=> (in_array($this->portal_columns->number_to_string($module_data['module_column']), [''])) ? false : true,
 						]);
 
@@ -286,6 +293,7 @@ class portal_module
 						'module_fa_size'		=> $this->request->variable('module_fa_size', 16),
 						'module_group_ids'		=> $module_permission,
 						'module_status'			=> $this->request->variable('module_status', self::B3_MODULE_ENABLED),
+						'module_hide_title'		=> (int) $this->request->variable('module_hide_title', false),
 					];
 
 					if (!(isset($this->c_class->hide_name) && $this->c_class->hide_name == true))

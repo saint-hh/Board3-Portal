@@ -83,24 +83,14 @@ class birthday_list extends module_base
 			$now = phpbb_gmgetdate($time->getTimestamp() + $time->getOffset());
 			$cache_days = $this->config['board3_birthdays_ahead_' . $module_id];
 			$sql_days = '';
+			$upcoming_days = [];
 			while ($cache_days > 0)
 			{
 				$day = phpbb_gmgetdate($time->getTimestamp() + 86400 * $cache_days + $time->getOffset());
 				$like_expression = $this->db->sql_like_expression($this->db->get_any_char() . (sprintf('%2d-%2d-', $day['mday'], $day['mon'])) . $this->db->get_any_char());
 				$sql_days .= " OR u.user_birthday " . $like_expression . "";
+				$upcoming_days[sprintf('%2d-%2d-', $day['mday'], $day['mon'])] = ['days' => $cache_days, 'year' => $day['year']];
 				$cache_days--;
-			}
-
-			switch ($this->db->get_sql_layer())
-			{
-				case 'mssql':
-				case 'mssql_odbc':
-					$order_by = 'u.user_birthday ASC';
-				break;
-
-				default:
-					$order_by = 'SUBSTRING(u.user_birthday FROM 4 FOR 2) ASC, SUBSTRING(u.user_birthday FROM 1 FOR 2) ASC, u.username_clean ASC';
-				break;
 			}
 
 			$sql_array = [
@@ -116,13 +106,21 @@ class birthday_list extends module_base
 						OR b.ban_exclude = 1)
 					AND (u.user_birthday " . $this->db->sql_like_expression($this->db->get_any_char() . sprintf('%2d-%2d-', $this->db->sql_escape($now['mday']), $this->db->sql_escape($now['mon'])) . $this->db->get_any_char()) . " {$sql_days})
 					AND " . $this->db->sql_in_set('u.user_type', [USER_NORMAL , USER_FOUNDER]),
-				'ORDER BY'	=> $order_by,
+				'ORDER_BY'	=> 'u.username_clean ASC',
 			];
 			$sql = $this->db->sql_build_query('SELECT', $sql_array);
 			$result = $this->db->sql_query($sql, 15);
 			$today = sprintf('%2d-%2d-', $now['mday'], $now['mon']);
 
-			while ($row = $this->db->sql_fetchrow($result))
+			$rows = $this->db->sql_fetchrowset($result);
+			$this->db->sql_freeresult($result);
+
+			// The next birthday comes first, also if it is in the next year
+			usort($rows, function ($a, $b) use ($upcoming_days) {
+				return ($upcoming_days[substr($a['user_birthday'], 0, 6)]['days'] ?? 0) - ($upcoming_days[substr($b['user_birthday'], 0, 6)]['days'] ?? 0);
+			});
+
+			foreach ($rows as $row)
 			{
 				if (substr($row['user_birthday'], 0, 6) == $today)
 				{
@@ -135,14 +133,14 @@ class birthday_list extends module_base
 				else if ($this->config['board3_birthdays_ahead_' . $module_id] > 0)
 				{
 					$birthday_ahead_list = true;
+					$birthday_year = $upcoming_days[substr($row['user_birthday'], 0, 6)]['year'] ?? $now['year'];
 					$this->template->assign_block_vars('board3_birthday_ahead_list', [
 						'USER'		=> get_username_string('full', $row['user_id'], $row['username'], $row['user_colour']),
-						'AGE'		=> ($age = (int) substr($row['user_birthday'], -4)) ? ' (' . ($now['year'] - $age) . ')' : '',
+						'AGE'		=> ($age = (int) substr($row['user_birthday'], -4)) ? ' (' . ($birthday_year - $age) . ')' : '',
 						'DATE'		=> $this->format_birthday($this->user, $row['user_birthday'], 'd M'),
 					]);
 				}
 			}
-			$this->db->sql_freeresult($result);
 		}
 
 		// Assign index specific vars

@@ -116,6 +116,13 @@
 				<label><input type="radio" class="radio" name="module_status" value="0"{% if not MODULE_ENABLED %} checked{% endif %}> {{ lang('NO') }}</label>
 			</dd>
 		</dl>
+		<dl>
+			<dt><label for="module_hide_title">{{ lang('MODULE_HIDE_TITLE') }}{{ lang('COLON') }}</label><br><span>{{ lang('MODULE_HIDE_TITLE_EXP') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" name="module_hide_title" value="1" id="module_hide_title"{% if MODULE_HIDE_TITLE %} checked{% endif %}> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" name="module_hide_title" value="0"{% if not MODULE_HIDE_TITLE %} checked{% endif %}> {{ lang('NO') }}</label>
+			</dd>
+		</dl>
 		{% if loops.permission_setting is defined %}
 		<dl>
 			<dt><label for="permission-setting">{{ lang('MODULE_PERMISSIONS') }}{{ lang('COLON') }}</label><br><span>{{ lang('MODULE_PERMISSIONS_EXP') }}</span></dt>

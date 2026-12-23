@@ -41,4 +41,8 @@ $lang = array_merge($lang, [
 	'ACP_PORTAL_LEADERS_EXP'	=> 'This is where you customize the team block',
 	'PORTAL_LEADERS_EXT'		=> 'Extended Leaders / Team',
 	'PORTAL_LEADERS_EXT_EXP'	=> 'The standard block lists all admins/mods, while the extended block includes all non-hidden groups with a legend.',
+
+	// Version 3.3
+	'PORTAL_LEADERS_GROUPS'					=> 'Select groups',
+	'PORTAL_LEADERS_GROUPS_EXP'				=> 'Shows the members of these groups, whether they are part of the legend or not. Do not select anything to use the setting above.<br>Select/deselect multiple groups by holding <samp>CTRL</samp> and clicking.',
 ]);

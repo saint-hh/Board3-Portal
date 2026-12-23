@@ -33,7 +33,7 @@
 						</ul>
 						{% if not definition.S_POSTBODY_TOP %}<div class="postbody portal-module-postbody">{% endif %}
 							<div class="content">
-								<br>{{ news_row.TEXT }}
+								<br>{% if news_row.U_THUMBNAIL %}<a class="portal-thumbnail" href="{{ news_row.U_VIEW_COMMENTS }}" tabindex="-1" aria-hidden="true"><img src="{{ news_row.U_THUMBNAIL }}" alt="" loading="lazy"></a>{% endif %}{{ news_row.TEXT }}
 							</div>
 					{% if news_row.S_HAS_ATTACHMENTS %}
 						<dl class="attachbox">
@@ -45,7 +45,7 @@
 					{% endif %}
 					<br class="portal-clear">
 					<span class="portal-title-span">{{ lang('TOPIC_VIEWS') }}{{ lang('COLON') }} {{ news_row.TOPIC_VIEWS }} &nbsp;&bull;&nbsp; <a href="{{ news_row.U_VIEW_COMMENTS }}" title="{{ lang('VIEW_COMMENTS') }}">{{ lang('COMMENTS') }}{{ lang('COLON') }} {{ news_row.REPLIES }}</a> &nbsp;&bull;&nbsp; <a href="{{ news_row.U_POST_COMMENT }}">{{ lang('POST_REPLY') }}</a></span>
-					<span class="portal-read-all-link">{{ news_row.OPEN }}<a href="{{ news_row.U_READ_FULL }}">{{ news_row.L_READ_FULL }}</a>{{ news_row.CLOSE }}</span>
+					<span class="portal-read-all-link" data-back="{{ lang('BACK') }}">{{ news_row.OPEN }}<a href="{{ news_row.U_READ_FULL }}">{{ news_row.L_READ_FULL }}</a>{{ news_row.CLOSE }}</span>
 					<div class="back2top">
 						<a href="#top" class="top" title="{{ lang('BACK_TO_TOP') }}">
 							<i class="icon fa-chevron-circle-up fa-fw icon-gray" aria-hidden="true"></i>

@@ -1,0 +1,20 @@
+{{ definition.LR_BLOCK_H_L }}
+	{% if definition.S_BLOCK_ICON %}
+		{% if definition.FA_ENABLED %}
+			<i class="icon b3p-icon fa {{ definition.FA_ICON }}" style="font-size: {{ definition.FA_SIZE }}px;" aria-hidden="true"></i>
+		{% else %}
+			<img src="{{ definition.IMAGE_SRC }}" width="{{ definition.IMAGE_WIDTH }}" height="{{ definition.IMAGE_HEIGHT }}" alt="">
+		{% endif %}
+	{% endif %}
+{{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
+
+	<form action="{{ U_PORTAL_LANGUAGE_SELECT }}" method="get" class="portal-language-select">
+		<label for="portal_language" class="sr-only">{{ lang('PORTAL_LANGUAGE_SELECT') }}</label>
+		<select name="language" id="portal_language">
+			{% for portal_language_select in loops.portal_language_select %}
+			<option value="{{ portal_language_select.ISO }}"{% if portal_language_select.S_SELECTED %} selected{% endif %}>{{ portal_language_select.NAME }}</option>
+			{% endfor %}
+		</select>
+		<input type="submit" class="button2" value="{{ lang('GO') }}">
+	</form>
+{{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

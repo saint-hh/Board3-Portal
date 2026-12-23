@@ -1,6 +1,6 @@
 {% if S_PORTAL_ALL === true %}
 <div id="portal-page-body">
-<div id="portal-body">
+<div id="portal-body"{% if S_LEFT_COLUMN and S_RIGHT_COLUMN %} class="portal-both-columns"{% endif %}{% if S_PORTAL_COLLAPSE %} data-portal-collapse="1" data-lang-collapse="{{ lang('PORTAL_COLLAPSE') }}" data-lang-expand="{{ lang('PORTAL_EXPAND') }}"{% endif %}>
 <div class="portal-body-wrapper">
 	{% INCLUDE 'portal/_block_config.html' %}
 	<div class="portal-body-center" style="margin: {% if S_CONTENT_DIRECTION eq 'rtl' %}0 {% if S_LEFT_COLUMN %}{{ S_PORTAL_LEFT_COLUMN }}px{% else %}-{{ definition.BLOCK_DISTANCE }}{% endif %} 0 {% if S_RIGHT_COLUMN %}{{ S_PORTAL_RIGHT_COLUMN }}px{% else %}-{{ definition.BLOCK_DISTANCE }}{% endif %}{% else %}0 {% if S_RIGHT_COLUMN %}{{ S_PORTAL_RIGHT_COLUMN }}px{% else %}-{{ definition.BLOCK_DISTANCE }}{% endif %} 0 {% if S_LEFT_COLUMN %}{{ S_PORTAL_LEFT_COLUMN }}px{% else %}-{{ definition.BLOCK_DISTANCE }}{% endif %}{% endif %}; padding: 0 {{ definition.BLOCK_DISTANCE }};">

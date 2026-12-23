@@ -89,6 +89,12 @@ class main
 	/** @var bool Portal active flag */
 	protected $portal_active = false;
 
+	/** @var \phpbb\event\dispatcher_interface */
+	protected $dispatcher;
+
+	/** @var \phpbb\request\request_interface */
+	protected $request;
+
 	/**
 	* Constructor
 	* NOTE: The parameters of this method must match in order and type with
@@ -104,6 +110,8 @@ class main
 	* @param string $php_ext PHP file extension
 	* @param string $config_table Board3 config table
 	* @param string $modules_table Board3 modules table
+	* @param \phpbb\event\dispatcher_interface $dispatcher phpBB event dispatcher
+	* @param \phpbb\request\request_interface $request phpBB request
 	*/
 	public function __construct(
 		$portal_columns,
@@ -116,7 +124,9 @@ class main
 		$phpbb_root_path,
 		$php_ext,
 		$config_table,
-		$modules_table
+		$modules_table,
+		$dispatcher,
+		$request
 	)
 	{
 		global $portal_root_path;
@@ -130,6 +140,8 @@ class main
 		$this->path_helper			= $path_helper;
 		$this->phpbb_root_path		= $phpbb_root_path;
 		$this->php_ext				= $php_ext;
+		$this->dispatcher			= $dispatcher;
+		$this->request				= $request;
 
 		$this->includes_path		= $phpbb_root_path . 'ext/board3/portal/includes/';
 		$this->root_path			= $phpbb_root_path . 'ext/board3/portal/';
@@ -175,6 +187,31 @@ class main
 		$this->portal_modules = obtain_portal_modules();
 		$display_online = false;
 
+		$portal_modules = $this->portal_modules;
+		$portal_all = $this->allowed_columns !== 0;
+
+		/**
+		* Modify the list of portal modules before they are loaded
+		*
+		* @event board3.portal.modules_load
+		* @var	array	portal_modules	Database rows of all modules, sorted by their order
+		* @var	bool	portal_all		True if the columns are shown on another page than the portal
+		* @since 3.3.0-b1
+		*/
+		$vars = ['portal_modules', 'portal_all'];
+		extract($this->dispatcher->trigger_event('board3.portal.modules_load', compact($vars)));
+
+		$this->portal_modules = $portal_modules;
+
+		// Only run the requested module if its content is loaded by JavaScript
+		$requested_module = (!$portal_all && $this->request->is_ajax()) ? $this->request->variable('b3p_module', 0) : 0;
+		if ($requested_module)
+		{
+			$this->portal_modules = array_filter($this->portal_modules, function ($row) use ($requested_module) {
+				return $row['module_id'] == $requested_module;
+			});
+		}
+
 		/**
 		* set up column_count array
 		* with this we can hide unneeded parts of the portal
@@ -207,6 +244,9 @@ class main
 			{
 				continue;
 			}
+
+			// Modules without any output must not leave an empty column
+			++$this->module_count[$this->portal_columns->number_to_string($row['module_column'])];
 
 			// Custom Blocks that have been defined in the ACP will return an array instead of just the name of the template file
 			$this->controller_helper->assign_module_vars($row, $template_module);
@@ -267,12 +307,10 @@ class main
 
 		if ($this->is_enabled_side_column($column))
 		{
-			++$this->module_count[$column];
 			$template_module = $module->get_template_side($row['module_id']);
 		}
 		else if (in_array($column, ['top', 'center', 'bottom']))
 		{
-			++$this->module_count[$column];
 			$template_module = $module->get_template_center($row['module_id']);
 		}
 
@@ -312,7 +350,8 @@ class main
 	*/
 	protected function assign_template_vars()
 	{
-		$this->template->assign_vars([
+		$portal_all = $this->allowed_columns !== 0;
+		$template_vars = [
 			'S_PORTAL_LEFT_COLUMN'		=> $this->config['board3_left_column_width'],
 			'S_PORTAL_RIGHT_COLUMN'		=> $this->config['board3_right_column_width'],
 			'S_LEFT_COLUMN'				=> $this->check_module_count('left', $this->config['board3_left_column']),
@@ -323,7 +362,23 @@ class main
 			'S_DISPLAY_PHPBB_MENU'		=> $this->config['board3_phpbb_menu'],
 			'B3P_DISPLAY_JUMPBOX'		=> $this->config['board3_display_jumpbox'],
 			'T_EXT_THEME_PATH'			=> $this->path_helper->get_web_root_path() . ltrim($this->root_path . 'styles/' . $this->user->style['style_path'] . '/theme/', './'),
-		]);
+			'S_PORTAL_COLLAPSE'			=> (bool) $this->config['board3_collapse_modules'],
+			'S_PORTAL_HIDE_NAVBAR'		=> !$portal_all && $this->config['board3_hide_navbar'],
+			'S_PORTAL_SHOW_TIME'		=> (bool) $this->config['board3_show_time'],
+		];
+
+		/**
+		* Modify the general template variables of the portal
+		*
+		* @event board3.portal.assign_template_vars
+		* @var	array	template_vars	Template variables
+		* @var	bool	portal_all		True if the columns are shown on another page than the portal
+		* @since 3.3.0-b1
+		*/
+		$vars = ['template_vars', 'portal_all'];
+		extract($this->dispatcher->trigger_event('board3.portal.assign_template_vars', compact($vars)));
+
+		$this->template->assign_vars($template_vars);
 	}
 
 	/**

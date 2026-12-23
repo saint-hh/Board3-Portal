@@ -40,6 +40,9 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\request\request */
 	protected $request;
 
+	/** @var \phpbb\user */
+	protected $user;
+
 	/** @var string phpBB web root path */
 	protected $root_path;
 
@@ -55,6 +58,7 @@ class listener implements EventSubscriberInterface
 	* @param \phpbb\language\language	$language			Language
 	* @param \phpbb\request\request		$request			Request object
 	* @param string						$php_ext			phpEx
+	* @param \phpbb\user				$user				User object
 	*/
 	public function __construct(
 		\board3\portal\controller\main $board3_controller,
@@ -66,6 +70,7 @@ class listener implements EventSubscriberInterface
 		\phpbb\language\language $language,
 		\phpbb\request\request $request,
 		$php_ext,
+		\phpbb\user $user,
 	)
 	{
 		$this->board3_controller	= $board3_controller;
@@ -77,6 +82,7 @@ class listener implements EventSubscriberInterface
 		$this->language				= $language;
 		$this->php_ext				= $php_ext;
 		$this->request				= $request;
+		$this->user					= $user;
 
 		$this->root_path			= $this->path_helper->get_web_root_path();
 	}
@@ -93,6 +99,8 @@ class listener implements EventSubscriberInterface
 			'core.viewonline_overwrite_location'	=> 'viewonline_page',
 			'core.page_header'						=> 'add_portal_link',
 			'core.permissions'						=> 'load_permissions',
+			'core.ucp_prefs_personal_data'			=> 'ucp_prefs_data',
+			'core.ucp_prefs_personal_update_data'	=> 'ucp_prefs_update',
 		];
 	}
 
@@ -104,7 +112,7 @@ class listener implements EventSubscriberInterface
 	 */
 	public function check_redirect()
 	{
-		if ($this->config['board3_root_redirect'] && $this->request->server('REQUEST_URI', '') == (rtrim($this->config['script_path'], '/') . '/'))
+		if ($this->config['board3_root_redirect'] && !$this->user_hides_portal() && $this->request->server('REQUEST_URI', '') == (rtrim($this->config['script_path'], '/') . '/'))
 		{
 			redirect($this->root_path . ($this->config['enable_mod_rewrite'] ? '' : "app.{$this->php_ext}/") . 'portal');
 		}
@@ -175,7 +183,7 @@ class listener implements EventSubscriberInterface
 	protected function check_portal_all()
 	{
 		// Check if we should show the portal
-		if (isset($this->config['board3_show_all_pages']) && $this->config['board3_show_all_pages'] && !$this->board_disabled())
+		if (isset($this->config['board3_show_all_pages']) && $this->config['board3_show_all_pages'] && !$this->board_disabled() && !$this->user_hides_portal())
 		{
 			$this->display_portal();
 		}
@@ -186,10 +194,70 @@ class listener implements EventSubscriberInterface
 	 */
 	protected function display_portal()
 	{
+		// 0 = left, 1 = right, 2 = both columns
+		$side = (int) $this->config['board3_show_all_side'];
+
 		$this->board3_controller->handle([
-			'left'	=> $this->config['board3_show_all_side'] == false,
-			'right'	=> $this->config['board3_show_all_side'] == true,
+			'left'	=> $side !== 1,
+			'right'	=> $side !== 0,
 		]);
+	}
+
+	/**
+	 * Check whether the user has chosen to see the portal on its own page only
+	 *
+	 * @return bool True if portal should be hidden on other pages, false if not
+	 */
+	protected function user_hides_portal()
+	{
+		return $this->config['board3_user_hide'] && $this->user->data['is_registered'] && !empty($this->user->data['user_b3p_hide']);
+	}
+
+	/**
+	 * Check whether the user is able to choose if the portal is shown on other pages
+	 *
+	 * @return bool True if there is something to choose from, false if not
+	 */
+	protected function can_hide_portal()
+	{
+		return $this->config['board3_user_hide'] && $this->has_portal_access() && ($this->config['board3_show_all_pages'] || $this->config['board3_root_redirect']);
+	}
+
+	/**
+	 * Add portal setting to the personal settings of the user
+	 *
+	 * @param object $event The event object
+	 */
+	public function ucp_prefs_data($event)
+	{
+		if (!$this->can_hide_portal())
+		{
+			return;
+		}
+
+		$this->language->add_lang('portal', 'board3/portal');
+		$event['data'] = array_merge($event['data'], [
+			'user_b3p_hide'	=> $this->request->variable('user_b3p_hide', (bool) $this->user->data['user_b3p_hide']),
+		]);
+		$this->template->assign_vars([
+			'S_B3P_USER_HIDE_OPTION'	=> true,
+			'S_B3P_USER_HIDE'			=> $event['data']['user_b3p_hide'],
+		]);
+	}
+
+	/**
+	 * Save portal setting of the user
+	 *
+	 * @param object $event The event object
+	 */
+	public function ucp_prefs_update($event)
+	{
+		if (isset($event['data']['user_b3p_hide']))
+		{
+			$event['sql_ary'] = array_merge($event['sql_ary'], [
+				'user_b3p_hide'	=> (int) $event['data']['user_b3p_hide'],
+			]);
+		}
 	}
 
 	/**

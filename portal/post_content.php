@@ -1,0 +1,232 @@
+<?php
+/**
+*
+* @package Board3 Portal v3.3
+* @copyright (c) 2026 Board3 Group ( www.board3.de )
+* @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
+*
+*/
+
+namespace board3\portal\portal;
+
+/**
+* Extracts images and excerpts from posts
+*/
+class post_content
+{
+	/** @var \phpbb\auth\auth */
+	protected $auth;
+
+	/** @var \phpbb\config\config */
+	protected $config;
+
+	/** @var \phpbb\db\driver\driver_interface */
+	protected $db;
+
+	/** @var \phpbb\textformatter\utils_interface */
+	protected $text_formatter_utils;
+
+	/** @var \phpbb\user */
+	protected $user;
+
+	/** @var string phpBB root path */
+	protected $phpbb_root_path;
+
+	/** @var string PHP file extension */
+	protected $php_ext;
+
+	/**
+	* Constructor
+	*
+	* @param \phpbb\auth\auth						$auth					phpBB auth object
+	* @param \phpbb\config\config					$config					phpBB config
+	* @param \phpbb\db\driver\driver_interface		$db						Database driver
+	* @param \phpbb\textformatter\utils_interface	$text_formatter_utils	Text formatter utilities
+	* @param \phpbb\user							$user					phpBB user object
+	* @param string									$phpbb_root_path		phpBB root path
+	* @param string									$php_ext				PHP file extension
+	*/
+	public function __construct($auth, $config, $db, $text_formatter_utils, $user, $phpbb_root_path, $php_ext)
+	{
+		$this->auth = $auth;
+		$this->config = $config;
+		$this->db = $db;
+		$this->text_formatter_utils = $text_formatter_utils;
+		$this->user = $user;
+		$this->phpbb_root_path = $phpbb_root_path;
+		$this->php_ext = $php_ext;
+	}
+
+	/**
+	* Check whether the user may see attachments of a forum
+	*
+	* @param int $forum_id Forum ID
+	*
+	* @return bool True if the user may see attachments, false if not
+	*/
+	public function can_view_attachments($forum_id)
+	{
+		return $this->config['allow_attachments'] && $this->auth->acl_get('u_download') && $this->auth->acl_get('f_download', $forum_id);
+	}
+
+	/**
+	* Get the URL of the first image of a post. Attached images are preferred.
+	*
+	* @param array	$row		Database row of the post
+	* @param array	$attachments	Attachments of the post, if they have already been read
+	* @param bool	$thumbnail	Whether the thumbnail of an attachment is sufficient
+	*
+	* @return string URL of the image (HTML escaped) or an empty string
+	*/
+	public function get_first_image($row, $attachments = null, $thumbnail = true)
+	{
+		if (!$this->user->optionget('viewimg'))
+		{
+			return '';
+		}
+
+		if ($row['post_attachment'] && $this->can_view_attachments($row['forum_id']))
+		{
+			$attachments = ($attachments === null) ? $this->get_attachments((int) $row['post_id']) : $attachments;
+			$images = array_filter($attachments, [$this, 'is_image']);
+
+			if (!empty($images))
+			{
+				// The first uploaded image has got the lowest ID
+				$image_ids = array_map('intval', array_column($images, 'attach_id'));
+				array_multisort($image_ids, SORT_NUMERIC, $images);
+
+				return $this->get_attachment_url($images[0], $thumbnail);
+			}
+		}
+
+		return $this->get_first_bbcode_image($row);
+	}
+
+	/**
+	* Check whether an attachment is an image that browsers are able to display
+	*
+	* @param array $attachment Attachment data
+	*
+	* @return bool True if attachment is an image, false if not
+	*/
+	public function is_image($attachment)
+	{
+		return strpos($attachment['mimetype'], 'image/') === 0 && in_array(strtolower($attachment['extension']), ['gif', 'jpg', 'jpeg', 'png', 'webp']);
+	}
+
+	/**
+	* Get URL of an attached image
+	*
+	* @param array	$attachment	Attachment data
+	* @param bool	$thumbnail	Whether the thumbnail should be used if there is one
+	*
+	* @return string URL of the image
+	*/
+	public function get_attachment_url($attachment, $thumbnail = true)
+	{
+		$params = 'id=' . (int) $attachment['attach_id'] . (($thumbnail && $attachment['thumbnail']) ? '&amp;t=1' : '&amp;mode=view');
+
+		return append_sid("{$this->phpbb_root_path}download/file.{$this->php_ext}", $params);
+	}
+
+	/**
+	* Get a plain text excerpt of a post
+	*
+	* @param array	$row	Database row of the post
+	* @param int	$length	Maximum length of the text
+	*
+	* @return string HTML escaped text
+	*/
+	public function get_excerpt($row, $length)
+	{
+		if ($length < 1)
+		{
+			return '';
+		}
+
+		// Quotes, code and attachments are of no use without their context
+		if (preg_match('#^<[rt][ >]#', $row['post_text']))
+		{
+			foreach (['quote', 'code', 'attachment'] as $bbcode)
+			{
+				$row['post_text'] = $this->text_formatter_utils->remove_bbcode($row['post_text'], $bbcode);
+			}
+		}
+
+		// Use the rendered text, extensions might hide parts of it from the user
+		$text = preg_replace('#<(script|style)\b.*?</\1>#is', '', $this->render($row));
+		$text = strip_tags(preg_replace('#<(?:br|/p|/div|/li|/dd|/dt|/h\d)\b[^>]*>#i', ' ', $text));
+		$text = trim(preg_replace('#\s+#u', ' ', html_entity_decode($text, ENT_QUOTES, 'UTF-8')));
+
+		if (utf8_strlen($text) > $length)
+		{
+			$text = rtrim(utf8_substr($text, 0, $length)) . '…';
+		}
+
+		return utf8_htmlspecialchars($text);
+	}
+
+	/**
+	* Get attachments of a post
+	*
+	* @param int $post_id Post ID
+	*
+	* @return array Attachments
+	*/
+	protected function get_attachments($post_id)
+	{
+		$sql = 'SELECT attach_id, mimetype, extension, thumbnail
+			FROM ' . ATTACHMENTS_TABLE . '
+			WHERE post_msg_id = ' . (int) $post_id . '
+				AND in_message = 0
+				AND is_orphan = 0';
+		$result = $this->db->sql_query($sql);
+		$attachments = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		return $attachments;
+	}
+
+	/**
+	* Get the URL of the first image that was added by BBCode
+	*
+	* @param array $row Database row of the post
+	*
+	* @return string URL of the image (HTML escaped) or an empty string
+	*/
+	protected function get_first_bbcode_image($row)
+	{
+		// Do not render posts without images
+		if (stripos($row['post_text'], '[img') === false)
+		{
+			return '';
+		}
+
+		// Use the rendered text, extensions might hide parts of it from the user
+		preg_match_all('#<img\b[^>]*>#i', $this->render($row), $images);
+		foreach ($images[0] as $image)
+		{
+			if (strpos($image, 'postimage') !== false && preg_match('#\bsrc="(https?://[^"]+)"#i', $image, $match))
+			{
+				return utf8_htmlspecialchars(html_entity_decode($match[1], ENT_QUOTES, 'UTF-8'));
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	* Render text of a post
+	*
+	* @param array $row Database row of the post
+	*
+	* @return string HTML code
+	*/
+	protected function render($row)
+	{
+		$flags = ($row['enable_bbcode'] ? OPTION_FLAG_BBCODE : 0) + ($row['enable_smilies'] ? OPTION_FLAG_SMILIES : 0) + ($row['enable_magic_url'] ? OPTION_FLAG_LINKS : 0);
+
+		return generate_text_for_display($row['post_text'], $row['bbcode_uid'], $row['bbcode_bitfield'], $flags);
+	}
+}

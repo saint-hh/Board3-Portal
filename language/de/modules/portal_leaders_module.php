@@ -42,4 +42,8 @@ $lang = array_merge($lang, [
 	'ACP_PORTAL_LEADERS_EXP'	=> 'Hier kannst Du den Team-Block anpassen',
 	'PORTAL_LEADERS_EXT'		=> 'Erweiterter Team-Block',
 	'PORTAL_LEADERS_EXT_EXP'	=> 'Der standard Block listet alle Admins und Moderatoren auf, der erweiterte Team-Block listet zusätzlich alle nicht-versteckten Gruppen inklusive Legende auf.',
+
+	// Version 3.3
+	'PORTAL_LEADERS_GROUPS'					=> 'Eigene Auswahl der Gruppen',
+	'PORTAL_LEADERS_GROUPS_EXP'				=> 'Zeigt die Mitglieder dieser Gruppen an, egal ob sie in der Legende stehen. Nichts auswählen, um die Einstellung darüber zu verwenden.<br>Wähle mehrere Gruppen aus/ab, indem du beim Klicken die <samp>Strg</samp>-Taste drückst.',
 ]);

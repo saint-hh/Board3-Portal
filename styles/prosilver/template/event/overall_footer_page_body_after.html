@@ -15,7 +15,9 @@
 			{% DEFINE FA_ICON = ''~ modules_left.FA_ICON ~'' %}
 			{% DEFINE FA_SIZE = ''~ modules_left.FA_SIZE ~'' %}
 			{% DEFINE FA_ENABLED = ''~ modules_left.FA_ENABLED ~'' %}
-			{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+			<div class="portal-module{% if modules_left.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ modules_left.MODULE_ID }}">
+				{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+			</div>
 		{% endfor %}
 	</div>
 	{% endif %}
@@ -35,7 +37,9 @@
 			{% DEFINE FA_SIZE = ''~ modules_right.FA_SIZE ~'' %}
 			{% DEFINE FA_ENABLED = ''~ modules_right.FA_ENABLED ~'' %}
 			{% DEFINE MODULE_ID = ''~ modules_right.MODULE_ID ~'' %}
-			{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+			<div class="portal-module{% if modules_right.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ modules_right.MODULE_ID }}">
+				{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+			</div>
 			{% endfor %}
 		</div>
 	{% endif %}
@@ -43,4 +47,5 @@
 	<br class="portal-clear">
 	</div>
 </div>
+{% INCLUDEJS '@board3_portal/portal/assets/portal_modules.js' %}
 {% endif %}

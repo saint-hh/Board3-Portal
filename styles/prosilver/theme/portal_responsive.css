@@ -161,6 +161,7 @@
 	#portal-body > .portal-clear,
 	#portal-left > .portal-clear,
 	#portal-center > .portal-clear,
+	.portal-module > .portal-clear,
 	#portal-login-box .portal-clear {
 		display: none !important;
 	}
