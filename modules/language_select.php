@@ -14,6 +14,9 @@ namespace board3\portal\modules;
 */
 class language_select extends module_base
 {
+	/** @var int Time in seconds for which the results of queries are cached */
+	const CACHE_TIME = 600;
+
 	/**
 	* Allowed columns: Just sum up your options (Exp: left + right = 10)
 	* top		1
@@ -88,7 +91,7 @@ class language_select extends module_base
 		$sql = 'SELECT lang_iso, lang_local_name
 			FROM ' . LANG_TABLE . '
 			ORDER BY lang_local_name ASC';
-		$result = $this->db->sql_query($sql, 600);
+		$result = $this->db->sql_query($sql, self::CACHE_TIME);
 		$languages = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 

@@ -2,6 +2,15 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour.
 
+## 3.3.0-b4
+
+### Changed
+- Carousel and random images need fewer database queries, the attachments of all topics are read at once
+- Hiding the navigation bar uses a CSS file instead of inline CSS
+
+### Fixed
+- The module "Random member" caused an SQL error on the whole portal page with SQLite
+
 ## 3.3.0-b3
 
 ### Added

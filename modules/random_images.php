@@ -14,6 +14,12 @@ namespace board3\portal\modules;
 */
 class random_images extends module_base
 {
+	/** @var int Only the latest images are used */
+	const MAX_IMAGES = 1000;
+
+	/** @var int Time in seconds for which the results of queries are cached */
+	const CACHE_TIME = 600;
+
 	/**
 	* Allowed columns: Just sum up your options (Exp: left + right = 10)
 	* top		1
@@ -147,8 +153,15 @@ class random_images extends module_base
 			return $template_file;
 		}
 
-		$sql_from = ATTACHMENTS_TABLE . ' a, ' . POSTS_TABLE . ' p, ' . TOPICS_TABLE . ' t
-			WHERE ' . $forum_sql . '
+		// Selecting random rows by the database would be too slow for large boards
+		$sql_array = [
+			'SELECT'	=> 'a.attach_id',
+			'FROM'		=> [
+				ATTACHMENTS_TABLE	=> 'a',
+				POSTS_TABLE			=> 'p',
+				TOPICS_TABLE		=> 't',
+			],
+			'WHERE'		=> $forum_sql . '
 				AND a.in_message = 0
 				AND a.is_orphan = 0
 				AND ' . $this->db->sql_in_set('a.extension', ['gif', 'jpg', 'jpeg', 'png', 'webp']) . '
@@ -156,41 +169,44 @@ class random_images extends module_base
 				AND p.post_id = a.post_msg_id
 				AND p.post_visibility = ' . ITEM_APPROVED . '
 				AND t.topic_id = p.topic_id
-				AND t.topic_visibility = ' . ITEM_APPROVED;
-
-		$sql = 'SELECT COUNT(a.attach_id) AS num_images
-			FROM ' . $sql_from;
-		$result = $this->db->sql_query($sql, 600);
-		$total = (int) $this->db->sql_fetchfield('num_images');
+				AND t.topic_visibility = ' . ITEM_APPROVED,
+			'ORDER_BY'	=> 'a.attach_id DESC',
+		];
+		$result = $this->db->sql_query_limit($this->db->sql_build_query('SELECT', $sql_array), self::MAX_IMAGES, 0, self::CACHE_TIME);
+		$attach_ids = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'attach_id'));
 		$this->db->sql_freeresult($result);
 
-		$number = min($total, max(1, (int) $this->config['board3_random_images_number_' . $module_id]));
-		if ($number < 1)
+		if (empty($attach_ids))
 		{
 			return $template_file;
 		}
 
-		// Reading single rows at random positions is a lot faster than sorting all images randomly
-		$positions = [];
-		while (sizeof($positions) < $number)
-		{
-			$positions[random_int(0, $total - 1)] = true;
-		}
+		shuffle($attach_ids);
+		$attach_ids = array_slice($attach_ids, 0, max(1, (int) $this->config['board3_random_images_number_' . $module_id]));
 
-		foreach (array_keys($positions) as $position)
-		{
-			$sql = 'SELECT a.attach_id, a.thumbnail, a.real_filename, p.post_id, t.topic_title
-				FROM ' . $sql_from . '
-				ORDER BY a.attach_id ASC';
-			$result = $this->db->sql_query_limit($sql, 1, $position);
-			$row = $this->db->sql_fetchrow($result);
-			$this->db->sql_freeresult($result);
+		$sql_array = [
+			'SELECT'	=> 'a.attach_id, a.thumbnail, p.post_id, t.topic_title',
+			'FROM'		=> [
+				ATTACHMENTS_TABLE	=> 'a',
+				POSTS_TABLE			=> 'p',
+				TOPICS_TABLE		=> 't',
+			],
+			'WHERE'		=> $this->db->sql_in_set('a.attach_id', $attach_ids) . '
+				AND p.post_id = a.post_msg_id
+				AND t.topic_id = p.topic_id',
+		];
+		$result = $this->db->sql_query($this->db->sql_build_query('SELECT', $sql_array));
+		$images = array_column($this->db->sql_fetchrowset($result), null, 'attach_id');
+		$this->db->sql_freeresult($result);
 
-			if (!$row)
+		foreach ($attach_ids as $attach_id)
+		{
+			if (!isset($images[$attach_id]))
 			{
 				continue;
 			}
 
+			$row = $images[$attach_id];
 			$this->template->assign_block_vars('portal_random_images.image', [
 				'U_IMAGE'	=> $this->post_content->get_attachment_url($row),
 				'U_POST'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'p=' . (int) $row['post_id']) . '#p' . (int) $row['post_id'],

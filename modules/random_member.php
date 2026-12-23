@@ -90,36 +90,28 @@ class random_member extends module_base
 	*/
 	public function get_template_side($module_id)
 	{
-		switch ($this->db->get_sql_layer())
+		$sql_where = $this->db->sql_in_set('user_type', [USER_IGNORE, USER_INACTIVE], true);
+
+		$sql = 'SELECT COUNT(user_id) AS total_users
+			FROM ' . USERS_TABLE . '
+			WHERE ' . $sql_where;
+		$result = $this->db->sql_query($sql);
+		$total_users = (int) $this->db->sql_fetchfield('total_users');
+		$this->db->sql_freeresult($result);
+
+		if (!$total_users)
 		{
-			case 'postgres':
-			$sql = 'SELECT *
-				FROM ' . USERS_TABLE . '
-				WHERE user_type <> ' . USER_IGNORE . '
-				AND user_type <> ' . USER_INACTIVE . '
-				ORDER BY RANDOM()';
-			break;
-
-			case 'mssql':
-			case 'mssql_odbc':
-			$sql = 'SELECT *
-				FROM ' . USERS_TABLE . '
-				WHERE user_type <> ' . USER_IGNORE . '
-				AND user_type <> ' . USER_INACTIVE . '
-				ORDER BY NEWID()';
-			break;
-
-			default:
-			$sql = 'SELECT *
-				FROM ' . USERS_TABLE . '
-				WHERE user_type <> ' . USER_IGNORE . '
-				AND user_type <> ' . USER_INACTIVE . '
-				ORDER BY RAND()';
-			break;
+			return 'random_member_side.html';
 		}
 
-		$result = $this->db->sql_query_limit($sql, 1);
+		// Sorting by random values is different for each database and slow for large boards
+		$sql = 'SELECT *
+			FROM ' . USERS_TABLE . '
+			WHERE ' . $sql_where . '
+			ORDER BY user_id';
+		$result = $this->db->sql_query_limit($sql, 1, mt_rand(0, $total_users - 1));
 		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
 
 		if (!function_exists('phpbb_get_user_rank'))
 		{
@@ -147,7 +139,6 @@ class random_member extends module_base
 			'AVATAR_IMG'		=> $avatar_img,
 			'JOINED'			=> $this->user->format_date($row['user_regdate']),
 		]);
-		$this->db->sql_freeresult($result);
 
 		return 'random_member_side.html';
 	}

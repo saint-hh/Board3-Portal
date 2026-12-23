@@ -14,6 +14,12 @@ namespace board3\portal\modules;
 */
 class topposters extends module_base
 {
+	/** @var int Time in seconds for which the results of queries are cached */
+	const CACHE_TIME = 600;
+
+	/** @var int Seconds of a day */
+	const SECONDS_PER_DAY = 86400;
+
 	/**
 	* Allowed columns: Just sum up your options (Exp: left + right = 10)
 	* top		1
@@ -92,7 +98,7 @@ class topposters extends module_base
 		if ($days > 0)
 		{
 			// Start at midnight, otherwise the query would never be cached
-			$start_time = (int) (floor(time() / 86400) - $days) * 86400;
+			$start_time = (int) (floor(time() / self::SECONDS_PER_DAY) - $days) * self::SECONDS_PER_DAY;
 
 			$sql = 'SELECT u.user_id, u.username, u.user_colour, COUNT(p.post_id) AS user_posts
 				FROM ' . POSTS_TABLE . ' p, ' . USERS_TABLE . ' u
@@ -113,7 +119,7 @@ class topposters extends module_base
 					AND username <> ''
 				ORDER BY user_posts DESC";
 		}
-		$result = $this->db->sql_query_limit($sql, $this->config['board3_topposters_' . $module_id], 0, 600);
+		$result = $this->db->sql_query_limit($sql, $this->config['board3_topposters_' . $module_id], 0, self::CACHE_TIME);
 
 		while (($row = $this->db->sql_fetchrow($result)))
 		{

@@ -14,6 +14,15 @@ namespace board3\portal\modules;
 */
 class carousel extends module_base
 {
+	/** @var int Time in seconds for which the results of queries are cached */
+	const CACHE_TIME = 60;
+
+	/** @var int Minimum height in pixels */
+	const MIN_HEIGHT = 100;
+
+	/** @var int Number of topics to look at for each image, not every topic has got one */
+	const SEARCH_FACTOR = 5;
+
 	/**
 	* Allowed columns: Just sum up your options (Exp: left + right = 10)
 	* top		1
@@ -105,7 +114,7 @@ class carousel extends module_base
 		$this->template->assign_block_vars('portal_carousel', [
 			'MODULE_ID'		=> $module_id,
 			'INTERVAL'		=> (int) $this->config['board3_carousel_interval_' . $module_id],
-			'HEIGHT'		=> max(100, (int) $this->config['board3_carousel_height_' . $module_id]),
+			'HEIGHT'		=> max(self::MIN_HEIGHT, (int) $this->config['board3_carousel_height_' . $module_id]),
 		]);
 
 		$forum_sql = $this->modules_helper->get_forum_sql(
@@ -153,12 +162,21 @@ class carousel extends module_base
 		];
 
 		// Some posts might not have any usable image, therefore look at a few more topics
-		$result = $this->db->sql_query_limit($this->db->sql_build_query('SELECT', $sql_array), ($images_only) ? $number * 5 : $number, 0, 60);
+		$result = $this->db->sql_query_limit($this->db->sql_build_query('SELECT', $sql_array), ($images_only) ? $number * self::SEARCH_FACTOR : $number, 0, self::CACHE_TIME);
+		$rows = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		$attachments = $this->post_content->get_attachments($rows);
 		$count = 0;
 
-		while (($row = $this->db->sql_fetchrow($result)) && $count < $number)
+		foreach ($rows as $row)
 		{
-			$image = $this->post_content->get_first_image($row, null, false);
+			if ($count >= $number)
+			{
+				break;
+			}
+
+			$image = $this->post_content->get_first_image($row, $attachments[$row['post_id']] ?? [], false);
 			if ($image === '' && $images_only)
 			{
 				continue;
@@ -175,7 +193,6 @@ class carousel extends module_base
 			]);
 			++$count;
 		}
-		$this->db->sql_freeresult($result);
 
 		return 'carousel_center.html';
 	}

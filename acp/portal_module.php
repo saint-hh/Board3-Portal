@@ -296,7 +296,7 @@ class portal_module
 						'module_group_ids'		=> $module_permission,
 						'module_status'			=> $this->request->variable('module_status', self::B3_MODULE_ENABLED),
 						'module_hide_title'		=> (int) $this->request->variable('module_hide_title', false),
-						'module_group_mode'		=> max(0, min(2, $this->request->variable('module_group_mode', 0))),
+						'module_group_mode'		=> max(\board3\portal\controller\helper::GROUP_MODE_DEFAULT, min(\board3\portal\controller\helper::GROUP_MODE_EXCLUDE, $this->request->variable('module_group_mode', 0))),
 					];
 
 					if (!(isset($this->c_class->hide_name) && $this->c_class->hide_name == true))
@@ -504,7 +504,7 @@ class portal_module
 							'module_image_width'	=> 16,
 							'module_status'			=> self::B3_MODULE_ENABLED,
 							'module_fa_icon'		=> $this->c_class->fa_icon ?? '',
-							'module_group_mode'		=> 1,
+							'module_group_mode'		=> \board3\portal\controller\helper::GROUP_MODE_ANY,
 						];
 						$sql = 'INSERT INTO ' . PORTAL_MODULES_TABLE . ' ' . $this->db->sql_build_array('INSERT', $sql_ary);
 						$this->db->sql_query($sql);

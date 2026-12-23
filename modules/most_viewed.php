@@ -14,6 +14,12 @@ namespace board3\portal\modules;
 */
 class most_viewed extends module_base
 {
+	/** @var int Time in seconds for which the results of queries are cached */
+	const CACHE_TIME = 600;
+
+	/** @var int Seconds of a day */
+	const SECONDS_PER_DAY = 86400;
+
 	/**
 	* Allowed columns: Just sum up your options (Exp: left + right = 10)
 	* top		1
@@ -133,7 +139,7 @@ class most_viewed extends module_base
 		$days = (int) $this->config['board3_most_viewed_days_' . $module_id];
 
 		// Start at midnight, otherwise the query would never be cached
-		$start_time = ($days > 0) ? (int) (floor(time() / 86400) - $days) * 86400 : 0;
+		$start_time = ($days > 0) ? (int) (floor(time() / self::SECONDS_PER_DAY) - $days) * self::SECONDS_PER_DAY : 0;
 
 		$sql = 'SELECT topic_id, forum_id, topic_title, topic_views
 			FROM ' . TOPICS_TABLE . '
@@ -143,7 +149,7 @@ class most_viewed extends module_base
 				AND topic_views > 0
 				AND topic_time >= ' . (int) $start_time . '
 			ORDER BY topic_views DESC, topic_id DESC';
-		$result = $this->db->sql_query_limit($sql, max(1, (int) $this->config['board3_most_viewed_number_' . $module_id]), 0, 600);
+		$result = $this->db->sql_query_limit($sql, max(1, (int) $this->config['board3_most_viewed_number_' . $module_id]), 0, self::CACHE_TIME);
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$full_title = censor_text($row['topic_title']);

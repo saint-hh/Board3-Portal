@@ -73,12 +73,12 @@ class post_content
 	* Get the URL of the first image of a post. Attached images are preferred.
 	*
 	* @param array	$row		Database row of the post
-	* @param array	$attachments	Attachments of the post, if they have already been read
+	* @param array	$attachments	Attachments of the post
 	* @param bool	$thumbnail	Whether the thumbnail of an attachment is sufficient
 	*
 	* @return string URL of the image (HTML escaped) or an empty string
 	*/
-	public function get_first_image($row, $attachments = null, $thumbnail = true)
+	public function get_first_image($row, $attachments, $thumbnail = true)
 	{
 		if (!$this->user->optionget('viewimg'))
 		{
@@ -87,7 +87,6 @@ class post_content
 
 		if ($row['post_attachment'] && $this->can_view_attachments($row['forum_id']))
 		{
-			$attachments = ($attachments === null) ? $this->get_attachments((int) $row['post_id']) : $attachments;
 			$images = array_filter($attachments, [$this, 'is_image']);
 
 			if (!empty($images))
@@ -168,21 +167,38 @@ class post_content
 	}
 
 	/**
-	* Get attachments of a post
+	* Get attachments of posts
 	*
-	* @param int $post_id Post ID
+	* @param array $rows Database rows of the posts
 	*
-	* @return array Attachments
+	* @return array Attachments grouped by post ID
 	*/
-	protected function get_attachments($post_id)
+	public function get_attachments($rows)
 	{
-		$sql = 'SELECT attach_id, mimetype, extension, thumbnail
+		$post_ids = $attachments = [];
+		foreach ($rows as $row)
+		{
+			if ($row['post_attachment'] && $this->can_view_attachments($row['forum_id']))
+			{
+				$post_ids[] = (int) $row['post_id'];
+			}
+		}
+
+		if (empty($post_ids))
+		{
+			return [];
+		}
+
+		$sql = 'SELECT attach_id, post_msg_id, mimetype, extension, thumbnail
 			FROM ' . ATTACHMENTS_TABLE . '
-			WHERE post_msg_id = ' . (int) $post_id . '
+			WHERE ' . $this->db->sql_in_set('post_msg_id', $post_ids) . '
 				AND in_message = 0
 				AND is_orphan = 0';
 		$result = $this->db->sql_query($sql);
-		$attachments = $this->db->sql_fetchrowset($result);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$attachments[$row['post_msg_id']][] = $row;
+		}
 		$this->db->sql_freeresult($result);
 
 		return $attachments;

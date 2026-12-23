@@ -1,0 +1,5 @@
+/* only included on the portal page if the navigation bar has been disabled in the ACP */
+
+#page-header .navbar {
+	display: none;
+}

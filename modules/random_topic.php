@@ -14,6 +14,9 @@ namespace board3\portal\modules;
 */
 class random_topic extends module_base
 {
+	/** @var int Time in seconds for which the results of queries are cached */
+	const CACHE_TIME = 600;
+
 	/**
 	* Allowed columns: Just sum up your options (Exp: left + right = 10)
 	* top		1
@@ -151,7 +154,7 @@ class random_topic extends module_base
 
 		$sql = 'SELECT COUNT(p.post_id) AS num_posts
 			FROM ' . $sql_from;
-		$result = $this->db->sql_query($sql, 600);
+		$result = $this->db->sql_query($sql, self::CACHE_TIME);
 		$total = (int) $this->db->sql_fetchfield('num_posts');
 		$this->db->sql_freeresult($result);
 
