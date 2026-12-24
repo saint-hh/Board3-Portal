@@ -438,22 +438,17 @@ function initImage(image) {
 }
 
 /**
- * Stay on the current page after changing the language
+ * Change the language as soon as it has been selected and stay on the current page
  */
 function initLanguageSelect(form) {
-	function submit(event) {
+	form.elements.language.addEventListener('change', function() {
 		var url = new URL(window.location.href);
-		if (event) {
-			event.preventDefault();
-		}
 		url.searchParams.set('language', form.elements.language.value);
 		if (form.elements.portal_language_hash) {
 			url.searchParams.set('portal_language_hash', form.elements.portal_language_hash.value);
 		}
 		window.location.href = url.href;
-	}
-
-	form.addEventListener('submit', submit);
+	});
 }
 
 each(document, '.portal-module', initCollapse);

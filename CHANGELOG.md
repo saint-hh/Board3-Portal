@@ -2,6 +2,11 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour.
 
+## 3.3.0-b7
+
+### Changed
+- The language selection is applied immediately, the button is only shown without JavaScript (idea by Kirk)
+
 ## 3.3.0-b5
 
 ### Changed
