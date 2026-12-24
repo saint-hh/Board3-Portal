@@ -22,6 +22,34 @@ services:
             - '@dispatcher'
             - '@request'
 
+    board3.portal.feed:
+        class: board3\portal\controller\feed
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@dbal.conn'
+            - '@language'
+            - '@board3.portal.controller_helper'
+            - '@board3.portal.modules_helper'
+            - '@board3.portal.post_content'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    board3.portal.app:
+        class: board3\portal\controller\app
+        arguments:
+            - '@config'
+            - '@controller.helper'
+            - '@ext.manager'
+            - '@path_helper'
+            - '@request'
+            - '@user'
+            - '%core.root_path%'
+
     board3.portal.controller_helper:
         class: board3\portal\controller\helper
         arguments:
@@ -101,6 +129,7 @@ services:
             - '%core.php_ext%'
             - '@user'
             - '@dbal.conn'
+            - '@board3.portal.app'
         tags:
             - { name: event.listener }
 

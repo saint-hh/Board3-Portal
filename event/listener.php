@@ -53,6 +53,9 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
+	/** @var \board3\portal\controller\app */
+	protected $app;
+
 	/** @var string phpBB web root path */
 	protected $root_path;
 
@@ -70,6 +73,7 @@ class listener implements EventSubscriberInterface
 	* @param string						$php_ext			phpEx
 	* @param \phpbb\user				$user				User object
 	* @param \phpbb\db\driver\driver_interface	$db		Database driver
+	* @param \board3\portal\controller\app	$app			Data of the web app
 	*/
 	public function __construct(
 		\board3\portal\controller\main $board3_controller,
@@ -83,6 +87,7 @@ class listener implements EventSubscriberInterface
 		$php_ext,
 		\phpbb\user $user,
 		\phpbb\db\driver\driver_interface $db,
+		\board3\portal\controller\app $app,
 	)
 	{
 		$this->board3_controller	= $board3_controller;
@@ -96,6 +101,7 @@ class listener implements EventSubscriberInterface
 		$this->request				= $request;
 		$this->user					= $user;
 		$this->db					= $db;
+		$this->app					= $app;
 
 		$this->root_path			= $this->path_helper->get_web_root_path();
 	}
@@ -261,7 +267,8 @@ class listener implements EventSubscriberInterface
 			$event['display_online_list'] = true;
 		}
 
-		if (strpos($this->controller_helper->get_current_url(), '/portal') === false)
+		// The other pages of the portal are handled like the pages of the board
+		if (!preg_match('#/portal/?(?:\?|$)#', $this->controller_helper->get_current_url()))
 		{
 			$portal_link = $this->controller_helper->route('board3_portal_controller');
 			$this->check_portal_all();
@@ -274,6 +281,28 @@ class listener implements EventSubscriberInterface
 		$this->template->assign_vars([
 			'U_PORTAL'	=> $portal_link,
 		]);
+		$this->add_mobile_functions();
+	}
+
+	/**
+	 * Assign the variables of the functions for phones
+	 */
+	protected function add_mobile_functions()
+	{
+		if ($this->board_disabled())
+		{
+			return;
+		}
+
+		$this->template->assign_vars([
+			'S_PORTAL_BAR'			=> $this->config['board3_mobile_menu'] && $this->config['board3_mobile_bar'],
+			'S_PORTAL_RESUME'		=> (bool) $this->config['board3_resume'],
+			'S_PORTAL_VIEWTOPIC'	=> ($this->user->page['page_name'] ?? '') === 'viewtopic.' . $this->php_ext,
+			'PORTAL_USER_ID'		=> (int) $this->user->data['user_id'],
+			'U_PORTAL_FEED'			=> $this->controller_helper->route('board3_portal_feed_controller'),
+			'U_PORTAL_COUNT'		=> $this->user->data['is_registered'] ? $this->controller_helper->route('board3_portal_count_controller') : '',
+		]);
+		$this->app->assign_vars($this->template);
 	}
 
 	/**

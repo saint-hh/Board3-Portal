@@ -237,6 +237,29 @@ class modules_helper
 	}
 
 	/**
+	 * Display radio buttons for the layout on small screens
+	 *
+	 * @param int $value Selected value
+	 * @param string $key Key of config variable
+	 *
+	 * @return string
+	 */
+	public function display_mobile_layout($value, $key)
+	{
+		return h_radio($key, [1 => 'PORTAL_MOBILE_COMPACT', 0 => 'PORTAL_MOBILE_CLASSIC'], $value, $key);
+	}
+
+	/**
+	 * Store the layout on small screens
+	 *
+	 * @param string $key Config key
+	 */
+	public function store_mobile_layout($key)
+	{
+		$this->config->set($key, $this->request->variable($key, 0) ? 1 : 0);
+	}
+
+	/**
 	* Get SQL condition for the forums that were selected for a module.
 	* Forums the user is not allowed to read are always left out.
 	*

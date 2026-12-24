@@ -1,0 +1,14 @@
+{# One module of the portal. The template files of the modules use the values of definition. #}
+{% DEFINE TEMPLATE_FILE = ''~ portal_module.TEMPLATE_FILE ~'' %}
+{% DEFINE IMAGE_SRC = ''~ portal_module.IMAGE_SRC ~'' %}
+{% DEFINE IMAGE_WIDTH = ''~ portal_module.IMAGE_WIDTH ~'' %}
+{% DEFINE IMAGE_HEIGHT = ''~ portal_module.IMAGE_HEIGHT ~'' %}
+{% DEFINE CUSTOM_CODE = ''~ portal_module.CODE ~'' %}
+{% DEFINE TITLE = ''~ portal_module.TITLE ~'' %}
+{% DEFINE MODULE_ID = ''~ portal_module.MODULE_ID ~'' %}
+{% DEFINE FA_ICON = ''~ portal_module.FA_ICON ~'' %}
+{% DEFINE FA_SIZE = ''~ portal_module.FA_SIZE ~'' %}
+{% DEFINE FA_ENABLED = ''~ portal_module.FA_ENABLED ~'' %}
+<div class="portal-module{% if portal_module.S_HIDE_TITLE %} portal-module-no-title{% endif %}{{ portal_module.MOBILE_CLASS }}" data-module-id="{{ portal_module.MODULE_ID }}" data-title="{{ portal_module.TITLE|striptags|e('html_attr') }}">
+	{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
+</div>

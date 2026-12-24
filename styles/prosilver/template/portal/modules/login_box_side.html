@@ -1,4 +1,5 @@
-{% if not S_IS_BOT %}
+{# phpBB already shows a login form on its login page #}
+{% if not S_IS_BOT and not PASSWORD_CREDENTIAL %}
 	<form action="{{ S_LOGIN_ACTION }}" method="post" id="portal-login-box">
 		<div>
 			{{ definition.LR_BLOCK_H_L }}
@@ -14,9 +15,9 @@
 				</a>
 			{{ definition.LR_BLOCK_H_R }}
 			<span class="genmed">{{ lang('USERNAME') }}{{ lang('COLON') }}</span><br>
-			<input type="text" tabindex="-1" name="username" id="username" value="" class="inputbox autowidth"><br><br> 
+			<input type="text" tabindex="-1" name="username" id="username" value="" class="inputbox autowidth"><br><br>
 			<span class="genmed">{{ lang('PASSWORD') }}{{ lang('COLON') }}</span><br>
-			<input type="password" tabindex="0" id="password" name="password" class="inputbox autowidth"> 
+			<input type="password" tabindex="0" id="password" name="password" class="inputbox autowidth">
 			{% if S_DISPLAY_FULL_LOGIN %}
 				<br><br>
 				{% if S_AUTOLOGIN_ENABLED %}

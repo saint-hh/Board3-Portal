@@ -1,0 +1,75 @@
+{% if U_PORTAL_FEED and not S_IS_BOT %}
+<div id="portal-mobile" data-user="{{ PORTAL_USER_ID }}" data-count-url="{{ U_PORTAL_COUNT }}"
+	{% if S_PORTAL_RESUME and S_PORTAL_VIEWTOPIC and TOPIC_ID %}data-topic="{{ TOPIC_ID }}" data-lang-resume="{{ lang('PORTAL_RESUME_READING') }}"{% endif %}
+	data-lang-close="{{ lang('PORTAL_PANEL_CLOSE') }}"
+	data-lang-reply="{{ lang('PORTAL_REPLY') }}"
+	data-lang-placeholder="{{ lang('PORTAL_REPLY_PLACEHOLDER') }}"
+	data-lang-send="{{ lang('PORTAL_REPLY_SEND') }}"
+	data-lang-photo="{{ lang('PORTAL_REPLY_PHOTO') }}"
+	data-lang-remove="{{ lang('PORTAL_REPLY_REMOVE') }}"
+	data-lang-sent="{{ lang('PORTAL_REPLY_SENT') }}"
+	data-lang-view="{{ lang('PORTAL_REPLY_VIEW') }}"
+	data-lang-review="{{ lang('PORTAL_REPLY_REVIEW') }}"
+	data-lang-error="{{ lang('PORTAL_REPLY_ERROR') }}"
+	data-lang-ios="{{ lang('PORTAL_APP_INSTALL_IOS')|e('html_attr') }}"
+	data-lang-other="{{ lang('PORTAL_APP_INSTALL_OTHER')|e('html_attr') }}">
+{% if S_PORTAL_BAR %}
+	<nav class="portal-bar" aria-label="{{ lang('PORTAL') }}">
+		<a href="{{ U_PORTAL }}" data-portal-bar="portal"><i class="icon fa-th-large fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL') }}</span></a>
+		<a href="{{ U_INDEX }}" data-portal-bar="index"><i class="icon fa-comments fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_BAR_FORUMS') }}</span></a>
+		<a href="{{ U_PORTAL_FEED }}" data-portal-bar="feed"{% if S_PORTAL_FEED %} class="portal-active" aria-current="page"{% endif %}><i class="icon fa-bolt fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_FEED') }}</span><strong class="portal-count" hidden></strong></a>
+	{% if S_REGISTERED_USER %}
+		{% set portal_messages = (S_DISPLAY_PM ? PRIVATE_MESSAGE_COUNT : 0) + (S_NOTIFICATIONS_DISPLAY ? NOTIFICATIONS_COUNT : 0) %}
+		<button type="button" data-portal-sheet="portal-sheet-messages" aria-haspopup="dialog"><i class="icon fa-bell fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_BAR_MESSAGES') }}</span>{% if portal_messages %}<strong class="portal-count">{{ portal_messages > 99 ? '99+' : portal_messages }}</strong>{% endif %}</button>
+		<button type="button" data-portal-sheet="portal-sheet-me" aria-haspopup="dialog"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_BAR_ME') }}</span></button>
+	{% else %}
+		{% if S_DISPLAY_SEARCH %}<a href="{{ U_SEARCH }}" data-portal-bar="search"><i class="icon fa-search fa-fw" aria-hidden="true"></i><span>{{ lang('SEARCH') }}</span></a>{% endif %}
+		<a href="{{ U_LOGIN_LOGOUT }}" data-portal-bar="login"><i class="icon fa-sign-in fa-fw" aria-hidden="true"></i><span>{{ lang('LOGIN') }}</span></a>
+	{% endif %}
+	</nav>
+
+	{% if S_REGISTERED_USER %}
+	<dialog class="portal-sheet" id="portal-sheet-messages" aria-label="{{ lang('PORTAL_BAR_MESSAGES') }}">
+		<div class="portal-sheet-content">
+			<h3>{{ lang('PORTAL_BAR_MESSAGES') }}</h3>
+			<ul class="portal-sheet-list">
+				{% if S_DISPLAY_PM %}
+					<li><a href="{{ U_PRIVATEMSGS }}"><i class="icon fa-envelope fa-fw" aria-hidden="true"></i><span>{{ lang('PRIVATE_MESSAGES') }}</span>{% if PRIVATE_MESSAGE_COUNT %}<strong class="portal-count">{{ PRIVATE_MESSAGE_COUNT }}</strong>{% endif %}</a></li>
+				{% endif %}
+				{% if S_NOTIFICATIONS_DISPLAY %}
+					{% for notification in loops.notifications %}
+						<li class="portal-notification{% if notification.UNREAD %} portal-notification-unread{% endif %}">
+							<a href="{% if notification.U_MARK_READ %}{{ notification.U_MARK_READ }}{% else %}{{ notification.URL }}{% endif %}">
+								<i class="icon {% if notification.UNREAD %}fa-circle{% else %}fa-circle-o{% endif %} fa-fw" aria-hidden="true"></i>
+								<span>{{ notification.FORMATTED_TITLE }}{% if notification.REFERENCE %} {{ notification.REFERENCE }}{% endif %}<small>{{ notification.TIME }}</small></span>
+							</a>
+						</li>
+					{% else %}
+						<li class="portal-sheet-empty">{{ lang('PORTAL_BAR_NONE') }}</li>
+					{% endfor %}
+					<li><a href="{{ U_VIEW_ALL_NOTIFICATIONS }}"><i class="icon fa-list fa-fw" aria-hidden="true"></i><span>{{ lang('SEE_ALL') }}</span></a></li>
+				{% endif %}
+			</ul>
+		</div>
+	</dialog>
+
+	<dialog class="portal-sheet" id="portal-sheet-me" aria-label="{{ lang('PORTAL_BAR_ME') }}">
+		<div class="portal-sheet-content">
+			<h3 class="portal-sheet-user">{% if CURRENT_USER_AVATAR %}<span class="portal-card-avatar">{{ CURRENT_USER_AVATAR }}</span>{% endif %}{{ CURRENT_USERNAME_SIMPLE }}</h3>
+			<ul class="portal-sheet-list">
+				{% if U_USER_PROFILE %}<li><a href="{{ U_USER_PROFILE }}"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span>{{ lang('READ_PROFILE') }}</span></a></li>{% endif %}
+				{% if S_DISPLAY_SEARCH %}<li><a href="{{ U_SEARCH_SELF }}"><i class="icon fa-file-text-o fa-fw" aria-hidden="true"></i><span>{{ lang('SEARCH_SELF') }}</span></a></li>
+				<li><a href="{{ U_SEARCH }}"><i class="icon fa-search fa-fw" aria-hidden="true"></i><span>{{ lang('SEARCH') }}</span></a></li>{% endif %}
+				<li><a href="{{ U_PROFILE }}"><i class="icon fa-sliders fa-fw" aria-hidden="true"></i><span>{{ lang('PROFILE') }}</span></a></li>
+				{% if U_MCP %}<li><a href="{{ U_MCP }}"><i class="icon fa-gavel fa-fw" aria-hidden="true"></i><span>{{ lang('MCP') }}</span></a></li>{% endif %}
+				{% if U_ACP %}<li><a href="{{ U_ACP }}"><i class="icon fa-cogs fa-fw" aria-hidden="true"></i><span>{{ lang('ACP') }}</span></a></li>{% endif %}
+				{% if S_PORTAL_APP %}<li hidden><button type="button" data-portal-install><i class="icon fa-mobile fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_APP_INSTALL') }}</span></button></li>{% endif %}
+				<li><a href="{{ U_LOGIN_LOGOUT }}"><i class="icon fa-power-off fa-fw" aria-hidden="true"></i><span>{{ lang('LOGIN_LOGOUT') }}</span></a></li>
+			</ul>
+		</div>
+	</dialog>
+	{% endif %}
+{% endif %}
+</div>
+{% INCLUDEJS '@board3_portal/portal/assets/portal_mobile.js' %}
+{% endif %}

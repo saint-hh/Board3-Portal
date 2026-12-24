@@ -363,6 +363,7 @@ class main
 			'B3P_DISPLAY_JUMPBOX'		=> $this->config['board3_display_jumpbox'],
 			'T_EXT_THEME_PATH'			=> $this->path_helper->get_web_root_path() . ltrim($this->root_path . 'styles/' . $this->user->style['style_path'] . '/theme/', './'),
 			'S_PORTAL_COLLAPSE'			=> (bool) $this->config['board3_collapse_modules'],
+			'S_PORTAL_COMPACT'			=> (bool) $this->config['board3_mobile_menu'],
 			'S_PORTAL_HIDE_NAVBAR'		=> !$portal_all && $this->config['board3_hide_navbar'],
 			'S_PORTAL_SHOW_TIME'		=> (bool) $this->config['board3_show_time'],
 		];

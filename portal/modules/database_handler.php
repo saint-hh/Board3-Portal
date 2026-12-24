@@ -83,6 +83,7 @@ class database_handler
 			'module_status'			=> self::B3_MODULE_ENABLED,
 			'module_hide_title'		=> 0,
 			'module_group_mode'		=> \board3\portal\controller\helper::GROUP_MODE_ANY,
+			'module_mobile'			=> \board3\portal\controller\helper::MOBILE_AUTO,
 		];
 		$sql = 'UPDATE ' . PORTAL_MODULES_TABLE . '
 					SET ' . $this->db->sql_build_array('UPDATE', $sql_ary) . '

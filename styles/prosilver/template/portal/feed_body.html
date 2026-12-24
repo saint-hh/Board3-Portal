@@ -1,0 +1,38 @@
+{% INCLUDE 'overall_header.html' %}
+
+<div class="portal-feed" data-portal-feed>
+	<h2 class="portal-feed-title">{{ lang('PORTAL_FEED') }}</h2>
+	{% if S_DISPLAY_SEARCH %}
+		<form class="portal-feed-search" action="{{ U_SEARCH }}" method="get" role="search">
+			<i class="icon fa-search fa-fw" aria-hidden="true"></i>
+			<input type="search" name="keywords" maxlength="128" placeholder="{{ lang('SEARCH_MINI') }}" aria-label="{{ lang('SEARCH') }}" enterkeyhint="search">
+			{{ S_SEARCH_HIDDEN_FIELDS }}
+		</form>
+	{% endif %}
+
+	{% if loops.portal_feed_tabs|length > 1 %}
+		<nav class="portal-feed-tabs">
+			{% for tab in loops.portal_feed_tabs %}
+				<a href="{{ tab.U_TAB }}"{% if tab.S_SELECTED %} class="portal-active" aria-current="page"{% endif %}>{{ tab.TITLE }}</a>
+			{% endfor %}
+		</nav>
+	{% endif %}
+
+	{% if U_PORTAL_MARK_ALL %}
+		<p class="portal-feed-mark"><a href="{{ U_PORTAL_MARK_ALL }}"><i class="icon fa-check-circle-o fa-fw" aria-hidden="true"></i><span>{{ lang('MARK_FORUMS_READ') }}</span></a></p>
+	{% endif %}
+
+	<div class="portal-feed-list">
+		{% INCLUDE 'portal/feed_topics.html' %}
+	</div>
+
+	{% if not loops.portal_feed|length %}
+		<div class="portal-feed-empty">
+			<i class="icon {% if S_PORTAL_FEED_UNREAD %}fa-check-circle{% else %}fa-comments-o{% endif %}" aria-hidden="true"></i>
+			<p>{% if S_PORTAL_FEED_UNREAD %}{{ lang('PORTAL_FEED_DONE') }}{% else %}{{ lang('PORTAL_FEED_EMPTY') }}{% endif %}</p>
+			{% if S_PORTAL_FEED_UNREAD %}<a class="portal-button" href="{{ U_PORTAL_FEED_ALL }}">{{ lang('PORTAL_FEED_SHOW_ALL') }}</a>{% endif %}
+		</div>
+	{% endif %}
+</div>
+
+{% INCLUDE 'overall_footer.html' %}

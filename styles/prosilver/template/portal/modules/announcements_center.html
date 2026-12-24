@@ -23,13 +23,13 @@
 					<a href="{{ center_row.U_VIEW_COMMENTS }}"><strong>{{ center_row.TITLE }}</strong></a>
 				</h4>
 				{% if center_row.PAGINATION %}<strong class="pagination"><span>{{ center_row.PAGINATION }}</span></strong>{% endif %}
-				<ul class="linklist">
-					<li>{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }}{{ lang('COLON') }} {{ center_row.POSTER_FULL }} &raquo; <a href="{{ center_row.U_LAST_COMMENTS }}" title="{{ lang('GOTO_LAST_POST') }}"> {{ center_row.TIME }}</a></li>
-					<li class="rightside">{% if center_row.FORUM_NAME %}{{ lang('FORUM') }}{{ lang('COLON') }} <strong><a href="{{ center_row.U_VIEWFORUM }}">{{ center_row.FORUM_NAME }}</a></strong>{% else %}{{ lang('GLOBAL_ANNOUNCEMENT') }}{% endif %}</li>
-				</ul>
+				<p class="portal-post-meta">
+					<span>{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }}{{ lang('COLON') }} {{ center_row.POSTER_FULL }} &raquo; <a href="{{ center_row.U_LAST_COMMENTS }}" title="{{ lang('GOTO_LAST_POST') }}"> {{ center_row.TIME }}</a></span>
+					<span>{% if center_row.FORUM_NAME %}{{ lang('FORUM') }}{{ lang('COLON') }} <strong><a href="{{ center_row.U_VIEWFORUM }}">{{ center_row.FORUM_NAME }}</a></strong>{% else %}{{ lang('GLOBAL_ANNOUNCEMENT') }}{% endif %}</span>
+				</p>
 				{% if not definition.S_POSTBODY_TOP %}<div class="postbody portal-module-postbody">{% endif %}
 					<div class="content">
-						<br>{% if center_row.U_THUMBNAIL %}<a class="portal-thumbnail" href="{{ center_row.U_VIEW_COMMENTS }}" tabindex="-1" aria-hidden="true"><img src="{{ center_row.U_THUMBNAIL }}" alt="" loading="lazy"></a>{% endif %}{{ center_row.TEXT }}
+						{% if center_row.U_THUMBNAIL %}<a class="portal-thumbnail" href="{{ center_row.U_VIEW_COMMENTS }}" tabindex="-1" aria-hidden="true"><img src="{{ center_row.U_THUMBNAIL }}" alt="" loading="lazy"></a>{% endif %}{{ center_row.TEXT }}
 					</div>
 				{% if center_row.S_HAS_ATTACHMENTS %}
 				<dl class="attachbox">
@@ -39,16 +39,16 @@
 					{% endfor %}
 				</dl>
 				{% endif %}
-				<br class="portal-clear">
-				<span class="portal-title-span">{{ lang('TOPIC_VIEWS') }}{{ lang('COLON') }} {{ center_row.TOPIC_VIEWS }} &nbsp;&bull;&nbsp; <a href="{{ center_row.U_VIEW_COMMENTS }}" title="{{ lang('VIEW_COMMENTS') }}">{{ lang('COMMENTS') }}{{ lang('COLON') }} {{ center_row.REPLIES }}</a> &nbsp;&bull;&nbsp; <a href="{{ center_row.U_POST_COMMENT }}">{{ lang('POST_REPLY') }}</a></span>
-				<span class="portal-read-all-link" data-back="{{ lang('BACK') }}">{{ center_row.OPEN }}<a href="{{ center_row.U_READ_FULL }}">{{ center_row.L_READ_FULL }}</a>{{ center_row.CLOSE }}</span>
+				<div class="portal-post-footer">
+					<span>{{ lang('TOPIC_VIEWS') }}{{ lang('COLON') }} {{ center_row.TOPIC_VIEWS }} &nbsp;&bull;&nbsp; <a href="{{ center_row.U_VIEW_COMMENTS }}" title="{{ lang('VIEW_COMMENTS') }}">{{ lang('COMMENTS') }}{{ lang('COLON') }} {{ center_row.REPLIES }}</a> &nbsp;&bull;&nbsp; <a href="{{ center_row.U_POST_COMMENT }}" data-portal-reply="{{ center_row.TITLE|striptags|e('html_attr') }}">{{ lang('POST_REPLY') }}</a></span>
+					{% if center_row.L_READ_FULL %}<span class="portal-read-all-link" data-back="{{ lang('BACK') }}"><a href="{{ center_row.U_READ_FULL }}">{{ center_row.L_READ_FULL }}</a></span>{% endif %}
+				</div>
 				<div class="back2top">
 					<a href="#top" class="top" title="{{ lang('BACK_TO_TOP') }}">
 					<i class="icon fa-chevron-circle-up fa-fw icon-gray" aria-hidden="true"></i>
 					<span class="sr-only">{{ lang('BACK_TO_TOP') }}</span>
 					</a>
 				</div>
-				{% if center_row.S_NOT_LAST %}<br class="portal-clear">{% endif %}
 				{% if center_row.S_LAST_ROW and (announcements.AP_PAGINATION or announcements.TOTAL_ANNOUNCEMENTS) %}
 					<hr class="dashed">
 					<div class="pagination">

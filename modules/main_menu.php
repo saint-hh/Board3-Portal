@@ -486,7 +486,7 @@ class main_menu extends module_base
 				$groups_ary = (isset($links[$link_id]['permission'])) ? explode(',', $links[$link_id]['permission']) : [];
 
 				// get group info from database and assign the block vars
-				$sql = 'SELECT group_id, group_name 
+				$sql = 'SELECT group_id, group_name
 						FROM ' . GROUPS_TABLE . '
 						ORDER BY group_id ASC';
 				$result = $this->db->sql_query($sql);

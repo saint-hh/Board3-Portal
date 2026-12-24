@@ -12,52 +12,37 @@
 
 	<div class="panel bg1 portal-no-margin">
 		<div class="inner">
-			<div class="portal-navigation">
-				<ul class="topiclist bg1">
-					<li>
-						<dl>
-							<dt></dt>
-							<dd class="portal-responsive-show portal-module-postbody portal-whois-online-content">
-								<table class="portal-module-postbody">
-									<tr class="menutitle">
-										{% if portal_recent.S_ANNOUNCEMENTS %}<td class="portal-responsive-hide"><strong>{{ lang('PORTAL_RECENT_ANN') }}</strong></td>{% endif %}
-										{% if portal_recent.S_HOT_TOPICS %}<td class="portal-responsive-hide"><strong>{{ lang('PORTAL_RECENT_HOT_TOPIC') }}</strong></td>{% endif %}
-										{% if portal_recent.S_TOPICS %}<td><strong>{{ lang('PORTAL_RECENT_TOPIC') }}</strong></td>{% endif %}
-									</tr>
-									<tr>
-										{% if portal_recent.S_ANNOUNCEMENTS %}
-											<td class="row1 portal-responsive-hide portal-recent-column">
-												<span class="gensmall">
-													{% for latest_announcements in loops.latest_announcements %}{% if latest_announcements.MODULE_ID eq definition.MODULE_ID %}
-															<a href="{{ latest_announcements.U_VIEW_TOPIC }}" title="{{ latest_announcements.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_announcements.TITLE }}</span></a>
-													{% endif %}{% endfor %}
-												</span>
-											</td>
-										{% endif %}
-										{% if portal_recent.S_HOT_TOPICS %}
-											<td class="row1 portal-responsive-hide portal-recent-column">
-												<span class="gensmall">
-													{% for latest_hot_topics in loops.latest_hot_topics %}{% if latest_hot_topics.MODULE_ID eq definition.MODULE_ID %}
-														<a href="{{ latest_hot_topics.U_VIEW_TOPIC }}" title="{{ latest_hot_topics.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_hot_topics.TITLE }}</span></a>
-													{% endif %}{% endfor %}
-												</span>
-											</td>
-										{% endif %}
-										{% if portal_recent.S_TOPICS %}
-											<td class="row1 portal-recent-column">
-												<span class="gensmall">
-													{% for latest_topics in loops.latest_topics %}{% if latest_topics.MODULE_ID eq definition.MODULE_ID %}
-														<a href="{{ latest_topics.U_VIEW_TOPIC }}" title="{{ latest_topics.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_topics.TITLE }}</span></a>
-													{% endif %}{% endfor %}
-												</span>
-											</td>
-										{% endif %}
-									</tr>
-								</table>
-							</dd>
-						</dl>
-					</li>
-				</ul>
+			<div class="portal-recent">
+				{% if portal_recent.S_ANNOUNCEMENTS %}
+					<div class="portal-recent-column">
+						<strong>{{ lang('PORTAL_RECENT_ANN') }}</strong>
+						<ul>
+							{% for latest_announcements in loops.latest_announcements %}{% if latest_announcements.MODULE_ID eq definition.MODULE_ID %}
+								<li><a href="{{ latest_announcements.U_VIEW_TOPIC }}" title="{{ latest_announcements.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_announcements.TITLE }}</span></a></li>
+							{% endif %}{% endfor %}
+						</ul>
+					</div>
+				{% endif %}
+				{% if portal_recent.S_HOT_TOPICS %}
+					<div class="portal-recent-column">
+						<strong>{{ lang('PORTAL_RECENT_HOT_TOPIC') }}</strong>
+						<ul>
+							{% for latest_hot_topics in loops.latest_hot_topics %}{% if latest_hot_topics.MODULE_ID eq definition.MODULE_ID %}
+								<li><a href="{{ latest_hot_topics.U_VIEW_TOPIC }}" title="{{ latest_hot_topics.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_hot_topics.TITLE }}</span></a></li>
+							{% endif %}{% endfor %}
+						</ul>
+					</div>
+				{% endif %}
+				{% if portal_recent.S_TOPICS %}
+					<div class="portal-recent-column">
+						<strong>{{ lang('PORTAL_RECENT_TOPIC') }}</strong>
+						<ul>
+							{% for latest_topics in loops.latest_topics %}{% if latest_topics.MODULE_ID eq definition.MODULE_ID %}
+								<li><a href="{{ latest_topics.U_VIEW_TOPIC }}" title="{{ latest_topics.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_topics.TITLE }}</span></a></li>
+							{% endif %}{% endfor %}
+						</ul>
+					</div>
+				{% endif %}
 			</div>
 		</div>
 	</div>

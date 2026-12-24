@@ -119,7 +119,14 @@ class portal_module
 						'board3_show_time'			=> ['lang' => 'PORTAL_SHOW_TIME',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_hide_navbar'		=> ['lang' => 'PORTAL_HIDE_NAVBAR',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 
-						'legend5'					=> 'ACP_FA',
+						'legend5'					=> 'ACP_PORTAL_MOBILE',
+						'board3_mobile_menu'		=> ['lang' => 'PORTAL_MOBILE_LAYOUT',		'validate' => 'int',	'type' => 'custom',	'method' => ['board3.portal.modules_helper', 'display_mobile_layout'],	'submit' => ['board3.portal.modules_helper', 'store_mobile_layout'],	'explain' => true],
+						'board3_mobile_bar'			=> ['lang' => 'PORTAL_MOBILE_BAR',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_resume'				=> ['lang' => 'PORTAL_RESUME',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_app'				=> ['lang' => 'PORTAL_APP',					'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_app_icon'			=> ['lang' => 'PORTAL_APP_ICON',			'validate' => 'string',	'type' => 'text:40:255',	'explain' => true],
+
+						'legend6'					=> 'ACP_FA',
 						'board3_fa_styles'			=> ['lang' => 'ACP_FA',						'validate' => 'string',	'type' => 'custom', 'method' => ['board3.portal.modules_helper', 'display_fa_styles'], 'submit' => ['board3.portal.modules_helper', 'store_fa_styles'], 'explain' => true],
 					]
 				];
@@ -158,6 +165,7 @@ class portal_module
 							'MODULE_ENABLED'		=> ($module_data['module_status']) ? true : false,
 							'MODULE_HIDE_TITLE'		=> !empty($module_data['module_hide_title']),
 							'MODULE_GROUP_MODE'		=> (int) $module_data['module_group_mode'],
+							'MODULE_MOBILE'			=> (int) $module_data['module_mobile'],
 							'MODULE_SHOW_IMAGE'		=> (in_array($this->portal_columns->number_to_string($module_data['module_column']), [''])) ? false : true,
 						]);
 
@@ -297,6 +305,7 @@ class portal_module
 						'module_status'			=> $this->request->variable('module_status', self::B3_MODULE_ENABLED),
 						'module_hide_title'		=> (int) $this->request->variable('module_hide_title', false),
 						'module_group_mode'		=> max(\board3\portal\controller\helper::GROUP_MODE_DEFAULT, min(\board3\portal\controller\helper::GROUP_MODE_EXCLUDE, $this->request->variable('module_group_mode', 0))),
+						'module_mobile'			=> max(\board3\portal\controller\helper::MOBILE_AUTO, min(\board3\portal\controller\helper::MOBILE_RIGHT, $this->request->variable('module_mobile', 0))),
 					];
 
 					if (!(isset($this->c_class->hide_name) && $this->c_class->hide_name == true))

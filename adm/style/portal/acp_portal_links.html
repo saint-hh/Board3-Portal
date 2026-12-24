@@ -123,6 +123,18 @@
 				<label><input type="radio" class="radio" name="module_hide_title" value="0"{% if not MODULE_HIDE_TITLE %} checked{% endif %}> {{ lang('NO') }}</label>
 			</dd>
 		</dl>
+		<dl>
+			<dt><label for="module_mobile">{{ lang('MODULE_MOBILE') }}{{ lang('COLON') }}</label><br><span>{{ lang('MODULE_MOBILE_EXP') }}</span></dt>
+			<dd>
+				<select id="module_mobile" name="module_mobile">
+					<option value="0"{% if MODULE_MOBILE == 0 %} selected{% endif %}>{{ lang('MODULE_MOBILE_AUTO') }}</option>
+					<option value="1"{% if MODULE_MOBILE == 1 %} selected{% endif %}>{{ lang('MODULE_MOBILE_PAGE') }}</option>
+					<option value="2"{% if MODULE_MOBILE == 2 %} selected{% endif %}>{{ lang('MODULE_MOBILE_LEFT') }}</option>
+					<option value="4"{% if MODULE_MOBILE == 4 %} selected{% endif %}>{{ lang('MODULE_MOBILE_RIGHT') }}</option>
+					<option value="3"{% if MODULE_MOBILE == 3 %} selected{% endif %}>{{ lang('MODULE_MOBILE_HIDDEN') }}</option>
+				</select>
+			</dd>
+		</dl>
 		{% if loops.permission_setting is defined %}
 		<dl>
 			<dt><label for="permission-setting">{{ lang('MODULE_PERMISSIONS') }}{{ lang('COLON') }}</label><br><span>{{ lang('MODULE_PERMISSIONS_EXP') }}</span></dt>
@@ -146,7 +158,7 @@
 		</dl>
 		{% endif %}
 	</fieldset>
-	{% endif %}	
+	{% endif %}
 {% for options in loops.options %}
 	{% if options.S_LEGEND %}
 		{% if not options.S_FIRST_ROW %}

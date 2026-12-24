@@ -1,6 +1,40 @@
 # Changelog
 
-All new settings are disabled after an update, the portal keeps its behaviour.
+All new settings are disabled after an update, the portal keeps its behaviour. The only exception are the new layout and functions for phones and tablets.
+
+## 3.3.0-b8
+
+The portal has got a completely new layout and new functions for phones and tablets. The desktop version looks like before.
+
+### Added
+- Setting for the layout on phones and tablets: "Compact" (default) or "Classic", the latter is the arrangement of the previous versions
+- Compact: The side columns are swiped over the page from the left and right, just like in an app. They follow the finger and can be scrolled. Tabs at the edges of the screen open them as well
+- The columns are also available on the pages of the board if the portal is shown on all pages. They have been missing on phones so far
+- Bar at the bottom of all pages on phones: portal, forums, new posts, messages and personal menu, including the number of unread topics and messages
+- New page with new posts as cards: unread topics, own topics, watched topics and all topics. More cards are loaded while scrolling, topics can be marked as read
+- Reply to the cards, news and announcements without leaving the page, including photos. Photos are made smaller before the upload, this also removes the place where they have been taken. The form of phpBB is used in the background, therefore all permissions, limits and other extensions still work
+- Long topics offer to continue reading where they have been left. The position is only saved in the browser
+- The board can be added to the home screen of phones and is opened like an app then, with a custom icon. The official phpBB extension for push notifications does this job if it is enabled
+- Setting for each module: automatic, on the portal page, swipe in from the left or right, or not shown on phones
+- News and announcements are cards with large images on phones, attachments and random images can be swiped
+- The carousel shows its position
+
+### Changed
+- The layout uses CSS grid instead of floats, the modules adapt to the width of their column (container queries)
+- Tablets show the columns side by side below the center, on the pages of the board they are swiped in
+- All columns of the module "Recent" are shown on phones, not only the topics
+
+### Fixed
+- Random images do not move the content of the page anymore while they are loaded
+- The login form of the user menu is not shown on the login page anymore, there have been two forms next to each other
+- After closing the full text of a post, the page returns to its beginning
+- Numbers of votes were wrapped on phones if a poll option only got a few votes
+
+### Breaking changes for styles with own templates of the portal
+- The body of the portal has got the class `portal-compact` or `portal-classic`
+- `portal_body.html` and the event templates use the new files `portal/_module.html` and `portal/_body_attributes.html`
+- `#portal-center-wrapper`, `.portal-body-wrapper`, `#portal-page-body` and `.portal-both-columns` do not exist anymore. The width of the columns is defined by the CSS variables `--portal-left`, `--portal-right` and `--portal-gap` of `#portal-body`
+- `portal_all.css`, `portal_all_responsive.css`, `portal.js` and `jquery.getscrollbarwidth.js` have been removed, `BLOCK_DISTANCE` and the column width settings in `_block_config.html` as well
 
 ## 3.3.0-b7
 

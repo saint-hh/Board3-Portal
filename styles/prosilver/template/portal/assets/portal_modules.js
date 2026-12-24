@@ -11,8 +11,19 @@
 "use strict";
 
 var STORAGE_KEY = 'board3_portal_collapsed',
-	IMAGES = '.portal-carousel-slide > img, .portal-thumbnail > img',
-	portalBody = document.getElementById('portal-body');
+	MAX_DOTS = 8,
+	IMAGES = '.portal-carousel-slide > img, .portal-thumbnail > img, .portal-random-images img',
+	// Same widths as in portal_responsive.css
+	PHONE = '(max-width: 700px)',
+	TABLET = '(max-width: 900px)',
+	SMALL_DESKTOP = '(max-width: 1100px)',
+	// Swipes that start at the edge of the screen belong to the browser, it goes back to the last page
+	SCREEN_EDGE = 24,
+	SWIPE_START = 10,
+	// Some pages of phpBB are a few pixels too wide
+	PAGE_TOLERANCE = 10,
+	portalBody = document.getElementById('portal-body'),
+	panels = [];
 
 if (!portalBody) {
 	return;
@@ -25,6 +36,14 @@ function each(parent, selector, callback) {
 	Array.prototype.forEach.call(parent.querySelectorAll(selector), callback);
 }
 
+function matches(query) {
+	return !!window.matchMedia && window.matchMedia(query).matches;
+}
+
+function hasReducedMotion() {
+	return matches('(prefers-reduced-motion: reduce)');
+}
+
 /**
  * Storage might be blocked by the browser, collapsing still works without it
  */
@@ -34,6 +53,10 @@ function getCollapsed() {
 	} catch (e) {
 		return {};
 	}
+}
+
+function isCollapsed(id) {
+	return !!getCollapsed()[id];
 }
 
 function saveCollapsed(id, collapsed) {
@@ -52,7 +75,7 @@ function saveCollapsed(id, collapsed) {
  * Add button for collapsing to the header of a module
  */
 function initCollapse(module) {
-	if (!portalBody.hasAttribute('data-portal-collapse') || module.classList.contains('portal-module-no-title')) {
+	if (module.classList.contains('portal-module-no-title') || !portalBody.hasAttribute('data-portal-collapse')) {
 		return;
 	}
 
@@ -72,15 +95,14 @@ function initCollapse(module) {
 	 * Slide the content in or out, the class hides it afterwards
 	 */
 	function slide(collapsed) {
-		var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-			start = block.offsetHeight,
+		var start = block.offsetHeight,
 			end;
 
 		if (animation) {
 			animation.cancel();
 		}
 		block.classList.toggle('portal-collapsed', collapsed);
-		if (reducedMotion || !block.animate) {
+		if (hasReducedMotion() || !block.animate) {
 			return;
 		}
 
@@ -98,7 +120,7 @@ function initCollapse(module) {
 	function update(collapsed) {
 		var text = portalBody.getAttribute(collapsed ? 'data-lang-expand' : 'data-lang-collapse');
 		button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-		button.setAttribute('aria-label', text);
+		button.setAttribute('aria-label', text + ': ' + module.getAttribute('data-title'));
 		button.title = text;
 		button.firstChild.className = 'icon fa-fw ' + (collapsed ? 'fa-plus-square-o' : 'fa-minus-square-o');
 	}
@@ -118,8 +140,8 @@ function initCollapse(module) {
 	// The header is not dark in every style, use the color of the title
 	button.style.color = window.getComputedStyle(header.querySelector('dt') || header).color;
 	block.classList.add('portal-collapsible-block');
-	update(!!getCollapsed()[id]);
-	block.classList.toggle('portal-collapsed', !!getCollapsed()[id]);
+	update(isCollapsed(id));
+	block.classList.toggle('portal-collapsed', isCollapsed(id));
 }
 
 /**
@@ -182,6 +204,7 @@ function updateModule(module, url, focus, formData, fallback) {
 		module.innerHTML = newModule.innerHTML;
 		module.classList.remove('portal-loading');
 		initCollapse(module);
+		each(module, '.portal-language-select', initLanguageSelect);
 		each(module, '.portal-carousel', initCarousel);
 		each(module, IMAGES, initImage);
 
@@ -196,6 +219,10 @@ function updateModule(module, url, focus, formData, fallback) {
 	}).catch(function(error) {
 		module.classList.remove('portal-loading');
 		if (error.data && window.phpbb && window.phpbb.alert) {
+			// The message would be behind the column
+			panels.forEach(function(panel) {
+				panel.dialog.close();
+			});
 			window.phpbb.alert(error.data.MESSAGE_TITLE || '', error.data.MESSAGE_TEXT || error.data.message || '');
 		} else {
 			fallback();
@@ -239,6 +266,10 @@ function readFull(link, module) {
 		link.textContent = show ? link.parentNode.getAttribute('data-back') : text;
 		link.portalToggle = function() {
 			toggle(!show);
+			// The end of a long post is far away from its beginning
+			if (show && post.getBoundingClientRect().top < 0) {
+				post.scrollIntoView();
+			}
 		};
 	}
 
@@ -356,7 +387,8 @@ function initCarousel(carousel) {
 	var track = carousel.querySelector('.portal-carousel-track'),
 		slides = track.children,
 		interval = parseInt(carousel.getAttribute('data-interval'), 10) * 1000,
-		reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+		reducedMotion = hasReducedMotion(),
+		dots = document.createElement('div'),
 		paused = false;
 
 	if (slides.length < 2) {
@@ -388,6 +420,31 @@ function initCarousel(carousel) {
 		carousel.appendChild(button);
 	});
 
+	function updateDots() {
+		var index = current();
+		if (slides.length > MAX_DOTS) {
+			dots.firstChild.textContent = (index || 0) + 1 + ' / ' + slides.length;
+			return;
+		}
+		each(dots, 'i', function(dot, i) {
+			dot.classList.toggle('portal-active', i === (index || 0));
+		});
+	}
+
+	dots.className = 'portal-carousel-dots';
+	dots.setAttribute('aria-hidden', 'true');
+	if (slides.length > MAX_DOTS) {
+		dots.innerHTML = '<span class="portal-carousel-counter"></span>';
+	} else {
+		Array.prototype.forEach.call(slides, function() {
+			dots.appendChild(document.createElement('i'));
+		});
+	}
+	carousel.appendChild(dots);
+	track.addEventListener('scroll', updateDots, {passive: true});
+	window.addEventListener('resize', updateDots);
+	updateDots();
+
 	['mouseenter', 'focusin', 'touchstart'].forEach(function(name) {
 		carousel.addEventListener(name, function() {
 			paused = true;
@@ -413,12 +470,17 @@ function initCarousel(carousel) {
  */
 function initImage(image) {
 	function check() {
+		var randomImage = image.closest('.portal-random-images a');
+
 		// Images that have been postponed by the browser do not have a size yet
 		if (!image.complete || !image.currentSrc) {
 			return;
 		}
 
-		if (!image.naturalWidth) {
+		if (randomImage) {
+			randomImage.hidden = !image.naturalWidth;
+			image.classList.add('portal-loaded');
+		} else if (!image.naturalWidth) {
 			// Slides have got a background, a thumbnail does not make sense without image
 			(image.closest('.portal-thumbnail') || image).hidden = true;
 			if (image.closest('.portal-carousel')) {
@@ -451,6 +513,440 @@ function initLanguageSelect(form) {
 	});
 }
 
+/**
+ * Get the first visible color of the elements
+ */
+function getColor(elements, property) {
+	var color = '';
+	elements.some(function(element) {
+		color = element ? window.getComputedStyle(element)[property] : '';
+		return color && !/^(transparent|rgba\(.*, 0\))$/.test(color);
+	});
+	return color;
+}
+
+function getBrightness(color) {
+	var rgb = (color.match(/[\d.]+/g) || []).map(Number);
+	return rgb.length < 3 ? 0 : rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11;
+}
+
+/**
+ * Set the colors of the panels and their tabs
+ */
+function setColors() {
+	var header = portalBody.querySelector('.portal-module li.header dt'),
+		colors = header ? [
+			getColor([header.closest('li.header'), header.closest('.forabg')], 'backgroundColor'),
+			window.getComputedStyle(header).color
+		] : [],
+		page = getColor([document.getElementById('wrap'), document.body], 'backgroundColor');
+
+	if (colors[0] && colors[1]) {
+		// The tabs should stand out, even if the headers of the style are bright
+		if (getBrightness(colors[0]) > getBrightness(colors[1])) {
+			colors.reverse();
+		}
+		portalBody.style.setProperty('--portal-tab-background', colors[0]);
+		portalBody.style.setProperty('--portal-tab-color', colors[1]);
+	}
+	if (page) {
+		portalBody.style.setProperty('--portal-panel-background', page);
+	}
+}
+
+/**
+ * Column that slides over the page from one side of the screen
+ *
+ * @param {string} name Column, left or right
+ * @param {boolean} fromLeft Side of the screen, both are swapped in RTL languages
+ */
+function createPanel(name, fromLeft) {
+	var dialog = document.createElement('dialog'),
+		content = document.createElement('div'),
+		header = document.createElement('div'),
+		tab = document.createElement('button'),
+		side = fromLeft ? 'left' : 'right',
+		sign = fromLeft ? -1 : 1,
+		animation = null,
+		title;
+
+	/**
+	 * Position of the panel: 0 is outside of the screen, 1 is completely visible
+	 */
+	function setProgress(progress) {
+		dialog.style.transform = progress < 1 ? 'translateX(' + sign * (1 - progress) * 100 + '%)' : '';
+		dialog.style.setProperty('--portal-panel-progress', progress);
+	}
+
+	function show() {
+		if (animation) {
+			animation.cancel();
+			animation = null;
+		}
+		if (!dialog.open) {
+			dialog.showModal();
+			title.focus({preventScroll: true});
+			document.documentElement.style.overflow = 'hidden';
+			tab.setAttribute('aria-expanded', 'true');
+			// Modules are not able to calculate their size as long as they are hidden
+			window.dispatchEvent(new Event('resize'));
+		}
+	}
+
+	/**
+	 * Move the panel to its final position
+	 */
+	function settle(opened) {
+		var from = dialog.style.transform || 'none',
+			to = opened ? 'none' : 'translateX(' + sign * 100 + '%)';
+
+		function finish() {
+			animation = null;
+			dialog.classList.remove('portal-moving');
+			setProgress(1);
+			if (!opened) {
+				dialog.close();
+			}
+		}
+
+		if (!dialog.animate || hasReducedMotion()) {
+			finish();
+			return;
+		}
+		dialog.classList.add('portal-moving');
+		dialog.style.setProperty('--portal-panel-progress', opened ? 1 : 0);
+		animation = dialog.animate([{transform: from}, {transform: to}], {duration: opened ? 260 : 200, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'forwards'});
+		animation.onfinish = function() {
+			var finished = animation;
+			finish();
+			finished.cancel();
+		};
+	}
+
+	function open() {
+		setProgress(0);
+		show();
+		settle(true);
+	}
+
+	function close() {
+		if (dialog.open && !animation) {
+			settle(false);
+		}
+	}
+
+	dialog.className = 'portal-panel portal-panel-' + side;
+	dialog.setAttribute('aria-label', portalBody.getAttribute('data-lang-' + name));
+	header.className = 'portal-panel-header';
+	header.innerHTML = '<span class="portal-panel-title" tabindex="-1"></span>' +
+		'<button type="button" class="portal-panel-close"><i class="icon fa-times fa-fw" aria-hidden="true"></i></button>';
+	title = header.firstChild;
+	title.textContent = portalBody.getAttribute('data-lang-portal');
+	header.lastChild.setAttribute('aria-label', portalBody.getAttribute('data-lang-close'));
+	header.lastChild.addEventListener('click', close);
+	content.className = 'portal-panel-content';
+	dialog.appendChild(header);
+	dialog.appendChild(content);
+
+	tab.type = 'button';
+	tab.className = 'portal-tab portal-tab-' + side;
+	tab.title = portalBody.getAttribute('data-lang-' + name);
+	tab.setAttribute('aria-label', tab.title);
+	tab.setAttribute('aria-haspopup', 'dialog');
+	tab.setAttribute('aria-expanded', 'false');
+	tab.innerHTML = '<i class="icon ' + (fromLeft ? 'fa-chevron-right' : 'fa-chevron-left') + '" aria-hidden="true"></i>';
+	tab.addEventListener('click', open);
+
+	dialog.addEventListener('close', function() {
+		if (animation) {
+			animation.cancel();
+			animation = null;
+		}
+		dialog.classList.remove('portal-moving');
+		setProgress(1);
+		document.documentElement.style.overflow = '';
+		tab.setAttribute('aria-expanded', 'false');
+	});
+	// Back button of the phone
+	dialog.addEventListener('cancel', function(event) {
+		event.preventDefault();
+		close();
+	});
+	// Browsers limit how often the event above can be stopped, therefore handle Esc on its own
+	dialog.addEventListener('keydown', function(event) {
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			close();
+		}
+	});
+	dialog.addEventListener('click', function(event) {
+		var box = dialog.getBoundingClientRect();
+		// Click on the backdrop. Clicks caused by the keyboard do not have a position.
+		if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) {
+			close();
+		}
+	});
+
+	portalBody.appendChild(tab);
+	portalBody.appendChild(dialog);
+
+	return {
+		name: name,
+		dialog: dialog,
+		content: content,
+		tab: tab,
+		sign: sign,
+		show: show,
+		settle: settle,
+		setProgress: setProgress,
+		isMoving: function() {
+			return !!animation;
+		}
+	};
+}
+
+/**
+ * Is there something else below the finger that has to be moved to the side?
+ */
+function isSwipeable(target) {
+	var element, overflow;
+
+	if (!target.closest || target.closest('input, textarea, select, video, audio, [contenteditable], [draggable=true]')) {
+		return true;
+	}
+	for (element = target; element && element !== document.body; element = element.parentElement) {
+		if (element.scrollWidth > element.clientWidth + 1) {
+			overflow = window.getComputedStyle(element).overflowX;
+			if (overflow === 'auto' || overflow === 'scroll') {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/**
+ * Pull the columns over the page with a finger and push them back again
+ */
+function initSwipe() {
+	var root = document.documentElement,
+		swipe = null;
+
+	/**
+	 * The browser has to be able to scroll to the side if a page is too wide, e.g. because of a large table
+	 */
+	function checkWidth() {
+		root.classList.toggle('portal-swipe', root.scrollWidth <= root.clientWidth + PAGE_TOLERANCE);
+	}
+	checkWidth();
+	window.addEventListener('load', checkWidth);
+	window.addEventListener('resize', checkWidth);
+
+	function getOpenPanel() {
+		return panels.filter(function(panel) {
+			return panel.dialog.open;
+		})[0];
+	}
+
+	document.addEventListener('touchstart', function(event) {
+		var touch = event.touches[0],
+			selection = window.getSelection && window.getSelection();
+
+		swipe = null;
+		if (event.touches.length > 1 || document.querySelector('dialog[open]:not(.portal-panel)') ||
+			!root.classList.contains('portal-swipe') || touch.clientX < SCREEN_EDGE || touch.clientX > window.innerWidth - SCREEN_EDGE ||
+			(selection && !selection.isCollapsed) || (window.visualViewport && window.visualViewport.scale > 1.05) || isSwipeable(event.target)) {
+			return;
+		}
+		swipe = {x: touch.clientX, y: touch.clientY, time: event.timeStamp, panel: getOpenPanel(), active: false, progress: 0, speed: 0};
+		swipe.wasOpen = !!swipe.panel;
+	}, {passive: true});
+
+	document.addEventListener('touchmove', function(event) {
+		if (!swipe) {
+			return;
+		}
+
+		var touch = event.touches[0],
+			x = touch.clientX - swipe.x,
+			y = touch.clientY - swipe.y,
+			previous = swipe.progress;
+
+		if (!swipe.active) {
+			if (Math.abs(x) < SWIPE_START && Math.abs(y) < SWIPE_START) {
+				return;
+			}
+			// The page is scrolled
+			if (Math.abs(x) < Math.abs(y) * 1.5) {
+				swipe = null;
+				return;
+			}
+			if (!swipe.wasOpen) {
+				swipe.panel = panels.filter(function(panel) {
+					return !panel.tab.hidden && panel.sign * x < 0;
+				})[0];
+			} else if (swipe.panel.sign * x < 0) {
+				swipe.panel = null;
+			}
+			if (!swipe.panel || swipe.panel.isMoving()) {
+				swipe = null;
+				return;
+			}
+			swipe.active = true;
+			// Start at the finger without a jump
+			swipe.x = touch.clientX;
+			x = 0;
+			previous = swipe.progress = swipe.wasOpen ? 1 : 0;
+			swipe.panel.setProgress(swipe.progress);
+			swipe.panel.show();
+			swipe.width = swipe.panel.dialog.offsetWidth;
+		}
+
+		swipe.progress = Math.max(0, Math.min(1, (swipe.wasOpen ? 1 : 0) - swipe.panel.sign * x / swipe.width));
+		swipe.speed = (swipe.progress - previous) / Math.max(1, event.timeStamp - swipe.time);
+		swipe.time = event.timeStamp;
+		swipe.panel.setProgress(swipe.progress);
+	}, {passive: true});
+
+	function end(event) {
+		var current = swipe;
+		swipe = null;
+		if (!current || !current.active) {
+			return;
+		}
+		if (event.type === 'touchcancel') {
+			current.panel.settle(current.wasOpen);
+		} else if (Math.abs(current.speed) > 0.0008 && event.timeStamp - current.time < 100) {
+			// A quick swipe does not have to be long
+			current.panel.settle(current.speed > 0);
+		} else {
+			current.panel.settle(current.progress > (current.wasOpen ? 0.7 : 0.3));
+		}
+	}
+	document.addEventListener('touchend', end, {passive: true});
+	document.addEventListener('touchcancel', end, {passive: true});
+}
+
+/**
+ * Compact layout: There is no space for the columns on small screens, they are swiped in from the sides
+ */
+function initPanels() {
+	var rtl = document.body.classList.contains('rtl'),
+		isPortal = portalBody.classList.contains('portal-page'),
+		modules = [],
+		lastScroll = window.pageYOffset;
+
+	if (!portalBody.classList.contains('portal-compact') || !document.createElement('dialog').showModal || !window.matchMedia) {
+		return;
+	}
+
+	/**
+	 * Get the panel of a module at the current size of the window
+	 */
+	function getPanel(module, column) {
+		var isRight = module.classList.contains('portal-mobile-right');
+
+		if (module.classList.contains('portal-mobile-hidden')) {
+			return null;
+		}
+		if (isPortal) {
+			if (!matches(PHONE) || !(isRight || module.classList.contains('portal-mobile-left'))) {
+				return null;
+			}
+		} else if (!matches(column.id === 'portal-right' && portalBody.classList.contains('portal-has-left') ? SMALL_DESKTOP : TABLET)) {
+			return null;
+		} else if (!isRight && !module.classList.contains('portal-mobile-left')) {
+			// There is no other place for the module on the pages of the board
+			isRight = column.id === 'portal-right';
+		}
+		return panels[isRight ? 1 : 0];
+	}
+
+	/**
+	 * Move a module without loading its frames again, if this is supported by the browser
+	 */
+	function move(parent, module, before) {
+		if (parent.moveBefore) {
+			try {
+				parent.moveBefore(module, before);
+				return;
+			} catch (e) {}
+		}
+		parent.insertBefore(module, before);
+	}
+
+	function update() {
+		panels.forEach(function(panel) {
+			panel.last = null;
+		});
+		modules.forEach(function(entry) {
+			var panel = getPanel(entry.module, entry.column);
+
+			if (panel) {
+				if (entry.module.parentNode !== panel.content) {
+					move(panel.content, entry.module, panel.last ? panel.last.nextSibling : panel.content.firstChild);
+				}
+				panel.last = entry.module;
+			} else if (entry.module.parentNode !== entry.column) {
+				move(entry.column, entry.module, entry.position);
+			}
+		});
+		panels.forEach(function(panel) {
+			panel.tab.hidden = !panel.last;
+			if (!panel.last && panel.dialog.open) {
+				panel.dialog.close();
+			}
+		});
+	}
+
+	each(portalBody, '.portal-module', function(module) {
+		// There is nothing to show, e.g. the login form on the login page
+		if (!module.children.length) {
+			return;
+		}
+		var position = document.createComment('');
+		module.parentNode.insertBefore(position, module.nextSibling);
+		modules.push({module: module, column: module.parentNode, position: position});
+	});
+
+	setColors();
+	panels = [createPanel('left', !rtl), createPanel('right', rtl)];
+	update();
+	initSwipe();
+
+	[PHONE, TABLET, SMALL_DESKTOP].forEach(function(query) {
+		var list = window.matchMedia(query);
+		if (list.addEventListener) {
+			list.addEventListener('change', update);
+		}
+	});
+
+	function hideTabs(hide) {
+		panels.forEach(function(panel) {
+			panel.tab.classList.toggle('portal-away', hide);
+		});
+	}
+
+	// Do not cover the text while reading, the tabs are back as soon as the page is scrolled up
+	window.addEventListener('scroll', function() {
+		var scroll = Math.max(0, window.pageYOffset),
+			atEnd = scroll + window.innerHeight >= document.documentElement.scrollHeight - 40;
+		if (Math.abs(scroll - lastScroll) > 10 || atEnd) {
+			hideTabs(scroll > lastScroll && scroll > 100 && !atEnd);
+			lastScroll = scroll;
+		}
+	}, {passive: true});
+	// The keyboard needs the space while writing
+	['focusin', 'focusout'].forEach(function(name) {
+		document.addEventListener(name, function(event) {
+			if (event.target.matches && event.target.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button])')) {
+				hideTabs(name === 'focusin');
+			}
+		});
+	});
+}
+
+initPanels();
 each(document, '.portal-module', initCollapse);
 each(document, '.portal-carousel', initCarousel);
 each(document, IMAGES, initImage);

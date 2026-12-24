@@ -1,151 +1,255 @@
-@media (max-width: 1040px) {
-	.responsive-portal-announcements dd.views {
-		display: none !important;
+/*
+* Modules on narrow columns, it does not matter how large the screen is
+*/
+@container portal (max-width: 620px) {
+	.responsive-portal-news dl.row-item,
+	.responsive-portal-announcements dl.row-item,
+	#portal-forumlist dl.row-item {
+		display: flex;
 	}
 
-	dd.responsive-portal-announcements {
-		display: none !important;
+	.portal-module .responsive-portal-news dt,
+	.portal-module .responsive-portal-announcements dt,
+	.portal-module #portal-forumlist ul.topiclist dt {
+		flex: 1;
+		width: auto;
+		min-width: 0;
+		margin: 0;
 	}
 
-	.responsive-portal-announcements dd.posts,
-	.responsive-portal-announcements dd.views {
-		display: none !important;
+	.portal-module .responsive-portal-news dt .list-inner,
+	.portal-module .responsive-portal-announcements dt .list-inner,
+	.portal-module #portal-forumlist ul.topiclist dt .list-inner {
+		margin: 0;
 	}
 
-	dt#a {
-		width: 125% !important;
+	.portal-module .topiclist dd.topics,
+	.portal-module .topiclist dd.posts,
+	.portal-module .topiclist dd.views {
+		display: none;
 	}
 
-	.responsive-portal-announcements dt {
-		width: 130% !important;
+	#portal-forumlist ul.topiclist dd.lastpost,
+	ul.responsive-portal-news dd.lastpost,
+	ul.responsive-portal-announcements dd.lastpost {
+		flex: 0 0 35%;
+		width: auto;
 	}
 
-	dd.responsive-portal-news {
-		display: none !important;
+	/* titles of the lists */
+	.portal-module li.header dl:has(> dd.responsive-portal-news),
+	.portal-module li.header dl:has(> dd.responsive-portal-announcements) {
+		display: flex;
 	}
 
-	.responsive-portal-news dd.posts,
-	.responsive-portal-news dd.views {
-		display: none !important;
+	.portal-module li.header dl:has(> dd.responsive-portal-news) dt,
+	.portal-module li.header dl:has(> dd.responsive-portal-announcements) dt {
+		flex: 1;
+		width: auto;
+		min-width: 0;
+		margin-right: 0;
+		margin-left: 0;
 	}
 
-	.responsive-portal-news dt {
-		width: 130% !important;
-	}
-
-	dt#n {
-		width: 125% !important;
-	}
-
-	.topiclist .topics,
-	.topiclist .posts {
-		display: none !important;
-	}
-
-	#portal-forumlist dl.icon dt {
-		width: 125% !important;
-	}
-}
-
-@media (max-width: 895px) {
-	div#portal-right {
-		width: 49% !important;
-		margin-left: 1% !important;
-	}
-
-	div#portal-left {
-		width: 50% !important;
-		margin-left: 0 !important;
-	}
-
-	.rtl div#portal-right {
-		margin-left: 0 !important;
-		margin-right: 1% !important;
-	}
-
-	.rtl div#portal-left {
-		margin-left: 0 !important;
-		margin-right: 0 !important;
-	}
-
-	div#portal-center {
-		margin-right: 0 !important;
-		margin-left: 0 !important;
-		padding-right: 0 !important;
-		padding-left: 0 !important;
-	}
-
-	.responsive-portal-news dt {
-		width: 100% !important;
-	}
-
-	.responsive-portal-announcements dt {
-		width: 100% !important;
+	.portal-module li.header dd.lastpost.responsive-portal-news,
+	.portal-module li.header dd.lastpost.responsive-portal-announcements {
+		flex: 0 0 35%;
+		width: auto;
 	}
 }
 
+@container portal (max-width: 500px) {
+	/* options of a poll: text and share in one line, the bar below */
+	.portal-module .portal-responsive-poll {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		gap: 4px 10px;
+		align-items: center;
+		padding: 6px 0;
+	}
+
+	.portal-module .portal-responsive-poll dt,
+	.portal-module .portal-responsive-poll dd {
+		float: none;
+		width: auto;
+		margin: 0;
+		padding: 0;
+	}
+
+	.portal-module .portal-responsive-poll dt label {
+		display: block;
+	}
+
+	.portal-module .portal-responsive-poll dd.resultbar > div {
+		white-space: nowrap;
+	}
+
+	.portal-module fieldset.polls .portal-responsive-poll dd.resultbar {
+		order: 1;
+		padding: 0;
+		grid-column: 1 / -1;
+	}
+
+	/* number of votes and links */
+	.portal-module fieldset.polls > dl:not(.portal-responsive-poll) > dt {
+		display: none;
+	}
+
+	.portal-module fieldset.polls > dl:not(.portal-responsive-poll) > dd.resultbar {
+		float: none;
+		width: 100%;
+		padding: 0;
+	}
+
+	.portal-carousel-excerpt {
+		display: none !important;
+	}
+
+	.portal-carousel-caption {
+		padding: 40px 14px 26px;
+	}
+}
+
+/* links of menus next to each other */
+@container portal (min-width: 320px) {
+	.portal-navigation ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 0 10px;
+	}
+}
+
+/* there is not enough space for three columns next to the content of the board */
+@media (min-width: 901px) and (max-width: 1100px) {
+	#portal-body.portal-all.portal-has-left.portal-has-right {
+		grid-template-columns: var(--portal-left) minmax(0, 1fr);
+		grid-template-areas: "left center";
+	}
+}
+
+@media (max-width: 1100px) {
+	.portal-all.portal-has-left > #portal-right {
+		display: none;
+	}
+}
+
+@media (max-width: 900px) {
+	.portal-all.portal-compact > #portal-left,
+	.portal-all.portal-compact > #portal-right {
+		display: none;
+	}
+}
+
+/* the classic layout keeps one column on the pages of the board as long as possible */
+@media (min-width: 541px) and (max-width: 900px) {
+	#portal-body.portal-all.portal-classic.portal-has-left {
+		grid-template-columns: var(--portal-left) minmax(0, 1fr);
+		grid-template-areas: "left center";
+	}
+
+	#portal-body.portal-all.portal-classic.portal-has-right:not(.portal-has-left) {
+		grid-template-columns: minmax(0, 1fr) var(--portal-right);
+		grid-template-areas: "center right";
+	}
+
+	.portal-all.portal-classic > .portal-body-center {
+		grid-area: center;
+	}
+
+	.portal-all.portal-classic > #portal-left {
+		grid-area: left;
+	}
+
+	.portal-all.portal-classic > #portal-right {
+		grid-area: right;
+	}
+
+	.portal-classic > .portal-body-center :is(dd.posts, dd.views, dd.topics) {
+		display: none !important;
+	}
+}
+
+@media (max-width: 540px) {
+	.portal-all.portal-classic > #portal-left,
+	.portal-all.portal-classic > #portal-right {
+		display: none;
+	}
+}
+
+/*
+* Tablets: the columns are placed side by side below the center.
+* The classic layout does the same on phones.
+*/
 @media (max-width: 700px) {
-	div#portal-left .header dt,
-	div#portal-right .header dt {
-		margin-bottom: -7px !important;
+	#portal-body.portal-page.portal-classic {
+		--portal-gap: 6px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
-	.jumpbox {
-		margin: 15px auto;
+	.portal-page.portal-classic > :is(#portal-top, #portal-center, #portal-bottom),
+	.portal-page.portal-classic:not(.portal-has-left) > #portal-right,
+	.portal-page.portal-classic:not(.portal-has-right) > #portal-left {
+		grid-column: 1 / -1;
 	}
 
-	.copyright {
-		clear: both;
+	.portal-classic > :is(#portal-left, #portal-right) .forabg {
+		margin-right: 0;
+		margin-left: 0;
 	}
 
-	.responsive-portal-news dd.lastpost,
-	.responsive-portal-announcements dd.lastpost {
-		display: none !important;
+	.portal-classic .portal-side .inputbox,
+	.portal-classic .portal-side select {
+		box-sizing: border-box;
+		max-width: 100%;
 	}
 
-	.responsive-portal-news dt .list-inner,
-	.responsive-portal-announcements dt .list-inner {
-		margin-right: 0 !important;
+	.portal-classic .portal-thumbnail img {
+		width: 80px;
+		height: 60px;
+	}
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+	#portal-body.portal-page {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
-	.responsive-portal-news dt,
-	.responsive-portal-announcements dt {
-		width: 100% !important;
+	.portal-page > :is(#portal-top, #portal-center, #portal-bottom) {
+		grid-column: 1 / -1;
 	}
 
-	dt#n,
-	dt#a {
-		width: 100% !important;
+	/* only one of the columns is in use */
+	.portal-page:not(.portal-has-left) > #portal-right,
+	.portal-page:not(.portal-has-right) > #portal-left {
+		grid-column: 1 / -1;
+		columns: 2;
+		column-gap: var(--portal-gap);
 	}
 
-	.portal-responsive-poll .resultbar {
-		display: none !important;
+	.portal-page .jumpbox {
+		margin-bottom: 10px;
 	}
 
-	.portal-responsive-poll dt {
-		width: 45% !important;
+	.portal-page > :is(#portal-left, #portal-right) > .portal-module {
+		break-inside: avoid;
+	}
+}
+
+/*
+* Phones
+*/
+@media (max-width: 700px) {
+	#portal-body.portal-page {
+		padding-top: 5px;
 	}
 
-	.portal-responsive-poll dd {
-		width: 45% !important;
-		float: right !important;
+	.portal-page > div > .portal-mobile-hidden {
+		display: none;
 	}
 
-	.row .pagination .ellipsis + li {
-		display: inline !important;
-		vertical-align: bottom !important;
-	}
-
-	#portal-forumlist dl.icon dt {
-		width: 100% !important;
-	}
-
-	#portal-left ul.topiclist dd,
-	#portal-right ul.topiclist dd {
-		display: block !important;
-	}
-
-	.portal-responsive-show {
+	/* the style hides all details of lists, the content of the modules is one of them */
+	.portal-module ul.topiclist dd.portal-side-wrapper,
+	.portal-module .portal-responsive-show {
 		display: block !important;
 	}
 
@@ -153,44 +257,418 @@
 		display: none !important;
 	}
 
-	#portal-body {
-		padding-top: 0 !important;
+	.portal-compact .portal-module .forabg > .inner > ul.topiclist:first-child > li.header dt {
+		padding: 9px 6px !important;
+		font-size: 1.3em;
+		line-height: 1.4;
+		text-align: start;
 	}
 
-	#portal-right > .portal-clear,
-	#portal-body > .portal-clear,
-	#portal-left > .portal-clear,
-	#portal-center > .portal-clear,
-	.portal-module > .portal-clear,
-	#portal-login-box .portal-clear {
-		display: none !important;
+	.portal-compact .portal-module .forabg > .inner > ul.topiclist:first-child > li.header dl.row-item {
+		margin-bottom: 0 !important;
 	}
 
-	#portal-right {
-		width: 50% !important;
+	.portal-compact .portal-side {
+		margin: 8px;
+		font-size: 1.15em;
+		line-height: 1.5;
 	}
 
-	#portal-left {
-		width: 50% !important;
+	/* posts are cards */
+	.portal-compact .portal-module-postbody > .post {
+		margin: 0;
+		padding: 14px 12px;
+		border-bottom: 1px solid rgba(128, 128, 128, 0.25);
 	}
 
-	#portal-center {
-		margin-left: 0 !important;
-		margin-right: 0 !important;
-		padding-left: 0 !important;
+	.portal-compact .portal-module-postbody > .post:last-child {
+		border-bottom: 0;
 	}
 
-	.b3p-jumpbox {
-		margin: 15px auto;
+	.portal-compact .portal-module-postbody > .post h4 {
+		font-size: 1.6em;
+		line-height: 1.35;
 	}
 
-	.b3p-copyright {
-		clear: both;
+	.portal-compact .portal-module-postbody > .post h4 .icon {
+		font-size: 14px;
+	}
+
+	.portal-compact .portal-module-postbody > .post .content {
+		min-height: 0;
+		font-size: 1.4em;
+		line-height: 1.55;
+	}
+
+	.portal-compact .portal-post-meta,
+	.portal-compact .portal-post-footer {
+		font-size: 1.2em;
+	}
+
+	.portal-compact .portal-post-meta {
+		flex-direction: column;
+	}
+
+	.portal-compact .portal-module-postbody .back2top {
+		display: none;
+	}
+
+	.portal-compact .portal-read-all-link {
+		width: 100%;
+	}
+
+	.portal-compact .portal-read-all-link a {
+		display: block;
+		padding: 10px;
+		border: 1px solid;
+		border-radius: 6px;
+		font-weight: bold;
+		text-align: center;
+	}
+
+	.portal-compact .portal-thumbnail,
+	.rtl .portal-compact .portal-thumbnail {
+		float: none;
+		display: block;
+		margin: 0 0 10px;
+	}
+
+	.portal-compact .portal-thumbnail img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 2;
+		border-radius: 6px;
+	}
+
+	.portal-compact .portal-thumbnail:has(.portal-image-small) {
+		float: inline-start;
+		margin-inline-end: 10px;
+	}
+
+	.portal-compact .portal-thumbnail .portal-image-small {
+		width: auto;
+		max-width: 100%;
+		aspect-ratio: auto;
+	}
+
+	/* the same image is part of the text or of the attachments */
+	.portal-compact .portal-thumbnail:has(~ .inline-attachment, ~ .postimage) {
+		display: none;
+	}
+
+	.portal-compact .inner > .content:has(> .portal-thumbnail) ~ .attachbox > dd:has(img) {
+		display: none;
+	}
+
+	.portal-compact .portal-module .attachbox {
+		display: flex;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+	}
+
+	.portal-compact .portal-module .attachbox > dt {
+		display: none;
+	}
+
+	.portal-compact .portal-module .attachbox > dd {
+		flex: none;
+		max-width: 80%;
+		margin: 0;
+		scroll-snap-align: start;
+	}
+
+	.portal-compact .portal-module .attachbox img {
+		max-height: 130px;
+	}
+
+	.portal-compact .portal-module .topictitle {
+		font-size: 1.15em;
+		line-height: 1.5;
+	}
+
+	.portal-compact .portal-whois-online-content p,
+	.portal-compact .portal-donation-center-content {
+		margin: 8px;
+		font-size: 1.15em;
+		line-height: 1.5;
+	}
+
+	/* images are swiped */
+	.portal-compact .portal-random-images {
+		flex-wrap: nowrap;
+		justify-content: safe center;
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+		scrollbar-width: none;
+	}
+
+	.portal-compact .portal-random-images a {
+		max-width: 85%;
+		scroll-snap-align: center;
+	}
+
+	/* enough space for fingers */
+	.portal-compact .portal-recent {
+		padding: 10px 8px;
+		font-size: 1.15em;
+	}
+
+	.portal-compact .portal-recent li a,
+	.portal-compact .portal-navigation ul li a {
+		max-width: none;
+		padding: 9px 0;
+	}
+
+	.portal-compact .portal-reload-link {
+		padding: 10px;
+	}
+
+	.portal-compact .portal-side .inputbox {
+		box-sizing: border-box;
+		width: 100% !important;
+		max-width: none;
+		min-height: 40px;
+		font-size: 16px;
+	}
+
+	.portal-compact .portal-side .button1,
+	.portal-compact .portal-side .button2,
+	.portal-compact .portal-poll-vote .button1 {
+		min-height: 40px;
+		padding: 6px 18px;
+	}
+
+	.portal-compact .portal-side select {
+		width: 100%;
+		max-width: none;
+		min-height: 40px;
+		font-size: 16px;
+	}
+
+	.portal-page.portal-compact .jumpbox {
+		display: none;
 	}
 }
 
-@media (max-width: 500px) {
-	.portal-news-pagination .pagination {
+@media (hover: none) {
+	.portal-carousel-button {
 		display: none;
+	}
+}
+
+/*
+* Compact layout: the columns are swiped in from the sides of the screen.
+* The colors are taken from the style by portal_modules.js.
+*/
+@media (max-width: 1100px) {
+	/* the browser scrolls up and down, portal_modules.js takes care of left and right */
+	.portal-swipe body {
+		touch-action: pan-y pinch-zoom;
+	}
+}
+
+.portal-tab {
+	position: fixed;
+	z-index: 40;
+	top: 50%;
+	width: 15px;
+	height: 64px;
+	margin-top: -32px;
+	padding: 0;
+	border: 0;
+	background: var(--portal-tab-background, #0076b1);
+	box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+	color: var(--portal-tab-color, #fff);
+	cursor: pointer;
+	opacity: 0.85;
+	transition: transform 0.25s;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* larger area for fingers */
+.portal-tab::after {
+	content: "";
+	position: absolute;
+	inset: -10px -18px;
+}
+
+.portal-tab .icon {
+	color: inherit;
+	font-size: 10px;
+}
+
+.portal-tab .icon::before {
+	padding: 0;
+}
+
+.portal-tab[hidden] {
+	display: none;
+}
+
+.portal-tab-left {
+	left: 0;
+	border-radius: 0 8px 8px 0;
+}
+
+.portal-tab-right {
+	right: 0;
+	border-radius: 8px 0 0 8px;
+}
+
+/* narrow enough to not cover the posts */
+@media (max-width: 700px) {
+	#portal-body:not(.portal-page) .portal-tab {
+		width: 7px;
+	}
+
+	#portal-body:not(.portal-page) .portal-tab .icon {
+		display: none;
+	}
+}
+
+.portal-tab-left.portal-away {
+	transform: translateX(-40px);
+}
+
+.portal-tab-right.portal-away {
+	transform: translateX(40px);
+}
+
+.portal-panel {
+	position: fixed;
+	top: 0;
+	bottom: 0;
+	box-sizing: border-box;
+	width: min(380px, 88vw);
+	max-width: none;
+	height: auto;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: var(--portal-panel-background, #fff);
+	box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
+	color: inherit;
+	overflow: hidden;
+	touch-action: pan-y pinch-zoom;
+}
+
+.portal-panel[open] {
+	display: flex;
+	flex-direction: column;
+}
+
+.portal-panel-left {
+	right: auto;
+	left: 0;
+}
+
+.portal-panel-right {
+	right: 0;
+	left: auto;
+}
+
+.portal-panel::backdrop {
+	background: rgba(0, 0, 0, 0.5);
+	opacity: var(--portal-panel-progress, 1);
+}
+
+.portal-panel.portal-moving::backdrop {
+	transition: opacity 0.25s;
+}
+
+.portal-panel-header {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-inline-start: 12px;
+	padding-top: env(safe-area-inset-top, 0px);
+	font-size: 16px;
+	font-weight: bold;
+}
+
+.portal-panel-title {
+	outline: 0;
+}
+
+.portal-panel-close {
+	width: 48px;
+	height: 46px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.portal-panel-close .icon {
+	font-size: 20px;
+}
+
+.portal-panel-content {
+	flex: 1;
+	min-height: 0;
+	padding: 0 8px calc(12px + env(safe-area-inset-bottom, 0px));
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+}
+
+.portal-panel .portal-module .forabg {
+	margin-right: 0;
+	margin-left: 0;
+}
+
+/* one link per line, there is enough space for the counters of the user menu */
+.portal-panel .portal-navigation ul {
+	display: block;
+}
+
+.portal-panel .portal-navigation ul li a {
+	max-width: none;
+	padding: 10px 0;
+	font-size: 14px;
+}
+
+.portal-panel .portal-navigation ul li a:active {
+	background: rgba(128, 128, 128, 0.15);
+}
+
+.portal-panel .portal-random-images {
+	flex-wrap: wrap;
+}
+
+.portal-panel .portal-random-images a {
+	width: 100%;
+	max-width: none;
+	height: auto;
+	min-height: 180px;
+}
+
+.portal-panel .portal-random-images img {
+	width: 100%;
+	height: auto;
+	max-height: 55vh;
+}
+
+.portal-panel .portal-clock {
+	width: 135px;
+	margin-right: auto;
+	margin-left: auto;
+}
+
+.portal-panel .portal-calendar-days td {
+	height: 34px;
+	vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.portal-tab,
+	.portal-panel.portal-moving::backdrop {
+		transition: none;
 	}
 }

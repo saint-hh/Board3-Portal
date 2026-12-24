@@ -1,0 +1,24 @@
+{% for topic in loops.portal_feed %}
+	<article class="portal-card{% if topic.S_UNREAD %} portal-card-unread{% endif %}" data-topic-id="{{ topic.TOPIC_ID }}">
+		<header class="portal-card-header">
+			<span class="portal-card-avatar" aria-hidden="true">{% if topic.AVATAR %}{{ topic.AVATAR }}{% else %}{{ topic.INITIAL }}{% endif %}</span>
+			<span class="portal-card-meta">
+				<span><strong>{{ topic.AUTHOR }}</strong> {% if topic.S_REPLY %}{{ lang('PORTAL_FEED_REPLIED') }}{% else %}{{ lang('PORTAL_FEED_STARTED') }}{% endif %}</span>
+				<span>{{ topic.TIME }} &bull; <a href="{{ topic.U_FORUM }}">{{ topic.FORUM_NAME }}</a></span>
+			</span>
+		</header>
+		<a class="portal-card-body" href="{{ topic.U_TOPIC }}">
+			<strong class="portal-card-title">{% if topic.S_LOCKED %}<i class="icon fa-lock fa-fw" aria-hidden="true"></i>{% endif %}{{ topic.TITLE }}</strong>
+			{% if topic.EXCERPT %}<span class="portal-card-text">{{ topic.EXCERPT }}</span>{% endif %}
+			{% if topic.U_IMAGE %}<span class="portal-card-image"><img src="{{ topic.U_IMAGE }}" alt="" loading="lazy"></span>{% endif %}
+		</a>
+		<footer class="portal-card-footer">
+			<a href="{{ topic.U_TOPIC }}" title="{{ lang('REPLIES') }}"><i class="icon fa-comment-o fa-fw" aria-hidden="true"></i><span class="portal-card-replies">{{ topic.REPLIES }}</span><span class="sr-only"> {{ lang('REPLIES') }}</span></a>
+			{% if topic.U_REPLY %}<a href="{{ topic.U_REPLY }}" data-portal-reply="{{ topic.TITLE|striptags|e('html_attr') }}"><i class="icon fa-reply fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_REPLY') }}</span></a>{% endif %}
+			{% if topic.U_MARK_READ %}<button type="button" class="portal-card-read" data-portal-read="{{ topic.U_MARK_READ }}"><i class="icon fa-check fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_FEED_READ') }}</span></button>{% endif %}
+		</footer>
+	</article>
+{% endfor %}
+{% if U_PORTAL_FEED_MORE %}
+	<p class="portal-feed-more"><a class="portal-button" href="{{ U_PORTAL_FEED_MORE }}">{{ lang('PORTAL_FEED_MORE') }}</a></p>
+{% endif %}

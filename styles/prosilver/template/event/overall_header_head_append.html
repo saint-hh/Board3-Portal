@@ -1,12 +1,15 @@
 {% if T_EXT_THEME_PATH %}
 	{% INCLUDECSS '@board3_portal/portal.css' %}
-	{% if S_PORTAL_ALL %}
-		{% INCLUDECSS '@board3_portal/portal_all.css' %}
-		{% INCLUDECSS '@board3_portal/portal_all_responsive.css' %}
-	{% else %}
-		{% INCLUDECSS '@board3_portal/portal_responsive.css' %}
-		{% if S_PORTAL_HIDE_NAVBAR %}
-			{% INCLUDECSS '@board3_portal/portal_hide_navbar.css' %}
-		{% endif %}
+	{% INCLUDECSS '@board3_portal/portal_responsive.css' %}
+	{% if not S_PORTAL_ALL and S_PORTAL_HIDE_NAVBAR %}
+		{% INCLUDECSS '@board3_portal/portal_hide_navbar.css' %}
 	{% endif %}
+{% endif %}
+{% if U_PORTAL_FEED %}
+	{% INCLUDECSS '@board3_portal/portal_mobile.css' %}
+{% endif %}
+{% if S_PORTAL_APP %}
+	<link rel="manifest" href="{{ U_PORTAL_MANIFEST }}">
+	<link rel="apple-touch-icon" href="{{ U_PORTAL_APP_ICON }}">
+	<meta name="mobile-web-app-capable" content="yes">
 {% endif %}

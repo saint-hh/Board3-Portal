@@ -7,139 +7,52 @@
 {% endif %}
 {% EVENT board3_portal_body_before %}
 
-<div id="portal-body" role="grid"{% if S_PORTAL_COLLAPSE %} data-portal-collapse="1" data-lang-collapse="{{ lang('PORTAL_COLLAPSE') }}" data-lang-expand="{{ lang('PORTAL_EXPAND') }}"{% endif %}>
-	{# [+] top module area #}
+{# The order is the one of small screens. The columns are placed next to the center by portal.css. #}
+<div id="portal-body" {% INCLUDE 'portal/_body_attributes.html' %}>
 	{% if S_TOP_COLUMN %}
-		<div id="portal-top" role="rowgroup">
-			<ul>
-				<li>
-					{% for module_top in modules_top %}
-						{% DEFINE TEMPLATE_FILE = ''~ module_top.TEMPLATE_FILE ~'' %}
-						{% DEFINE IMAGE_SRC = ''~ module_top.IMAGE_SRC ~'' %}
-						{% DEFINE IMAGE_WIDTH = ''~ module_top.IMAGE_WIDTH ~'' %}
-						{% DEFINE IMAGE_HEIGHT = ''~ module_top.IMAGE_HEIGHT ~'' %}
-						{% DEFINE CUSTOM_CODE = ''~ module_top.CODE ~'' %}
-						{% DEFINE TITLE = ''~ module_top.TITLE ~'' %}
-						{% DEFINE MODULE_ID = ''~ module_top.MODULE_ID ~'' %}
-						{% DEFINE FA_ICON = ''~ module_top.FA_ICON ~'' %}
-						{% DEFINE FA_SIZE = ''~ module_top.FA_SIZE ~'' %}
-						{% DEFINE FA_ENABLED = ''~ module_top.FA_ENABLED ~'' %}
-						<div class="portal-module{% if module_top.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ module_top.MODULE_ID }}">
-							{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
-						</div>
-					{% endfor %}
-				</li>
-			</ul>
+		<div id="portal-top">
+			{% for portal_module in modules_top %}
+				{% INCLUDE 'portal/_module.html' %}
+			{% endfor %}
 		</div>
 	{% endif %}
-	{# [-] top module area #}
-
-	{# [+] center module area #}
 	{% if S_CENTER_COLUMN %}
-		<div id="portal-center-wrapper">
-			<div id="portal-center" style="margin: 0 {% if S_RIGHT_COLUMN %}{{ S_PORTAL_RIGHT_COLUMN }}px{% else %}-{{ definition.BLOCK_DISTANCE }}{% endif %} 0 {% if S_LEFT_COLUMN %}{{ S_PORTAL_LEFT_COLUMN }}px{% else %}-{{ definition.BLOCK_DISTANCE }}{% endif %}; padding: 0 {{ definition.BLOCK_DISTANCE }};" role="rowgroup">
-				{% for module_center in modules_center %}
-					{% DEFINE TEMPLATE_FILE = ''~ module_center.TEMPLATE_FILE ~'' %}
-					{% DEFINE IMAGE_SRC = ''~ module_center.IMAGE_SRC ~'' %}
-					{% DEFINE IMAGE_WIDTH = ''~ module_center.IMAGE_WIDTH ~'' %}
-					{% DEFINE IMAGE_HEIGHT = ''~ module_center.IMAGE_HEIGHT ~'' %}
-					{% DEFINE CUSTOM_CODE = ''~ module_center.CODE ~'' %}
-					{% DEFINE TITLE = ''~ module_center.TITLE ~'' %}
-					{% DEFINE MODULE_ID = ''~ module_center.MODULE_ID ~'' %}
-					{% DEFINE FA_ICON = ''~ module_center.FA_ICON ~'' %}
-					{% DEFINE FA_SIZE = ''~ module_center.FA_SIZE ~'' %}
-					{% DEFINE FA_ENABLED = ''~ module_center.FA_ENABLED ~'' %}
-					<div class="portal-module{% if module_center.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ module_center.MODULE_ID }}">
-						{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
-					</div>
-				{% endfor %}
-				{% if S_DISPLAY_JUMPBOX and B3P_DISPLAY_JUMPBOX %}
-					<br>
-					{% INCLUDE 'portal/modules/jumpbox.html' %}
-				{% endif %}
-			</div>
+		<div id="portal-center">
+			{% for portal_module in modules_center %}
+				{% INCLUDE 'portal/_module.html' %}
+			{% endfor %}
+			{% if S_DISPLAY_JUMPBOX and B3P_DISPLAY_JUMPBOX %}
+				{% INCLUDE 'portal/modules/jumpbox.html' %}
+			{% endif %}
 		</div>
 	{% endif %}
-	{# [-] center module area #}
-
-	{# [+] left module area #}
 	{% if S_LEFT_COLUMN %}
-		<div id="portal-left" style="width: {{ S_PORTAL_LEFT_COLUMN }}px;" role="rowgroup">
-			{% for module_left in modules_left %}
-				{% DEFINE TEMPLATE_FILE = ''~ module_left.TEMPLATE_FILE ~'' %}
-				{% DEFINE IMAGE_SRC = ''~ module_left.IMAGE_SRC ~'' %}
-				{% DEFINE IMAGE_WIDTH = ''~ module_left.IMAGE_WIDTH ~'' %}
-				{% DEFINE IMAGE_HEIGHT = ''~ module_left.IMAGE_HEIGHT ~'' %}
-				{% DEFINE CUSTOM_CODE = ''~ module_left.CODE ~'' %}
-				{% DEFINE TITLE = ''~ module_left.TITLE ~'' %}
-				{% DEFINE MODULE_ID = ''~ module_left.MODULE_ID ~'' %}
-				{% DEFINE FA_ICON = ''~ module_left.FA_ICON ~'' %}
-				{% DEFINE FA_SIZE = ''~ module_left.FA_SIZE ~'' %}
-				{% DEFINE FA_ENABLED = ''~ module_left.FA_ENABLED ~'' %}
-				<div class="portal-module{% if module_left.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ module_left.MODULE_ID }}">
-					{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
-				</div>
+		<div id="portal-left">
+			{% for portal_module in modules_left %}
+				{% INCLUDE 'portal/_module.html' %}
 			{% endfor %}
 		</div>
 	{% endif %}
-	{# [-] left module area #}
-
-	{# [+] right module area #}
 	{% if S_RIGHT_COLUMN %}
-		<div id="portal-right" style="width: {{ S_PORTAL_RIGHT_COLUMN }}px; margin-{% if S_CONTENT_DIRECTION eq 'rtl' %}right{% else %}left{% endif %}: -{{ S_PORTAL_RIGHT_COLUMN }}px;" data-width="{{ S_PORTAL_RIGHT_COLUMN }}" role="rowgroup">
-			{% for module_right in modules_right %}
-				{% DEFINE TEMPLATE_FILE = ''~ module_right.TEMPLATE_FILE ~'' %}
-				{% DEFINE IMAGE_SRC = ''~ module_right.IMAGE_SRC ~'' %}
-				{% DEFINE IMAGE_WIDTH = ''~ module_right.IMAGE_WIDTH ~'' %}
-				{% DEFINE IMAGE_HEIGHT = ''~ module_right.IMAGE_HEIGHT ~'' %}
-				{% DEFINE CUSTOM_CODE = ''~ module_right.CODE ~'' %}
-				{% DEFINE TITLE = ''~ module_right.TITLE ~'' %}
-				{% DEFINE MODULE_ID = ''~ module_right.MODULE_ID ~'' %}
-				{% DEFINE FA_ICON = ''~ module_right.FA_ICON ~'' %}
-				{% DEFINE FA_SIZE = ''~ module_right.FA_SIZE ~'' %}
-				{% DEFINE FA_ENABLED = ''~ module_right.FA_ENABLED ~'' %}
-				<div class="portal-module{% if module_right.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ module_right.MODULE_ID }}">
-					{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
-				</div>
+		<div id="portal-right">
+			{% for portal_module in modules_right %}
+				{% INCLUDE 'portal/_module.html' %}
 			{% endfor %}
 		</div>
 	{% endif %}
-	{# [-] right module area #}
-
-	<br class="portal-clear">
-	{# [+] bottom module area #}
 	{% if S_BOTTOM_COLUMN %}
-		<div id="portal-bottom" role="rowgroup">
-			<ul>
-				<li>
-					{% for module_bottom in modules_bottom %}
-						{% DEFINE TEMPLATE_FILE = ''~ module_bottom.TEMPLATE_FILE ~'' %}
-						{% DEFINE IMAGE_SRC = ''~ module_bottom.IMAGE_SRC ~'' %}
-						{% DEFINE IMAGE_WIDTH = ''~ module_bottom.IMAGE_WIDTH ~'' %}
-						{% DEFINE IMAGE_HEIGHT = ''~ module_bottom.IMAGE_HEIGHT ~'' %}
-						{% DEFINE CUSTOM_CODE = ''~ module_bottom.CODE ~'' %}
-						{% DEFINE TITLE = ''~ module_bottom.TITLE ~'' %}
-						{% DEFINE MODULE_ID = ''~ module_bottom.MODULE_ID ~'' %}
-						{% DEFINE FA_ICON = ''~ module_bottom.FA_ICON ~'' %}
-						{% DEFINE FA_SIZE = ''~ module_bottom.FA_SIZE ~'' %}
-						{% DEFINE FA_ENABLED = ''~ module_bottom.FA_ENABLED ~'' %}
-						<div class="portal-module{% if module_bottom.S_HIDE_TITLE %} portal-module-no-title{% endif %}" data-module-id="{{ module_bottom.MODULE_ID }}">
-							{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
-						</div>
-					{% endfor %}
-				</li>
-			</ul>
+		<div id="portal-bottom">
+			{% for portal_module in modules_bottom %}
+				{% INCLUDE 'portal/_module.html' %}
+			{% endfor %}
 		</div>
 	{% endif %}
-	{# [-] bottom module area #}
 </div>
 
 {% EVENT board3_portal_body_after %}
 
 <div class="copyright b3p-copyright">Powered by <a href="https://www.board3.de/">Board3 Portal</a> &copy; 2009 - 2026 Board3 Group</div>
 
-{% INCLUDEJS 'portal/assets/jquery.getscrollbarwidth.js' %}
-{% INCLUDEJS 'portal/assets/portal.js' %}
 {% INCLUDEJS 'portal/assets/portal_modules.js' %}
 
 {% INCLUDE 'overall_footer.html' %}

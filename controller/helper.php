@@ -87,6 +87,13 @@ class helper
 	const GROUP_MODE_ANY = 1;
 	const GROUP_MODE_EXCLUDE = 2;
 
+	/** Display of a module on small screens */
+	const MOBILE_AUTO = 0;
+	const MOBILE_PAGE = 1;
+	const MOBILE_LEFT = 2;
+	const MOBILE_HIDDEN = 3;
+	const MOBILE_RIGHT = 4;
+
 	/** @var int Board3 module disabled */
 	const B3_MODULE_DISABLED = 0;
 
@@ -271,6 +278,7 @@ class helper
 			'FA_SIZE'			=> $row['module_fa_size'] ?? '',
 			'FA_ENABLED'		=> $use_fa,
 			'S_HIDE_TITLE'		=> !empty($row['module_hide_title']),
+			'MOBILE_CLASS'		=> $this->get_mobile_class($row),
 		];
 
 		/**
@@ -285,6 +293,33 @@ class helper
 		extract($this->dispatcher->trigger_event('board3.portal.assign_module_vars', compact($vars)));
 
 		$this->template->assign_block_vars('modules_' . $this->portal_columns->number_to_string($row['module_column']), $module_vars);
+	}
+
+	/**
+	* Get the CSS class that defines where a module is shown on small screens
+	*
+	* @param array $row Database row of the module
+	*
+	* @return string CSS class, empty if the module stays on the page
+	*/
+	protected function get_mobile_class($row)
+	{
+		$mobile = (int) ($row['module_mobile'] ?? self::MOBILE_AUTO);
+
+		if ($mobile === self::MOBILE_AUTO)
+		{
+			// There is not enough space for the side columns, the content of the portal stays on the page
+			$column = $this->portal_columns->number_to_string($row['module_column']);
+			$mobile = ['left' => self::MOBILE_LEFT, 'right' => self::MOBILE_RIGHT][$column] ?? self::MOBILE_PAGE;
+		}
+
+		$classes = [
+			self::MOBILE_LEFT	=> ' portal-mobile-left',
+			self::MOBILE_RIGHT	=> ' portal-mobile-right',
+			self::MOBILE_HIDDEN	=> ' portal-mobile-hidden',
+		];
+
+		return $classes[$mobile] ?? '';
 	}
 
 	/**

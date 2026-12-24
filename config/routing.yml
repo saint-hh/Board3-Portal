@@ -13,3 +13,28 @@ board3_portal_redirect_controller:
     path: /
     defaults:
         _controller: 'board3.portal.main:handle'
+
+board3_portal_feed_controller:
+    path: /portal/new/{tab}
+    defaults:
+        _controller: 'board3.portal.feed:handle'
+        tab: ''
+    requirements:
+        tab: 'unread|own|watched|recent'
+
+board3_portal_count_controller:
+    path: /portal/count
+    defaults:
+        _controller: 'board3.portal.feed:count'
+
+board3_portal_read_controller:
+    path: /portal/read/{topic_id}
+    defaults:
+        _controller: 'board3.portal.feed:mark_read'
+    requirements:
+        topic_id: '\d+'
+
+board3_portal_manifest_controller:
+    path: /portal/manifest
+    defaults:
+        _controller: 'board3.portal.app:manifest'

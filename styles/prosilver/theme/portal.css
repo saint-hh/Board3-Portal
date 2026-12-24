@@ -1,15 +1,96 @@
-/* main menu, user menu and the links */
-
-.content li {
-	list-style-type: inherit !important;
+/*
+* Layout: The order of the template is the one of small screens. The columns are placed
+* next to the center if there is enough space. Styles are able to override the variables.
+*
+* --portal-left, --portal-right   width of the columns, set in the ACP
+* --portal-gap                    space between the columns and modules
+*/
+#portal-body {
+	--portal-gap: 10px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	column-gap: var(--portal-gap);
+	align-items: start;
+	clear: both;
+	padding-top: 10px;
 }
 
-a {
+#portal-body.portal-all {
+	margin: 4px 0;
+	padding-top: 0;
+}
+
+.portal-module {
+	margin-bottom: var(--portal-gap);
+}
+
+/* modules without any output, e.g. the login form on the login page */
+.portal-module:not(:has(> *)) {
+	margin: 0;
+}
+
+/* the modules adapt to the width of the column they are in */
+#portal-top,
+#portal-center,
+#portal-left,
+#portal-right,
+#portal-bottom,
+.portal-panel-content {
+	min-width: 0;
+	container: portal / inline-size;
+}
+
+.portal-body-center {
+	min-width: 0;
+}
+
+@media (min-width: 901px) {
+	#portal-body.portal-has-left {
+		grid-template-columns: var(--portal-left) minmax(0, 1fr);
+		grid-template-areas: "top top" "left center" "bottom bottom";
+	}
+
+	#portal-body.portal-has-right {
+		grid-template-columns: minmax(0, 1fr) var(--portal-right);
+		grid-template-areas: "top top" "center right" "bottom bottom";
+	}
+
+	#portal-body.portal-has-left.portal-has-right {
+		grid-template-columns: var(--portal-left) minmax(0, 1fr) var(--portal-right);
+		grid-template-areas: "top top top" "left center right" "bottom bottom bottom";
+	}
+
+	#portal-body:is(.portal-has-left, .portal-has-right) > #portal-top {
+		grid-area: top;
+	}
+
+	#portal-body:is(.portal-has-left, .portal-has-right) > :is(#portal-center, .portal-body-center) {
+		grid-area: center;
+	}
+
+	#portal-body > #portal-left {
+		grid-area: left;
+	}
+
+	#portal-body > #portal-right {
+		grid-area: right;
+	}
+
+	#portal-body:is(.portal-has-left, .portal-has-right) > #portal-bottom {
+		grid-area: bottom;
+	}
+}
+
+:where(.portal-module) a {
 	display: inline-block;
 }
 
-ul {
+:where(.portal-module) ul {
 	list-style-type: disc;
+}
+
+.portal-module .content li {
+	list-style-type: inherit !important;
 }
 
 .b3p-icon {
@@ -192,8 +273,7 @@ a.portal-title-link {
 }
 
 .portal-read-all-link {
-	float: right;
-	margin: 0 0 5px 0;
+	margin-inline-start: auto;
 }
 
 .portal-module-postbody .post:not(:last-child) {
@@ -210,9 +290,60 @@ a.portal-forumtitle {
 	margin-bottom: 5px;
 }
 
-.portal-recent-column {
-	width: 33%;
-	vertical-align: top;
+.portal-recent {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+	gap: 10px;
+	padding: 5px;
+}
+
+.portal-recent ul {
+	margin: 4px 0 0;
+	padding: 0;
+}
+
+.portal-recent li a {
+	display: block;
+	padding: 2px 0;
+	font-weight: bold;
+	overflow-wrap: anywhere;
+}
+
+.rtl .portal-recent li a {
+	text-align: right;
+}
+
+/* news and announcements */
+.portal-post-meta,
+.portal-post-footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 2px 12px;
+	margin: 0;
+	padding: 3px 0;
+	font-size: 1.1em;
+	line-height: 1.6;
+}
+
+.portal-post-meta {
+	margin-bottom: 8px;
+}
+
+.portal-post-footer {
+	clear: both;
+	padding-top: 10px;
+}
+
+.portal-module .attachbox {
+	float: none;
+	width: auto;
+}
+
+.portal-module .attachbox img {
+	width: auto;
+	max-width: 100%;
+	max-height: 300px;
 }
 
 .portal-paypal-icon {
@@ -321,59 +452,9 @@ p.portal-side-poll-subtext {
 	border-top: 0;
 }
 
-/**
-* Replacement for table layout
-*/
-#portal-left,
-#portal-right {
-	position: relative;
-	float: left;
-}
-
-.rtl #portal-left,
-.rtl #portal-right {
-	float: right;
-}
-
-#portal-center-wrapper {
-	width: 100%;
-	float: left;
-	display: block;
-}
-
-#portal-center-wrapper .panel,
-#portal-center-wrapper .post,
-#portal-top .panel,
-#portal-top .post,
-#portal-bottom .panel,
-#portal-bottom .post {
+.portal-module .panel,
+.portal-module .post {
 	border-radius: 0;
-}
-
-.rtl #portal-center-wrapper {
-	float: right;
-}
-
-#portal-column-area {
-	width: 100%;
-	margin: 0 auto;
-}
-
-#portal-left {
-	margin-left: -100%;
-}
-
-.rtl #portal-left {
-	margin-right: -100%;
-	margin-left: 0;
-}
-
-/*
-* top spacing between portal body table and headerbar spacing is usually 10px
-*/
-#portal-body {
-	padding-top: 10px;
-	width: 100%;
 }
 
 .portal-side {
@@ -390,36 +471,35 @@ p.portal-side-poll-subtext {
 	width: 100%;
 }
 
-/*
-* This is needed in order to have the same spacing between blocks
-* as we have between the top blocks and the headerbar
-*/
-#portal-left .forabg,
-#portal-center .forabg,
-#portal-right .forabg,
-#portal-top .forabg,
-#portal-bottom .forabg {
+/* the distance is part of the module */
+.portal-module .forabg {
 	margin-bottom: 0;
 }
 
-#portal-body td {
+/* targets of links before the module do not need a line of their own */
+.portal-module > a[id]:empty {
+	position: absolute;
+}
+
+.portal-module > .portal-clear,
+.portal-module > form > div > .portal-clear {
+	display: none;
+}
+
+.portal-module td {
 	vertical-align: top;
 }
 
-#portal-body .row .pagination {
+.portal-module .row .pagination {
    margin: 1px 0 1px 12px;
 }
 
-#portal-body #viewpoll {
+.portal-module #viewpoll {
 	margin-left: 0;
 	margin-right: 0;
 }
 
-#portal-left li,
-#portal-center li,
-#portal-right li,
-#portal-top li,
-#portal-bottom li {
+#portal-body .portal-module li {
 	list-style-type: none;
 }
 
@@ -451,42 +531,33 @@ p.portal-side-poll-subtext {
 	text-align: right;
 }
 
-ul.topiclist dt .list-inner {
-	margin-right: 60%;
-}
+/* lists of topics and forums */
+@media (min-width: 701px) {
+	.portal-module ul.topiclist dt {
+		margin-right: -60%;
+	}
 
-ul.topiclist dt {
-	margin-right: -60%;
-}
+	.portal-module ul.topiclist dt .list-inner {
+		margin-right: 60%;
+	}
 
-ul.responsive-portal-news dd:last-of-type,
-ul.responsive-portal-announcements dd:last-of-type,
-#portal-forumlist ul dd:last-of-type {
-	width: 25%;
-}
+	.rtl .portal-module ul.topiclist dt {
+		margin-right: 0;
+		margin-left: -60%;
+	}
 
-dd.responsive-portal-news:last-of-type,
-dd.responsive-portal-announcements:last-of-type {
-	width: 25%;
-}
+	.rtl .portal-module ul.topiclist dt .list-inner {
+		margin-right: 0;
+		margin-left: 60%;
+	}
 
-.rtl ul.topiclist dt .list-inner {
-	margin-left: 60%;
-}
-
-.rtl ul.topiclist dt {
-	margin-left: -60%;
-}
-
-.rtl ul.responsive-portal-news dd:last-of-type,
-ul.responsive-portal-announcements dd:last-of-type,
-.rtl #portal-forumlist ul dd:last-of-type {
-	width: 25%;
-}
-
-.rtl dd.responsive-portal-news:last-of-type,
-dd.responsive-portal-announcements:last-of-type {
-	width: 25%;
+	ul.responsive-portal-news dd:last-of-type,
+	ul.responsive-portal-announcements dd:last-of-type,
+	dd.responsive-portal-news:last-of-type,
+	dd.responsive-portal-announcements:last-of-type,
+	#portal-forumlist ul dd:last-of-type {
+		width: 25%;
+	}
 }
 
 /* Portal clock
@@ -570,8 +641,7 @@ dd.responsive-portal-announcements:last-of-type {
 .portal-clock-front-seconds-down-right {
 	width: 21px;
 	height: 21px;
-	background-position: 0 0;
-	background: url("../../all/theme/images/portal/portal_clock_single.png") no-repeat;
+	background: url("../../all/theme/images/portal/portal_clock_single.png") no-repeat 0 0;
 }
 
 /* Minutes start
@@ -771,6 +841,7 @@ li.header.portal-collapsible dl {
 }
 
 .portal-collapsing {
+	box-sizing: border-box;
 	overflow: hidden;
 }
 
@@ -817,7 +888,7 @@ a.portal-carousel-slide {
 	display: block;
 	flex: 0 0 100%;
 	min-width: 0;
-	height: var(--portal-carousel-height, 300px);
+	height: min(var(--portal-carousel-height, 300px), 62vw);
 	overflow: hidden;
 	scroll-snap-align: start;
 	background: #2c4a63;
@@ -830,6 +901,7 @@ a.portal-carousel-slide:hover {
 }
 
 .portal-carousel-slide > img {
+	position: relative;
 	display: block;
 	width: 100%;
 	height: 100%;
@@ -873,16 +945,12 @@ a.portal-carousel-slide:hover {
 	filter: blur(15px) brightness(0.6);
 }
 
-.portal-carousel-slide > img {
-	position: relative;
-}
-
 .portal-carousel-caption {
 	position: absolute;
 	right: 0;
 	bottom: 0;
 	left: 0;
-	padding: 30px 50px 12px;
+	padding: 40px 50px 26px;
 	background: linear-gradient(transparent, rgba(0, 0, 0, 0.8) 40%);
 	text-shadow: 0 1px 2px #000;
 }
@@ -927,6 +995,37 @@ a.portal-carousel-slide:hover {
 	color: #fff;
 }
 
+.portal-carousel-dots {
+	position: absolute;
+	right: 0;
+	bottom: 10px;
+	left: 0;
+	display: flex;
+	justify-content: center;
+	gap: 6px;
+	pointer-events: none;
+}
+
+.portal-carousel-dots i {
+	width: 7px;
+	height: 7px;
+	border-radius: 4px;
+	background: rgba(255, 255, 255, 0.45);
+	transition: width 0.2s, background-color 0.2s;
+}
+
+.portal-carousel-dots i.portal-active {
+	width: 20px;
+	background: #fff;
+}
+
+.portal-carousel-counter {
+	padding: 2px 9px;
+	border-radius: 10px;
+	background: rgba(0, 0, 0, 0.45);
+	color: #fff;
+}
+
 .portal-carousel-prev {
 	left: 0;
 }
@@ -947,37 +1046,35 @@ a.portal-carousel-slide:hover {
 	transform: scaleX(-1);
 }
 
-@media (max-width: 700px) {
-	.portal-carousel-caption {
-		padding: 30px 42px 10px;
-	}
-
-	.portal-carousel-excerpt {
-		display: none !important;
-	}
-
-	.portal-thumbnail img {
-		width: 80px;
-		height: 60px;
-	}
-}
-
 /* random images, random topic and language selection */
 .portal-random-images {
 	display: flex;
-	flex-wrap: wrap;
 	gap: 8px;
+	flex-wrap: wrap;
 	justify-content: center;
 }
 
+/* the images are loaded later, keep the space for them */
 .portal-random-images a {
+	flex: none;
+	min-width: 100px;
 	max-width: 100%;
+	height: 180px;
+	text-align: center;
+}
+
+.portal-random-images a:has(> img:not(.portal-loaded)) {
+	background: rgba(128, 128, 128, 0.12);
+}
+
+.portal-random-images a[hidden] {
+	display: none;
 }
 
 .portal-random-images img {
-	display: block;
 	max-width: 100%;
-	max-height: 200px;
+	height: 100%;
+	object-fit: contain;
 }
 
 .portal-random-topic {
