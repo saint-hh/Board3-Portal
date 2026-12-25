@@ -95,7 +95,7 @@
 			<div class="pagination">
 				<span><i class="icon fa-clone fa-fw" aria-hidden="true"></i></span>
 				{{ announcements.TOTAL_ANNOUNCEMENTS }}
-				{% if announcements.AP_PAGE_NUMBER %}{% if announcements.AP_PAGINATION %} &bull; {{ announcements.AP_PAGE_NUMBER }} &bull; {{ announcements.AP_PAGINATION }}{% else %} &bull; {{ announcements.AP_PAGE_NUMBER }}{% endif %}{% endif %} &nbsp;
+				{% if announcements.AP_PAGE_NUMBER %}{% if announcements.AP_PAGINATION %} &bull; {{ announcements.AP_PAGE_NUMBER }} <span class="portal-responsive-hide">&bull;</span> {{ announcements.AP_PAGINATION }}{% else %} &bull; {{ announcements.AP_PAGE_NUMBER }}{% endif %}{% endif %} <span class="portal-responsive-hide">&nbsp;</span>
 			</div>
 		</div>
 	</li>

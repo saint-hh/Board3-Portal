@@ -8,17 +8,17 @@
 	{% endif %}
 {{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
 
-	<strong style="color:green{% if S_CONTENT_DIRECTION eq 'rtl' %}; float: right;{% endif %}">{{ lang('FRIENDS_ONLINE') }}</strong><br>
+	<div class="portal-heading"><strong style="color:green{% if S_CONTENT_DIRECTION eq 'rtl' %}; float: right;{% endif %}">{{ lang('FRIENDS_ONLINE') }}</strong><br></div>
 	{% for b3p_friends_online in loops.b3p_friends_online %}
-		<span class="portal-user-icon"></span><span class="portal-user-span"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span>{{ b3p_friends_online.USERNAME_FULL }}</span></span><br class="portal-clear">
+		<div class="portal-row"><span class="portal-user-icon"></span><span class="portal-user-span"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span>{{ b3p_friends_online.USERNAME_FULL }}</span></span><br class="portal-clear"></div>
 	{% else %}
 		<span class="portal-user-span">{{ lang('NO_FRIENDS_ONLINE') }}</span>
 		<br class="portal-clear">
 	{% endfor %}
 		<br class="portal-clear">
-		<strong style="color:red{% if S_CONTENT_DIRECTION eq 'rtl' %}; float: right;{% endif %}">{{ lang('FRIENDS_OFFLINE') }}</strong><br>
+		<div class="portal-heading"><strong style="color:red{% if S_CONTENT_DIRECTION eq 'rtl' %}; float: right;{% endif %}">{{ lang('FRIENDS_OFFLINE') }}</strong><br></div>
 	{% for b3p_friends_offline in loops.b3p_friends_offline %}
-		<span class="portal-user-icon"></span><span class="portal-user-span"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span>{{ b3p_friends_offline.USERNAME_FULL }}</span></span><br class="portal-clear">
+		<div class="portal-row"><span class="portal-user-icon"></span><span class="portal-user-span"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span>{{ b3p_friends_offline.USERNAME_FULL }}</span></span><br class="portal-clear"></div>
 	{% else %}
 		<span class="portal-user-span">{{ lang('NO_FRIENDS_OFFLINE') }}</span>
 	{% endfor %}

@@ -90,8 +90,13 @@
 		grid-column: 1 / -1;
 	}
 
+	/* phpBB hides these elements inside of lists, this includes the button to vote */
+	.portal-side #viewpoll dd {
+		display: block;
+	}
+
 	/* number of votes and links */
-	.portal-module fieldset.polls > dl:not(.portal-responsive-poll) > dt {
+	.portal-module fieldset.polls > dl:not(.portal-responsive-poll):not(.portal-poll-side-option) > dt {
 		display: none;
 	}
 
@@ -268,21 +273,18 @@
 		margin-bottom: 0 !important;
 	}
 
-	.portal-compact .portal-side {
-		margin: 8px;
-		font-size: 1.15em;
-		line-height: 1.5;
-	}
-
 	/* posts are cards */
 	.portal-compact .portal-module-postbody > .post {
 		margin: 0;
 		padding: 14px 12px;
+	}
+
+	.portal-compact .portal-module-postbody > .post:not(:last-child) {
 		border-bottom: 1px solid rgba(128, 128, 128, 0.25);
 	}
 
-	.portal-compact .portal-module-postbody > .post:last-child {
-		border-bottom: 0;
+	.portal-compact .portal-module-postbody > .post:has(> .inner > .pagination) {
+		padding-bottom: 1px;
 	}
 
 	.portal-compact .portal-module-postbody > .post h4 {
@@ -315,6 +317,7 @@
 
 	.portal-compact .portal-read-all-link {
 		width: 100%;
+		margin-top: 6px;
 	}
 
 	.portal-compact .portal-read-all-link a {
@@ -398,6 +401,101 @@
 		line-height: 1.5;
 	}
 
+	/* page numbers */
+	.portal-compact .portal-module .pagination,
+	.rtl .portal-compact .portal-module .pagination {
+		float: none;
+		margin: 8px 0;
+		font-size: 1.1em;
+		text-align: center;
+	}
+
+	.portal-compact .portal-module .pagination ul {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		margin: 8px 0 0;
+	}
+
+	/* the spaces between the numbers */
+	.portal-compact .portal-module .pagination li:not(:has(a, span)) {
+		display: none !important;
+	}
+
+	.portal-compact .portal-module .pagination li a,
+	.portal-compact .portal-module .pagination li.active span {
+		position: relative;
+		display: block;
+		box-sizing: border-box;
+		min-width: 30px;
+		height: 30px;
+		padding: 0 6px;
+		border-radius: 4px;
+		font-size: 13px;
+		line-height: 28px;
+		text-align: center;
+	}
+
+	/* larger area for fingers than visible */
+	.portal-compact .portal-module .pagination li a::after {
+		content: "";
+		position: absolute;
+		inset: -7px -5px;
+	}
+
+	.portal-compact .portal-module .pagination li.ellipsis span {
+		font-size: 13px;
+	}
+
+	/* only the closest pages if some of them are left out anyway */
+	.portal-compact .portal-module .pagination .ellipsis ~ li:has(+ li + li + li + li + li + .active),
+	.portal-compact .portal-module .pagination .ellipsis ~ li:has(+ li + li + li + li + li + li + li + .active),
+	.portal-compact .portal-module .pagination .active + li + li + li + li + li + li:has(~ .ellipsis),
+	.portal-compact .portal-module .pagination .active + li + li + li + li + li + li + li + li:has(~ .ellipsis),
+	.portal-compact .portal-module .pagination .active:nth-child(n + 5) + li + li + li + li:has(~ .ellipsis),
+	.portal-compact .portal-module .pagination .ellipsis ~ li:has(+ li + li + li + .active:nth-last-child(n + 5)) {
+		display: none !important;
+	}
+
+	.portal-compact .portal-module .portal-news-pagination {
+		height: auto;
+	}
+
+	/* pages of a topic are shown below its details */
+	.portal-compact .portal-module .row .list-inner:has(> .pagination) {
+		position: relative;
+		padding-bottom: 36px;
+	}
+
+	.portal-compact .portal-module .row .list-inner > .pagination {
+		position: absolute;
+		bottom: 2px;
+		margin: 0;
+	}
+
+	.portal-compact .portal-module .row .list-inner > .pagination > span {
+		display: none;
+	}
+
+	.portal-compact .portal-module .row .list-inner > .pagination ul {
+		flex-wrap: nowrap;
+		gap: 6px;
+		margin: 0;
+	}
+
+	/* phpBB hides the last page */
+	.portal-compact .portal-module .row .pagination .ellipsis + li:last-child {
+		display: block !important;
+	}
+
+	.portal-compact .portal-module .row .list-inner > .pagination li a {
+		min-width: 28px;
+		height: 28px;
+		line-height: 26px;
+	}
+
 	/* images are swiped */
 	.portal-compact .portal-random-images {
 		flex-wrap: nowrap;
@@ -407,7 +505,11 @@
 		scrollbar-width: none;
 	}
 
-	.portal-compact .portal-random-images a {
+	.portal-compact .portal-random-images a:only-child {
+		--portal-image-limit: 55vh;
+	}
+
+	.portal-compact .portal-random-images a:not(:only-child) {
 		max-width: 85%;
 		scroll-snap-align: center;
 	}
@@ -418,36 +520,20 @@
 		font-size: 1.15em;
 	}
 
-	.portal-compact .portal-recent li a,
-	.portal-compact .portal-navigation ul li a {
+	.portal-compact .portal-recent li a {
+		width: auto;
 		max-width: none;
 		padding: 9px 0;
+		font-size: 1em;
 	}
 
 	.portal-compact .portal-reload-link {
 		padding: 10px;
 	}
 
-	.portal-compact .portal-side .inputbox {
-		box-sizing: border-box;
-		width: 100% !important;
-		max-width: none;
-		min-height: 40px;
-		font-size: 16px;
-	}
-
-	.portal-compact .portal-side .button1,
-	.portal-compact .portal-side .button2,
 	.portal-compact .portal-poll-vote .button1 {
 		min-height: 40px;
 		padding: 6px 18px;
-	}
-
-	.portal-compact .portal-side select {
-		width: 100%;
-		max-width: none;
-		min-height: 40px;
-		font-size: 16px;
 	}
 
 	.portal-page.portal-compact .jumpbox {
@@ -623,47 +709,12 @@
 	margin-left: 0;
 }
 
-/* one link per line, there is enough space for the counters of the user menu */
-.portal-panel .portal-navigation ul {
-	display: block;
-}
-
-.portal-panel .portal-navigation ul li a {
-	max-width: none;
-	padding: 10px 0;
-	font-size: 14px;
-}
-
-.portal-panel .portal-navigation ul li a:active {
-	background: rgba(128, 128, 128, 0.15);
-}
-
 .portal-panel .portal-random-images {
 	flex-wrap: wrap;
 }
 
 .portal-panel .portal-random-images a {
-	width: 100%;
-	max-width: none;
-	height: auto;
-	min-height: 180px;
-}
-
-.portal-panel .portal-random-images img {
-	width: 100%;
-	height: auto;
-	max-height: 55vh;
-}
-
-.portal-panel .portal-clock {
-	width: 135px;
-	margin-right: auto;
-	margin-left: auto;
-}
-
-.portal-panel .portal-calendar-days td {
-	height: 34px;
-	vertical-align: middle;
+	--portal-image-limit: 55vh;
 }
 
 @media (prefers-reduced-motion: reduce) {

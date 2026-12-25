@@ -12,7 +12,8 @@
 
 var STORAGE_KEY = 'board3_portal_collapsed',
 	MAX_DOTS = 8,
-	IMAGES = '.portal-carousel-slide > img, .portal-thumbnail > img, .portal-random-images img',
+	MAX_ENLARGEMENT = 1.25,
+	IMAGES = '.portal-carousel-slide > img, .portal-thumbnail img, .portal-random-images img',
 	// Same widths as in portal_responsive.css
 	PHONE = '(max-width: 700px)',
 	TABLET = '(max-width: 900px)',
@@ -469,6 +470,15 @@ function initCarousel(carousel) {
  * Images of posts might be broken or too small for the space they should fill
  */
 function initImage(image) {
+	var isSlide = !!image.closest('.portal-carousel');
+
+	/**
+	 * Images always fill the whole space, this enlarges small ones
+	 */
+	function isEnlarged() {
+		return Math.max(image.clientWidth / image.naturalWidth, image.clientHeight / image.naturalHeight) > MAX_ENLARGEMENT;
+	}
+
 	function check() {
 		var randomImage = image.closest('.portal-random-images a');
 
@@ -483,19 +493,25 @@ function initImage(image) {
 		} else if (!image.naturalWidth) {
 			// Slides have got a background, a thumbnail does not make sense without image
 			(image.closest('.portal-thumbnail') || image).hidden = true;
-			if (image.closest('.portal-carousel')) {
+			if (isSlide) {
 				image.parentNode.classList.add('portal-carousel-no-image');
 			}
-		} else if (image.clientWidth && image.naturalWidth < image.clientWidth * 0.6) {
+		} else if (!image.clientWidth) {
+			// The module is collapsed or part of a closed column, check again as soon as it is visible
+			return;
+		} else if (isSlide) {
+			image.classList.toggle('portal-image-small', isEnlarged());
+			image.parentNode.style.setProperty('--portal-carousel-image', isEnlarged() ? 'url(' + JSON.stringify(image.currentSrc) + ')' : 'none');
+		} else if (image.naturalWidth < image.clientWidth * 0.6) {
 			image.classList.add('portal-image-small');
-			if (image.closest('.portal-carousel')) {
-				image.parentNode.style.setProperty('--portal-carousel-image', 'url(' + JSON.stringify(image.currentSrc) + ')');
-			}
 		}
 	}
 
 	image.addEventListener('load', check);
 	image.addEventListener('error', check);
+	if (window.ResizeObserver) {
+		new ResizeObserver(check).observe(image);
+	}
 	check();
 }
 
@@ -539,8 +555,17 @@ function setColors() {
 			getColor([header.closest('li.header'), header.closest('.forabg')], 'backgroundColor'),
 			window.getComputedStyle(header).color
 		] : [],
-		page = getColor([document.getElementById('wrap'), document.body], 'backgroundColor');
+		page = getColor([document.getElementById('wrap'), document.body], 'backgroundColor'),
+		column = portalBody.querySelector('.portal-side'),
+		link = document.createElement('a');
 
+	if (column) {
+		// Colour of links that are not touched
+		link.href = '#';
+		column.appendChild(link);
+		portalBody.style.setProperty('--portal-link-color', window.getComputedStyle(link).color);
+		column.removeChild(link);
+	}
 	if (colors[0] && colors[1]) {
 		// The tabs should stand out, even if the headers of the style are bright
 		if (getBrightness(colors[0]) > getBrightness(colors[1])) {
@@ -635,7 +660,7 @@ function createPanel(name, fromLeft) {
 		}
 	}
 
-	dialog.className = 'portal-panel portal-panel-' + side;
+	dialog.className = 'portal-panel portal-touch portal-panel-' + side;
 	dialog.setAttribute('aria-label', portalBody.getAttribute('data-lang-' + name));
 	header.className = 'portal-panel-header';
 	header.innerHTML = '<span class="portal-panel-title" tabindex="-1"></span>' +
@@ -876,6 +901,8 @@ function initPanels() {
 	}
 
 	function update() {
+		// Modules of the columns that stay on the page look like the ones in the panels
+		portalBody.classList.toggle('portal-touch', matches(PHONE));
 		panels.forEach(function(panel) {
 			panel.last = null;
 		});
@@ -909,7 +936,6 @@ function initPanels() {
 		modules.push({module: module, column: module.parentNode, position: position});
 	});
 
-	setColors();
 	panels = [createPanel('left', !rtl), createPanel('right', rtl)];
 	update();
 	initSwipe();
@@ -921,9 +947,12 @@ function initPanels() {
 		}
 	});
 
+	var mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+
 	function hideTabs(hide) {
 		panels.forEach(function(panel) {
-			panel.tab.classList.toggle('portal-away', hide);
+			// Without a touchscreen, the tabs are the only way to open the columns
+			panel.tab.classList.toggle('portal-away', hide && !mouse.matches);
 		});
 	}
 
@@ -946,6 +975,7 @@ function initPanels() {
 	});
 }
 
+setColors();
 initPanels();
 each(document, '.portal-module', initCollapse);
 each(document, '.portal-carousel', initCarousel);

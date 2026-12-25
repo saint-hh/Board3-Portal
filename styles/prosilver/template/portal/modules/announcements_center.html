@@ -29,7 +29,7 @@
 				</p>
 				{% if not definition.S_POSTBODY_TOP %}<div class="postbody portal-module-postbody">{% endif %}
 					<div class="content">
-						{% if center_row.U_THUMBNAIL %}<a class="portal-thumbnail" href="{{ center_row.U_VIEW_COMMENTS }}" tabindex="-1" aria-hidden="true"><img src="{{ center_row.U_THUMBNAIL }}" alt="" loading="lazy"></a>{% endif %}{{ center_row.TEXT }}
+						{% if center_row.U_THUMBNAIL %}<a class="portal-thumbnail" href="{{ center_row.U_VIEW_COMMENTS }}" tabindex="-1" aria-hidden="true"><picture>{% if center_row.U_LARGE_IMAGE %}<source srcset="{{ center_row.U_LARGE_IMAGE }}" media="(max-width: 700px)">{% endif %}<img src="{{ center_row.U_THUMBNAIL }}" alt="" loading="lazy"></picture></a>{% endif %}{{ center_row.TEXT }}
 					</div>
 				{% if center_row.S_HAS_ATTACHMENTS %}
 				<dl class="attachbox">
@@ -53,7 +53,7 @@
 					<hr class="dashed">
 					<div class="pagination">
 						{{ announcements.TOTAL_ANNOUNCEMENTS }}
-					{% if announcements.AP_PAGE_NUMBER %}{% if announcements.AP_PAGINATION %} &bull; {{ announcements.AP_PAGE_NUMBER }} &bull; {{ announcements.AP_PAGINATION }}{% else %} &bull; {{ announcements.AP_PAGE_NUMBER }}{% endif %}{% endif %}
+					{% if announcements.AP_PAGE_NUMBER %}{% if announcements.AP_PAGINATION %} &bull; {{ announcements.AP_PAGE_NUMBER }} <span class="portal-responsive-hide">&bull;</span> {{ announcements.AP_PAGINATION }}{% else %} &bull; {{ announcements.AP_PAGE_NUMBER }}{% endif %}{% endif %}
 					</div>
 				{% endif %}
 				{% if not definition.S_POSTBODY_TOP %}</div>{% endif %}

@@ -2,6 +2,24 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour. The only exception are the new layout and functions for phones and tablets.
 
+## 3.3.0-b9
+
+### Changed
+- Random images: the original is used instead of the thumbnail (up to 2 MiB), so the images are not blurred anymore. They are never displayed larger than the original, and icons and other small images are only used if there are no other images
+- Carousel: small images were enlarged and blurred if the module had been collapsed while loading the page. The size is checked again now if the space changes
+- Common look of all modules of the columns on phones and in the swiped columns: one font size, the same distances, lines and headings, values at the end of the line, form elements with the same size
+- Random topic: looks like a quoted post on all devices, with the author above the text
+- Links in the swiped columns do not stay underlined after they have been touched
+- Poll in the columns: the options were missing in narrow columns and on phones (only in the previous beta versions)
+- News and announcements: phones use the original for the large images of the cards, too
+- The bar at the bottom of the pages is also available with the layout "Classic". It stays disabled after an update if this layout has been selected before
+- Page numbers of news and announcements are large enough for fingers on phones and always include the last page
+- The page numbers of news and announcements have the same size in the compact and normal style
+- The tabs of the swiped columns stay visible while scrolling if a mouse is used
+- Recent: only the text of the links is clickable on desktops, not the whole line, and the links have the same size as in 2.4.1 again
+- The explanation of the redirect after logging out mentions the required permission for guests
+- The explanation of the bar mentions that it does not depend on the portal being shown on all pages
+
 ## 3.3.0-b8
 
 The portal has got a completely new layout and new functions for phones and tablets. The desktop version looks like before.

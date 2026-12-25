@@ -8,16 +8,16 @@
 	{% endif %}
 {{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
 
-	<strong class="portal-user-span">{{ lang('ADMINISTRATORS') }}</strong><br class="portal-clear">
+	<div class="portal-heading"><strong class="portal-user-span">{{ lang('ADMINISTRATORS') }}</strong><br class="portal-clear"></div>
 	{% for b3p_admins in loops.b3p_admins %}
-		<span class="portal-user-icon"></span><span class="portal-user-span"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span><strong>{{ b3p_admins.USERNAME_FULL }}</strong></span></span><br class="portal-clear">
+		<div class="portal-row"><span class="portal-user-icon"></span><span class="portal-user-span"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span><strong>{{ b3p_admins.USERNAME_FULL }}</strong></span></span><br class="portal-clear"></div>
 	{% else %}
 		{{ lang('NO_ADMINISTRATORS_P') }}<br><br>
 	{% endfor %}
 	<br class="portal-clear">
-	<strong class="portal-user-span">{{ lang('MODERATORS') }}</strong><br class="portal-clear">
+	<div class="portal-heading"><strong class="portal-user-span">{{ lang('MODERATORS') }}</strong><br class="portal-clear"></div>
 	{% for b3p_moderators in loops.b3p_moderators %}
-		<span class="portal-user-icon"></span><span class="portal-user-span"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span><strong>{{ b3p_moderators.USERNAME_FULL }}</strong></span></span><br class="portal-clear">
+		<div class="portal-row"><span class="portal-user-icon"></span><span class="portal-user-span"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span><strong>{{ b3p_moderators.USERNAME_FULL }}</strong></span></span><br class="portal-clear"></div>
 	{% else %}
 		{{ lang('NO_MODERATORS_P') }}
 	{% endfor %}

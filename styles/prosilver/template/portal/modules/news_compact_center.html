@@ -115,7 +115,7 @@
 									<div class="pagination">
 										<span><i class="icon fa-clone fa-fw" aria-hidden="true"></i></span>
 										{{ news.TOTAL_NEWS }}
-										{% if news.NP_PAGE_NUMBER %}{% if news.NP_PAGINATION %} &bull; {{ news.NP_PAGE_NUMBER }} &bull; {{ news.NP_PAGINATION }}{% else %} &bull; {{ news.NP_PAGE_NUMBER }}{% endif %}{% endif %} &nbsp;
+										{% if news.NP_PAGE_NUMBER %}{% if news.NP_PAGINATION %} &bull; {{ news.NP_PAGE_NUMBER }} <span class="portal-responsive-hide">&bull;</span> {{ news.NP_PAGINATION }}{% else %} &bull; {{ news.NP_PAGE_NUMBER }}{% endif %}{% endif %} <span class="portal-responsive-hide">&nbsp;</span>
 									</div>
 								</div>
 							</li>

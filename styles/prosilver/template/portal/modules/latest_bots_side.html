@@ -9,7 +9,7 @@
 {{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
 
 	{% for last_visited_bots in loops.last_visited_bots %}
-		<span class="genmed">{{ last_visited_bots.BOT_NAME }}</span> <br> <span class="gensmall">{{ last_visited_bots.LAST_VISIT_DATE }}</span>
+		<div class="portal-row"><span class="genmed">{{ last_visited_bots.BOT_NAME }}</span> <br> <span class="gensmall">{{ last_visited_bots.LAST_VISIT_DATE }}</span></div>
 		{% if not last_visited_bots.S_LAST_ROW %}<hr>{% endif %}
 	{% endfor %}
 {{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

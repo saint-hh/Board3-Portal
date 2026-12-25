@@ -295,7 +295,7 @@ class listener implements EventSubscriberInterface
 		}
 
 		$this->template->assign_vars([
-			'S_PORTAL_BAR'			=> $this->config['board3_mobile_menu'] && $this->config['board3_mobile_bar'],
+			'S_PORTAL_BAR'			=> (bool) $this->config['board3_mobile_bar'],
 			'S_PORTAL_RESUME'		=> (bool) $this->config['board3_resume'],
 			'S_PORTAL_VIEWTOPIC'	=> ($this->user->page['page_name'] ?? '') === 'viewtopic.' . $this->php_ext,
 			'PORTAL_USER_ID'		=> (int) $this->user->data['user_id'],

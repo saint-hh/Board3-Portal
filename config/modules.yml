@@ -356,6 +356,7 @@ services:
             - '@auth'
             - '@config'
             - '@dbal.conn'
+            - '@upload_imagesize'
             - '@board3.portal.modules_helper'
             - '@board3.portal.post_content'
             - '@template'

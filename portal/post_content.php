@@ -14,6 +14,9 @@ namespace board3\portal\portal;
 */
 class post_content
 {
+	/** @var int Larger images are not used instead of their thumbnail to save data */
+	const MAX_FILESIZE = 2097152;
+
 	/** @var \phpbb\auth\auth */
 	protected $auth;
 
@@ -87,15 +90,11 @@ class post_content
 
 		if ($row['post_attachment'] && $this->can_view_attachments($row['forum_id']))
 		{
-			$images = array_filter($attachments, [$this, 'is_image']);
+			$image = $this->get_first_attachment($attachments);
 
-			if (!empty($images))
+			if ($image)
 			{
-				// The first uploaded image has got the lowest ID
-				$image_ids = array_map('intval', array_column($images, 'attach_id'));
-				array_multisort($image_ids, SORT_NUMERIC, $images);
-
-				return $this->get_attachment_url($images[0], $thumbnail);
+				return $this->get_attachment_url($image, $thumbnail);
 			}
 		}
 
@@ -127,6 +126,61 @@ class post_content
 		$params = 'id=' . (int) $attachment['attach_id'] . (($thumbnail && $attachment['thumbnail']) ? '&amp;t=1' : '&amp;mode=view');
 
 		return append_sid("{$this->phpbb_root_path}download/file.{$this->php_ext}", $params);
+	}
+
+	/**
+	* Check whether the original of an attached image should be used where the thumbnail would be blurred
+	*
+	* @param array $attachment Attachment data
+	*
+	* @return bool True if the original should be used, false if the thumbnail is the better choice
+	*/
+	public function use_original($attachment)
+	{
+		return !$attachment['thumbnail'] || $attachment['filesize'] <= self::MAX_FILESIZE;
+	}
+
+	/**
+	* Get the URL of the original if get_first_image() returns a thumbnail
+	*
+	* @param array	$row		Database row of the post
+	* @param array	$attachments	Attachments of the post
+	*
+	* @return string URL of the image (HTML escaped) or an empty string if there is no better image
+	*/
+	public function get_large_image($row, $attachments)
+	{
+		if (!$this->user->optionget('viewimg') || !$row['post_attachment'] || !$this->can_view_attachments($row['forum_id']))
+		{
+			return '';
+		}
+
+		$image = $this->get_first_attachment($attachments);
+
+		return ($image && $image['thumbnail'] && $this->use_original($image)) ? $this->get_attachment_url($image, false) : '';
+	}
+
+	/**
+	* Get the image that has been attached first
+	*
+	* @param array $attachments Attachments of a post
+	*
+	* @return array Attachment data, empty if there is no image
+	*/
+	protected function get_first_attachment($attachments)
+	{
+		$images = array_filter($attachments, [$this, 'is_image']);
+
+		if (empty($images))
+		{
+			return [];
+		}
+
+		// The first uploaded image has got the lowest ID
+		$image_ids = array_map('intval', array_column($images, 'attach_id'));
+		array_multisort($image_ids, SORT_NUMERIC, $images);
+
+		return $images[0];
 	}
 
 	/**

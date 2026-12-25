@@ -9,11 +9,11 @@
 {{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
 
 	{% if loops.attach_side is defined %}
-		<span class="portal-title-span"><strong>{{ lang('FILENAME') }}</strong></span><br>
+		<div class="portal-heading"><span class="portal-title-span"><strong>{{ lang('FILENAME') }}</strong></span><br></div>
 		{% for attach_side in loops.attach_side %}
-			<span class="portal-title-span portal-gensmall icon fa-paperclip fa-fw" aria-hidden="true">&nbsp;</span>&nbsp;<a class="portal-title-link" href="{{ attach_side.U_TOPIC }}" title="{{ attach_side.REAL_FILENAME }}"><strong>{{ attach_side.FILENAME }}</strong></a><br class="portal-clear">
-			<span class="portal-text-span">{{ lang('FILESIZE') }}{{ lang('COLON') }}</span><span class="portal-data-span portal-gensmall"><strong>{{ attach_side.FILESIZE }}</strong></span><br class="portal-clear">
-			<span class="portal-text-span">{{ lang('DOWNLOADS') }}{{ lang('COLON') }}</span><span class="portal-data-span portal-gensmall"><strong>{{ attach_side.DOWNLOAD_COUNT }}</strong></span><br class="portal-clear">
+			<div class="portal-row"><span class="portal-title-span portal-gensmall icon fa-paperclip fa-fw" aria-hidden="true">&nbsp;</span>&nbsp;<a class="portal-title-link" href="{{ attach_side.U_TOPIC }}" title="{{ attach_side.REAL_FILENAME }}"><strong>{{ attach_side.FILENAME }}</strong></a><br class="portal-clear"></div>
+			<div class="portal-row"><span class="portal-text-span">{{ lang('FILESIZE') }}{{ lang('COLON') }}</span><span class="portal-data-span portal-gensmall"><strong>{{ attach_side.FILESIZE }}</strong></span><br class="portal-clear"></div>
+			<div class="portal-row"><span class="portal-text-span">{{ lang('DOWNLOADS') }}{{ lang('COLON') }}</span><span class="portal-data-span portal-gensmall"><strong>{{ attach_side.DOWNLOAD_COUNT }}</strong></span><br class="portal-clear"></div>
 			{% if not attach_side.S_LAST_ROW %}<hr class="dashed">{% endif %}
 		{% endfor %}
 	{% else %}

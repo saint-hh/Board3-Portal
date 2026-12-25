@@ -357,6 +357,7 @@ class news extends module_base
 						'S_UNREAD_INFO'			=> $unread_topic,
 						'S_HAS_ATTACHMENTS'		=> (!empty($fetch_news[$i]['attachments'])) ? true : false,
 						'U_THUMBNAIL'			=> $fetch_news[$i]['thumbnail'],
+						'U_LARGE_IMAGE'			=> $fetch_news[$i]['large_image'],
 					]);
 
 					// Assign pagination

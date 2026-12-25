@@ -28,16 +28,16 @@
 			{% endif %}
 		</div>
 		<br class="portal-clear">
-		<span class="portal-title-span"><strong>{{ lang('RND_JOIN') }}{{ lang('COLON') }}</strong></span><span class="portal-data-span">{{ random_member.JOINED }}</span><br class="portal-clear">
-		<span class="portal-title-span"><strong>{{ lang('RND_POSTS') }}{{ lang('COLON') }}</strong></span><span class="portal-data-span">{{ random_member.USER_POSTS }}</span><br class="portal-clear">
+		<div class="portal-row"><span class="portal-title-span"><strong>{{ lang('RND_JOIN') }}{{ lang('COLON') }}</strong></span><span class="portal-data-span">{{ random_member.JOINED }}</span><br class="portal-clear"></div>
+		<div class="portal-row"><span class="portal-title-span"><strong>{{ lang('RND_POSTS') }}{{ lang('COLON') }}</strong></span><span class="portal-data-span">{{ random_member.USER_POSTS }}</span><br class="portal-clear"></div>
 		{% if random_member.USER_OCC %}
-			<span class="portal-title-span"><strong>{{ lang('RND_OCC') }}{{ lang('COLON') }}</strong></span><span class="portal-data-span"> &nbsp; {{ random_member.USER_OCC }}</span><br class="portal-clear">
+			<div class="portal-row"><span class="portal-title-span"><strong>{{ lang('RND_OCC') }}{{ lang('COLON') }}</strong></span><span class="portal-data-span"> &nbsp; {{ random_member.USER_OCC }}</span><br class="portal-clear"></div>
 		{% endif %}
 		{% if random_member.USER_FROM %}
-			<span class="portal-title-span"><strong>{{ lang('RND_FROM') }}{{ lang('COLON') }}</strong></span><span class="portal-data-span"> &nbsp; {{ random_member.USER_FROM }}</span><br class="portal-clear">
+			<div class="portal-row"><span class="portal-title-span"><strong>{{ lang('RND_FROM') }}{{ lang('COLON') }}</strong></span><span class="portal-data-span"> &nbsp; {{ random_member.USER_FROM }}</span><br class="portal-clear"></div>
 		{% endif %}
 		{% if random_member.U_WWW %}
-			<span class="portal-title-span"><a href="{{ random_member.U_WWW }}" title="{{ random_member.U_WWW }}"><strong>{{ lang('RND_WWW') }}</strong></a></span><br class="portal-clear">
+			<div class="portal-row"><span class="portal-title-span"><a href="{{ random_member.U_WWW }}" title="{{ random_member.U_WWW }}"><strong>{{ lang('RND_WWW') }}</strong></a></span><br class="portal-clear"></div>
 		{% endif %}
 	{% endfor %}
 	{{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

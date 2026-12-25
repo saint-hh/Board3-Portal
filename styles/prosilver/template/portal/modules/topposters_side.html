@@ -8,22 +8,23 @@
 	{% endif %}
 {{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
 
-	<span class="portal-user-span"><strong>{{ lang('USERNAME') }}</strong></span>
-	<span class="portal-user-annotation"><strong>{{ lang('POSTS') }}</strong></span><br class="portal-clear">
+	<div class="portal-heading portal-row"><span class="portal-user-span"><strong>{{ lang('USERNAME') }}</strong></span><span class="portal-user-annotation"><strong>{{ lang('POSTS') }}</strong></span><br class="portal-clear"></div>
 	{% for topposters in loops.topposters %}
 	{% if topposters.MODULE_ID eq definition.MODULE_ID %}
-		<span class="portal-user-icon"></span>
-		<span class="portal-user-span">
-			<i class="icon fa-user fa-fw" aria-hidden="true"></i>
-			<span>{{ topposters.USERNAME_FULL }}</span>
-		</span>
-		<span class="portal-user-annotation">
-			{%- if S_DISPLAY_SEARCH -%}
-				<a href="{{ topposters.S_SEARCH_ACTION }}">{{ topposters.POSTER_POSTS }}</a>
-			{%- else -%}
-				&nbsp;{{ topposters.POSTER_POSTS }}
-			{%- endif -%}
-		</span><br class="portal-clear">
+		<div class="portal-row">
+			<span class="portal-user-icon"></span>
+			<span class="portal-user-span">
+				<i class="icon fa-user fa-fw" aria-hidden="true"></i>
+				<span>{{ topposters.USERNAME_FULL }}</span>
+			</span>
+			<span class="portal-user-annotation">
+				{%- if S_DISPLAY_SEARCH -%}
+					<a href="{{ topposters.S_SEARCH_ACTION }}">{{ topposters.POSTER_POSTS }}</a>
+				{%- else -%}
+					&nbsp;{{ topposters.POSTER_POSTS }}
+				{%- endif -%}
+			</span><br class="portal-clear">
+		</div>
 	{% endif %}
 	{% endfor %}
 {{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

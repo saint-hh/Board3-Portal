@@ -1,0 +1,524 @@
+/*
+* Common look of the modules of the columns on phones and in the panels that are swiped in.
+* portal_modules.js adds the class portal-touch, the columns on desktops are not affected.
+*
+* .portal-heading   heading of a group
+* .portal-row       one line of a list, a second element is placed at the end of the line
+*/
+.portal-touch {
+	--portal-line: 1px solid rgba(128, 128, 128, 0.2);
+	--portal-row-height: 30px;
+}
+
+.portal-touch .portal-side {
+	margin: 0;
+	padding: 4px 12px 6px;
+	font-size: 14px;
+	line-height: 18px;
+	overflow-wrap: anywhere;
+}
+
+.portal-touch .portal-side :is(.gensmall, .genmed, .portal-gensmall, .portal-recent, p, dl, dt, dd, td, li, label) {
+	font-size: inherit;
+	line-height: inherit;
+}
+
+/* line breaks and lines are replaced by the distances below */
+.portal-touch .portal-side :is(.portal-row, .portal-heading, .portal-centered-content) br,
+.portal-touch .portal-side > br,
+.portal-touch .portal-side form > div > br,
+.portal-touch .portal-user-icon {
+	display: none;
+}
+
+.portal-touch .portal-side hr {
+	height: 0;
+	margin: 3px 0;
+	border: 0;
+}
+
+/* headings */
+.portal-touch .portal-side :is(.portal-heading, .menutitle) {
+	margin: 0;
+	padding: 4px 0 1px;
+	font: inherit;
+	font-size: 12px;
+	font-weight: bold;
+	text-decoration: none;
+	opacity: 0.75;
+}
+
+.portal-touch .portal-heading > *,
+.portal-touch .portal-side > .portal-user-span,
+.portal-touch .portal-side > .portal-title-span {
+	float: none !important;
+	margin: 0;
+	padding: 0;
+}
+
+/* lists */
+.portal-touch .portal-side :is(.portal-row, .portal-most-viewed) {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 12px;
+	min-height: var(--portal-row-height);
+	padding: 0;
+}
+
+.portal-touch .portal-side .portal-row.portal-heading {
+	min-height: 0;
+	padding: 4px 0 1px;
+}
+
+.portal-touch .portal-side :is(.portal-row:not(.portal-heading) + .portal-row, .portal-most-viewed + .portal-most-viewed, .portal-navigation li + li) {
+	border-top: var(--portal-line);
+}
+
+.portal-touch .portal-row > * {
+	float: none;
+	margin: 0;
+	padding: 0;
+}
+
+.portal-touch .portal-row > .portal-title-span strong {
+	font-weight: normal;
+}
+
+.portal-touch .portal-row > :is(.portal-user-annotation, .portal-data-span),
+.portal-touch .portal-row > strong:last-child,
+.portal-touch .portal-most-viewed span {
+	flex: none;
+	max-width: 65%;
+	font-variant-numeric: tabular-nums;
+	font-weight: normal;
+	text-align: end;
+}
+
+.portal-touch .portal-row > .portal-data-span strong {
+	font-weight: normal;
+}
+
+.portal-touch .portal-row > .portal-user-span {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+
+/* the name of a file follows its icon, there is already a space between them */
+.portal-touch .portal-side .portal-row > .portal-title-span.icon {
+	margin-inline-end: 4px;
+}
+
+.portal-touch .portal-row:has(> .portal-title-link) {
+	justify-content: flex-start;
+	gap: 0;
+}
+
+.portal-touch .portal-side a.portal-title-link {
+	max-width: none;
+}
+
+.portal-touch .portal-side .portal-row:has(> .portal-title-link) + .portal-row {
+	border-top: 0;
+}
+
+.portal-touch .portal-row:has(> .portal-text-span) {
+	--portal-row-height: 22px;
+}
+
+/* lines are between the files, not between their details */
+.portal-touch .portal-side .portal-row:has(> .portal-text-span) + .portal-row:has(> .portal-text-span) {
+	border-top: 0;
+}
+
+.portal-touch .portal-side hr:has(+ .portal-row > .portal-title-link) {
+	border-top: var(--portal-line);
+}
+
+.portal-touch .portal-side :is(.portal-row, .portal-navigation) .icon {
+	width: 20px;
+	margin-inline-end: 8px;
+	padding: 0;
+	font-size: 16px;
+	text-align: center;
+}
+
+/* links */
+.portal-touch .portal-side .portal-navigation ul {
+	display: block;
+	margin: 0;
+}
+
+.portal-touch .portal-side .portal-navigation ul li {
+	padding: 0;
+}
+
+.portal-touch .portal-side .portal-navigation ul li a {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	max-width: none;
+	min-height: 34px;
+	padding: 3px 0;
+	font-size: inherit;
+	font-weight: normal;
+	white-space: pre-wrap;
+}
+
+.portal-touch .portal-side :is(.portal-navigation li a, .portal-reload-link, .portal-search):active {
+	background: rgba(128, 128, 128, 0.15);
+}
+
+.portal-touch .portal-side :is(.portal-reload-link, .portal-search) {
+	display: block;
+	margin: 0;
+	padding: 8px 0 4px;
+	font-size: inherit;
+	text-align: center;
+}
+
+/* form elements */
+.portal-touch .portal-side :is(select, .inputbox, .button1, .button2) {
+	box-sizing: border-box;
+	width: 100% !important;
+	max-width: none;
+	height: 38px;
+	margin: 0;
+	padding: 0 12px;
+	border: 1px solid rgba(128, 128, 128, 0.5);
+	border-radius: 6px;
+	font-size: 16px;
+	line-height: 1.2;
+	appearance: none;
+}
+
+.portal-touch .portal-side select {
+	padding-inline-end: 34px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23888' stroke-width='2' d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 12px center;
+	background-size: 12px 8px;
+	text-overflow: ellipsis;
+}
+
+.rtl .portal-touch .portal-side select {
+	background-position: left 12px center;
+}
+
+.portal-touch .portal-side .icon_portal_search {
+	padding-inline-start: 36px;
+	background-position: 12px center;
+}
+
+.rtl .portal-touch .portal-side .icon_portal_search {
+	background-position: right 12px center;
+}
+
+.portal-touch .portal-side :is(.button1, .button2) {
+	border: 0;
+	background: var(--portal-tab-background, #0076b1);
+	box-shadow: none;
+	color: var(--portal-tab-color, #fff);
+	font-size: 14px;
+	font-weight: bold;
+	text-shadow: none;
+}
+
+.portal-touch .portal-side form p {
+	margin: 6px 0;
+}
+
+.portal-touch .portal-language-select {
+	margin: 6px 0 0;
+}
+
+.portal-touch .portal-stylechanger-select {
+	margin-top: 6px;
+}
+
+/* the selection and the button share one line */
+.portal-touch #qsearch_form p:has(select) {
+	display: flex;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.portal-touch .portal-side #qsearch_form .button2 {
+	flex: none;
+	width: auto !important;
+	padding: 0 20px;
+}
+
+.portal-touch .portal-side .portal-centered-content form > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 6px;
+}
+
+.portal-touch .portal-side .portal-centered-content form :is(.inputbox, select) {
+	flex: 1 1 40%;
+	width: 0 !important;
+}
+
+.portal-touch #portal-login-box .portal-side {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 4px 0;
+}
+
+.portal-touch #portal-login-box .portal-side > * {
+	grid-column: 1 / -1;
+}
+
+.portal-touch #portal-login-box .portal-side > .radio {
+	grid-column: 1;
+}
+
+.portal-touch #portal-login-box .portal-side > .gensmall {
+	grid-column: 2;
+	padding: 8px 0;
+}
+
+.portal-touch #portal-login-box .portal-side > .button1 {
+	margin-top: 6px;
+}
+
+.portal-touch #portal-login-box .portal-side > a {
+	padding: 10px 0;
+}
+
+.portal-touch #portal-login-box input[type="checkbox"] {
+	width: 18px;
+	height: 18px;
+	margin-inline-end: 6px;
+	vertical-align: middle;
+}
+
+/* user menu and random member */
+.portal-touch .portal-side .portal-centered-content {
+	padding: 6px 0;
+	text-align: center;
+}
+
+.portal-touch .portal-centered-content > :is(a, .portal-random-member-name, .gensmall, img) {
+	display: block;
+	width: fit-content;
+	margin: 0 auto 4px;
+	padding: 0;
+	font-size: inherit;
+}
+
+.portal-touch .portal-centered-content > a:has(img) {
+	margin: 6px auto;
+}
+
+.portal-touch .portal-centered-content > a img {
+	display: block;
+	width: auto;
+	max-width: 100px;
+	height: auto;
+	max-height: 100px;
+	border-radius: 8px;
+}
+
+.portal-touch .portal-side .portal-centered-content > .gensmall {
+	font-size: 12px;
+	opacity: 0.75;
+}
+
+/* clock */
+.portal-touch .portal-clock-wrapper {
+	height: 48px;
+	min-height: 0;
+	margin: 0;
+	padding-top: 8px;
+}
+
+.portal-touch .portal-clock {
+	width: 135px;
+	margin: 0 auto;
+}
+
+/* calendar */
+.portal-touch .portal-side :is(.portal-calendar-days, .portal-calendar-days-title) td {
+	height: 34px;
+	vertical-align: middle;
+}
+
+.portal-touch .portal-side :is(.portal-calendar-go-previous, .portal-calendar-current-month, .portal-calendar-go-next) {
+	height: 40px;
+	font-weight: bold;
+	vertical-align: middle;
+}
+
+.portal-touch .portal-side .portal-events {
+	margin: 0;
+	padding: 0;
+}
+
+.portal-touch .portal-side .portal-events .row {
+	border-width: 0;
+}
+
+.portal-touch .portal-side .portal-events .row + .row {
+	border-top: var(--portal-line);
+}
+
+.portal-touch .portal-side .portal-events .portal-calendar-event-listing {
+	padding: 6px 0;
+}
+
+/* latest bots, name and time are in one line if there is enough space */
+.portal-touch .portal-row > .genmed {
+	min-width: 0;
+}
+
+.portal-touch .portal-side .portal-row > .genmed + .gensmall {
+	flex: none;
+	max-width: 60%;
+	font-size: 12px;
+	text-align: end;
+	opacity: 0.75;
+}
+
+/* random topic, see portal.css for the common look */
+.portal-touch .portal-side .portal-random-topic {
+	margin-top: 6px;
+	font-size: inherit;
+}
+
+.portal-touch .portal-side .portal-random-topic-title {
+	font-size: 15px;
+	line-height: 19px;
+}
+
+.portal-touch .portal-side .portal-random-topic-meta {
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.portal-touch .portal-side .portal-random-images {
+	padding-top: 6px;
+}
+
+.portal-touch .portal-side .portal-whois-online-content p {
+	margin: 6px 0;
+}
+
+/* poll */
+.portal-touch .portal-side #viewpoll h2 {
+	margin: 6px 0 2px;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-size: 15px;
+	font-weight: bold;
+	line-height: 1.35;
+}
+
+.portal-touch .portal-side #viewpoll .author {
+	margin: 0 0 6px;
+	font-size: 12px;
+	opacity: 0.75;
+}
+
+.portal-touch .portal-side .portal-poll-side-option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: var(--portal-row-height);
+	margin: 0;
+	padding: 0;
+	border-top: var(--portal-line);
+}
+
+.portal-touch .portal-side .portal-poll-side-option :is(dt, dd) {
+	float: none;
+	width: auto !important;
+	margin: 0;
+	padding: 0;
+}
+
+.portal-touch .portal-side .portal-poll-side-option br {
+	display: none;
+}
+
+.portal-touch .portal-side .portal-poll-side-option dt:first-child {
+	flex: 1;
+}
+
+.portal-touch .portal-side .portal-poll-vote dd {
+	float: none;
+	width: auto !important;
+	margin: 0;
+	padding: 4px 0;
+	text-align: center;
+}
+
+.portal-touch .portal-side #viewpoll dl {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-weight: normal;
+}
+
+.portal-touch .portal-side #viewpoll .voted {
+	font-weight: bold;
+}
+
+.portal-touch .portal-side #viewpoll fieldset {
+	margin: 0;
+	font-family: inherit;
+	font-size: inherit;
+}
+
+.portal-touch .portal-side #viewpoll .resultbar {
+	width: auto;
+	padding: 4px 0;
+}
+
+/* phpBB hides these elements inside of lists on phones */
+.portal-touch .portal-side #viewpoll :is(dt, dd) {
+	display: block;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+.portal-touch .portal-side #viewpoll .portal-poll-side-option dd:not(.portal-poll-side-option-info) {
+	display: none;
+}
+
+.portal-touch .portal-side #viewpoll .portal-poll-vote a {
+	display: block;
+	padding: 6px 0;
+}
+
+.portal-touch .portal-side #viewpoll .portal-poll-side-option {
+	border-top: var(--portal-line);
+}
+
+.portal-touch .portal-side .portal-poll-side-option label {
+	display: block;
+	padding: 6px 0;
+	font-weight: inherit;
+	white-space: normal;
+}
+
+.portal-touch .portal-side .portal-poll-side-checkbox input {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	vertical-align: middle;
+}
+
+/* touched links keep the look of the mouse pointer until something else is touched */
+@media (hover: none) {
+	.portal-touch .portal-side a:is(:hover, :focus):not(:focus-visible) {
+		color: var(--portal-link-color);
+		text-decoration: none;
+	}
+}

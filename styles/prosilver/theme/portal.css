@@ -304,7 +304,10 @@ a.portal-forumtitle {
 
 .portal-recent li a {
 	display: block;
+	width: fit-content;
+	max-width: 100%;
 	padding: 2px 0;
+	font-size: 90%;
 	font-weight: bold;
 	overflow-wrap: anywhere;
 }
@@ -504,11 +507,23 @@ p.portal-side-poll-subtext {
 }
 
 .portal-news-pagination {
-	height: 2em;
+	display: flow-root;
+	min-height: 2em;
 }
 
 .portal-news-pagination .pagination {
-	font-size: 1.1em;
+	font-size: 1em;
+}
+
+/* phpBB uses smaller numbers in lists, but this is the pagination of the module */
+.portal-module .portal-news-pagination .pagination li a,
+.portal-module .portal-news-pagination .pagination li span {
+	padding: 2px 5px;
+	font-size: 13px;
+}
+
+.portal-module .portal-news-pagination .pagination li.ellipsis span {
+	padding: 0;
 }
 
 /**
@@ -1051,16 +1066,15 @@ a.portal-carousel-slide:hover {
 	display: flex;
 	gap: 8px;
 	flex-wrap: wrap;
+	align-items: center;
 	justify-content: center;
 }
 
-/* the images are loaded later, keep the space for them */
+/* The size is known before the images are loaded. They are never larger than the original. */
 .portal-random-images a {
 	flex: none;
-	min-width: 100px;
-	max-width: 100%;
-	height: 180px;
-	text-align: center;
+	width: min(100%, 1px * var(--portal-image-width), var(--portal-image-limit, 180px) * var(--portal-image-width) / var(--portal-image-height));
+	aspect-ratio: var(--portal-image-width) / var(--portal-image-height);
 }
 
 .portal-random-images a:has(> img:not(.portal-loaded)) {
@@ -1072,17 +1086,58 @@ a.portal-carousel-slide:hover {
 }
 
 .portal-random-images img {
-	max-width: 100%;
+	display: block;
+	width: 100%;
 	height: 100%;
 	object-fit: contain;
 }
 
+/* looks like a quoted post */
 .portal-random-topic {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 5px 0;
+	padding: 8px 10px;
+	border: 1px solid rgba(128, 128, 128, 0.2);
+	border-inline-start: 4px solid var(--portal-tab-background, #0076b1);
+	border-radius: 6px;
+	background: rgba(128, 128, 128, 0.08);
+	font-size: 1.1em;
+	line-height: 1.35;
 	overflow-wrap: anywhere;
 }
 
+.portal-random-topic-title {
+	position: relative;
+	padding-inline-start: 22px;
+	font-size: 1.1em;
+}
+
+.portal-random-topic-title::before {
+	position: absolute;
+	inset-inline-start: 0;
+	content: "\f0e5";
+	color: var(--portal-tab-background, #0076b1);
+	font-family: FontAwesome, sans-serif;
+	font-size: 16px;
+	font-weight: normal;
+	line-height: 1;
+}
+
+/* the author is above the text, like in a post */
+.portal-random-topic-meta {
+	order: 1;
+	font-size: 0.9em;
+}
+
 .portal-random-topic p {
-	margin: 5px 0;
+	order: 2;
+	margin: 0;
+	padding-top: 6px;
+	border-top: 1px solid rgba(128, 128, 128, 0.2);
+	font-size: inherit;
+	line-height: inherit;
 }
 
 .portal-language-select select {

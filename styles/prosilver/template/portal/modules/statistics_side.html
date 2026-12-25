@@ -8,22 +8,20 @@
 	{% endif %}
 {{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
 
-	<strong>{{ lang('ST_TOP') }}</strong><br>
-	{{ B3_TOTAL_POSTS }}<br>
-	{{ B3_TOTAL_TOPICS }}<br>
-	{{ lang('ST_TOP_ANNS') }} <strong>{{ B3_ANNOUNCE_COUNT }}</strong><br>
-	{{ lang('ST_TOP_STICKYS') }} <strong>{{ B3_STICKY_COUNT }}</strong><br>
-	{{ lang('ST_TOT_ATTACH') }} <strong>{{ B3_TOTAL_ATTACH }}</strong><br>
-
+	<div class="portal-heading"><strong>{{ lang('ST_TOP') }}</strong></div>
+	<div class="portal-row">{{ B3_TOTAL_POSTS }}</div>
+	<div class="portal-row">{{ B3_TOTAL_TOPICS }}</div>
+	<div class="portal-row">{{ lang('ST_TOP_ANNS') }} <strong>{{ B3_ANNOUNCE_COUNT }}</strong></div>
+	<div class="portal-row">{{ lang('ST_TOP_STICKYS') }} <strong>{{ B3_STICKY_COUNT }}</strong></div>
+	<div class="portal-row">{{ lang('ST_TOT_ATTACH') }} <strong>{{ B3_TOTAL_ATTACH }}</strong></div>
 	<hr class="dashed">
-	{{ B3_TOPICS_PER_DAY }}<br>
-	{{ B3_POSTS_PER_DAY }}<br>
-	{{ B3_USERS_PER_DAY }}<br>
-	{{ B3_TOPICS_PER_USER }}<br>
-	{{ B3_POSTS_PER_USER }}<br>
-	{{ B3_POSTS_PER_TOPIC }}<br>
+	<div class="portal-row">{{ B3_TOPICS_PER_DAY }}</div>
+	<div class="portal-row">{{ B3_POSTS_PER_DAY }}</div>
+	<div class="portal-row">{{ B3_USERS_PER_DAY }}</div>
+	<div class="portal-row">{{ B3_TOPICS_PER_USER }}</div>
+	<div class="portal-row">{{ B3_POSTS_PER_USER }}</div>
+	<div class="portal-row">{{ B3_POSTS_PER_TOPIC }}</div>
 	<hr class="dashed">
-
-	{{ B3_TOTAL_USERS }}<br>
-	{{ B3_NEWEST_USER }}
+	<div class="portal-row">{{ B3_TOTAL_USERS }}</div>
+	<div class="portal-row">{{ B3_NEWEST_USER }}</div>
 {{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

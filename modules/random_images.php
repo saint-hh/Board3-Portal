@@ -20,6 +20,15 @@ class random_images extends module_base
 	/** @var int Time in seconds for which the results of queries are cached */
 	const CACHE_TIME = 600;
 
+	/** @var int Number of images to look at for each image, some of them might be too small */
+	const SEARCH_FACTOR = 10;
+
+	/** @var int Icons and other small images are only used if there are no other images */
+	const MIN_WIDTH = 240;
+
+	/** @var int */
+	const MIN_HEIGHT = 120;
+
 	/**
 	* Allowed columns: Just sum up your options (Exp: left + right = 10)
 	* top		1
@@ -64,6 +73,9 @@ class random_images extends module_base
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
+	/** @var \FastImageSize\FastImageSize */
+	protected $imagesize;
+
 	/** @var \board3\portal\includes\modules_helper */
 	protected $modules_helper;
 
@@ -85,17 +97,19 @@ class random_images extends module_base
 	* @param \phpbb\auth\auth $auth phpBB auth object
 	* @param \phpbb\config\config $config phpBB config
 	* @param \phpbb\db\driver\driver_interface $db Database driver
+	* @param \FastImageSize\FastImageSize $imagesize Image size reader
 	* @param \board3\portal\includes\modules_helper $modules_helper Portal modules helper
 	* @param \board3\portal\portal\post_content $post_content Portal post content helper
 	* @param \phpbb\template\template $template phpBB template
 	* @param string $phpbb_root_path phpBB root path
 	* @param string $php_ext PHP file extension
 	*/
-	public function __construct($auth, $config, $db, $modules_helper, $post_content, $template, $phpbb_root_path, $php_ext)
+	public function __construct($auth, $config, $db, $imagesize, $modules_helper, $post_content, $template, $phpbb_root_path, $php_ext)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
 		$this->db = $db;
+		$this->imagesize = $imagesize;
 		$this->modules_helper = $modules_helper;
 		$this->post_content = $post_content;
 		$this->template = $template;
@@ -182,10 +196,11 @@ class random_images extends module_base
 		}
 
 		shuffle($attach_ids);
-		$attach_ids = array_slice($attach_ids, 0, max(1, (int) $this->config['board3_random_images_number_' . $module_id]));
+		$number = max(1, (int) $this->config['board3_random_images_number_' . $module_id]);
+		$attach_ids = array_slice($attach_ids, 0, $number * self::SEARCH_FACTOR);
 
 		$sql_array = [
-			'SELECT'	=> 'a.attach_id, a.thumbnail, p.post_id, t.topic_title',
+			'SELECT'	=> 'a.attach_id, a.physical_filename, a.mimetype, a.filesize, a.thumbnail, p.post_id, t.topic_title',
 			'FROM'		=> [
 				ATTACHMENTS_TABLE	=> 'a',
 				POSTS_TABLE			=> 'p',
@@ -196,25 +211,92 @@ class random_images extends module_base
 				AND t.topic_id = p.topic_id',
 		];
 		$result = $this->db->sql_query($this->db->sql_build_query('SELECT', $sql_array));
-		$images = array_column($this->db->sql_fetchrowset($result), null, 'attach_id');
+		$rows = array_column($this->db->sql_fetchrowset($result), null, 'attach_id');
 		$this->db->sql_freeresult($result);
 
-		foreach ($attach_ids as $attach_id)
+		foreach ($this->select_images($attach_ids, $rows, $number) as $row)
 		{
-			if (!isset($images[$attach_id]))
-			{
-				continue;
-			}
-
-			$row = $images[$attach_id];
 			$this->template->assign_block_vars('portal_random_images.image', [
-				'U_IMAGE'	=> $this->post_content->get_attachment_url($row),
+				'U_IMAGE'	=> $this->post_content->get_attachment_url($row, $row['use_thumbnail']),
 				'U_POST'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'p=' . (int) $row['post_id']) . '#p' . (int) $row['post_id'],
 				'TITLE'		=> censor_text($row['topic_title']),
+				'WIDTH'		=> $row['width'],
+				'HEIGHT'	=> $row['height'],
 			]);
 		}
 
 		return $template_file;
+	}
+
+	/**
+	* Select images that are large enough. The remaining places are filled with smaller ones.
+	*
+	* @param array	$attach_ids	Attachment IDs in random order
+	* @param array	$rows		Database rows of the attachments, indexed by the attachment ID
+	* @param int	$number		Number of images
+	*
+	* @return array Database rows of the images including the size
+	*/
+	protected function select_images($attach_ids, $rows, $number)
+	{
+		$images = $small_images = [];
+
+		foreach ($attach_ids as $attach_id)
+		{
+			if (count($images) >= $number)
+			{
+				break;
+			}
+
+			if (!isset($rows[$attach_id]))
+			{
+				continue;
+			}
+
+			$row = $rows[$attach_id];
+			$row['use_thumbnail'] = !$this->post_content->use_original($row);
+			$size = $this->get_image_size($row);
+
+			if (!$size)
+			{
+				continue;
+			}
+
+			$row['width'] = (int) $size['width'];
+			$row['height'] = (int) $size['height'];
+
+			if ($row['width'] >= self::MIN_WIDTH && $row['height'] >= self::MIN_HEIGHT)
+			{
+				$images[] = $row;
+			}
+			else
+			{
+				$small_images[] = $row;
+			}
+		}
+
+		return array_slice(array_merge($images, $small_images), 0, $number);
+	}
+
+	/**
+	* Get the size of the file that will be displayed
+	*
+	* @param array $row Database row of the attachment
+	*
+	* @return array|bool Array with width and height or false if the file is missing or not an image
+	*/
+	protected function get_image_size($row)
+	{
+		$file = $this->phpbb_root_path . $this->config['upload_path'] . '/' . (($row['use_thumbnail'] && $row['thumbnail']) ? 'thumb_' : '') . utf8_basename($row['physical_filename']);
+
+		if (!is_readable($file))
+		{
+			return false;
+		}
+
+		$size = $this->imagesize->getImageSize($file, $row['mimetype']);
+
+		return (!empty($size['width']) && !empty($size['height'])) ? $size : false;
 	}
 
 	/**
