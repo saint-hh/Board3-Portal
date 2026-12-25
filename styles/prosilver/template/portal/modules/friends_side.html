@@ -10,7 +10,7 @@
 
 	<div class="portal-heading"><strong style="color:green{% if S_CONTENT_DIRECTION eq 'rtl' %}; float: right;{% endif %}">{{ lang('FRIENDS_ONLINE') }}</strong><br></div>
 	{% for b3p_friends_online in loops.b3p_friends_online %}
-		<div class="portal-row"><span class="portal-user-icon"></span><span class="portal-user-span"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span>{{ b3p_friends_online.USERNAME_FULL }}</span></span><br class="portal-clear"></div>
+		<div class="portal-row"><span class="portal-user-icon"></span><span class="portal-user-span">{% include '@board3_portal/portal/_user_avatar.html' with {'list_user': b3p_friends_online} %}<span>{{ b3p_friends_online.USERNAME_FULL }}</span></span><br class="portal-clear"></div>
 	{% else %}
 		<span class="portal-user-span">{{ lang('NO_FRIENDS_ONLINE') }}</span>
 		<br class="portal-clear">
@@ -18,7 +18,7 @@
 		<br class="portal-clear">
 		<div class="portal-heading"><strong style="color:red{% if S_CONTENT_DIRECTION eq 'rtl' %}; float: right;{% endif %}">{{ lang('FRIENDS_OFFLINE') }}</strong><br></div>
 	{% for b3p_friends_offline in loops.b3p_friends_offline %}
-		<div class="portal-row"><span class="portal-user-icon"></span><span class="portal-user-span"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span>{{ b3p_friends_offline.USERNAME_FULL }}</span></span><br class="portal-clear"></div>
+		<div class="portal-row"><span class="portal-user-icon"></span><span class="portal-user-span">{% include '@board3_portal/portal/_user_avatar.html' with {'list_user': b3p_friends_offline} %}<span>{{ b3p_friends_offline.USERNAME_FULL }}</span></span><br class="portal-clear"></div>
 	{% else %}
 		<span class="portal-user-span">{{ lang('NO_FRIENDS_OFFLINE') }}</span>
 	{% endfor %}

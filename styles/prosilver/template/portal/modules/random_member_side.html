@@ -39,6 +39,8 @@
 		{% if random_member.U_WWW %}
 			<div class="portal-row"><span class="portal-title-span"><a href="{{ random_member.U_WWW }}" title="{{ random_member.U_WWW }}"><strong>{{ lang('RND_WWW') }}</strong></a></span><br class="portal-clear"></div>
 		{% endif %}
+		{% if U_PORTAL %}<a class="portal-reload-link" href="{{ U_PORTAL }}" rel="nofollow"><i class="icon fa-refresh fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_RELOAD') }}</span></a>{% endif %}
+
 	{% endfor %}
 	{{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}
 {% endif %}

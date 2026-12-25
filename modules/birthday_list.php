@@ -99,7 +99,7 @@ class birthday_list extends module_base
 			}
 
 			$sql_array = [
-				'SELECT'		=> 'u.user_id, u.username, u.user_colour, u.user_birthday',
+				'SELECT'		=> 'u.user_id, u.username, u.user_colour, u.user_birthday, u.user_avatar, u.user_avatar_type, u.user_avatar_width, u.user_avatar_height',
 				'FROM'		=> [USERS_TABLE	=> 'u'],
 				'LEFT_JOIN'	=> [
 					[
@@ -130,7 +130,7 @@ class birthday_list extends module_base
 				if (substr($row['user_birthday'], 0, 6) == $today)
 				{
 					$birthday_list = true;
-					$this->template->assign_block_vars('board3_birthday_list', [
+					$this->template->assign_block_vars('board3_birthday_list', $this->get_avatar_vars($row) + [
 						'USER'		=> get_username_string('full', $row['user_id'], $row['username'], $row['user_colour']),
 						'AGE'		=> ($age = (int) substr($row['user_birthday'], -4)) ? ' (' . ($now['year'] - $age) . ')' : '',
 					]);
@@ -139,7 +139,7 @@ class birthday_list extends module_base
 				{
 					$birthday_ahead_list = true;
 					$birthday_year = $upcoming_days[substr($row['user_birthday'], 0, 6)]['year'] ?? $now['year'];
-					$this->template->assign_block_vars('board3_birthday_ahead_list', [
+					$this->template->assign_block_vars('board3_birthday_ahead_list', $this->get_avatar_vars($row) + [
 						'USER'		=> get_username_string('full', $row['user_id'], $row['username'], $row['user_colour']),
 						'AGE'		=> ($age = (int) substr($row['user_birthday'], -4)) ? ' (' . ($birthday_year - $age) . ')' : '',
 						'DATE'		=> $this->format_birthday($this->user, $row['user_birthday'], 'd M'),

@@ -38,7 +38,7 @@ class poll extends module_base
 	/**
 	* Default Font Awesome icon
 	*/
-	public $fa_icon = 'fa-area-chart';
+	public $fa_icon = 'fa-check-square-o';
 
 	/**
 	* module-language file

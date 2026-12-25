@@ -125,6 +125,8 @@ class links extends module_base
 
 		for ($i = 0; $i < sizeof($links); $i++)
 		{
+			$link = $links[$i];
+
 			if ($links[$i]['type'] == self::LINK_INT)
 			{
 				$links[$i]['url'] = str_replace('&amp;', '&', $links[$i]['url']); // we need to do this in order to prevent XHTML validation errors
@@ -142,6 +144,7 @@ class links extends module_base
 			{
 				$this->template->assign_block_vars('portal_links.links', [
 					'LINK_TITLE'		=> (isset($this->user->lang[$links[$i]['title']])) ? $this->user->lang[$links[$i]['title']] : $links[$i]['title'],
+					'LINK_ICON'			=> $this->get_link_icon($link),
 					'LINK_URL'			=> $cur_url,
 					'MODULE_ID'			=> $module_id,
 					'NEW_WINDOW'		=> ($links[$i]['type'] != self::LINK_INT && $this->config['board3_links_url_new_window_' . $module_id]) ? true : false,
@@ -271,6 +274,7 @@ class links extends module_base
 				$link_url = $this->request->variable('link_url', ' ', true);
 				$link_url = str_replace('&amp;', '&', $link_url);
 				$link_permission = $this->request->variable('permission-setting-link', [0 => '']);
+				$link_icon = $this->validate_icon($this->request->variable('link_icon', ''));
 				$groups_ary = [];
 
 				// get groups and check if the selected groups actually exist
@@ -308,6 +312,7 @@ class links extends module_base
 						'url'			=> htmlentities($link_url, ENT_QUOTES | ENT_SUBSTITUTE),
 						'type'			=> $link_type,
 						'permission'	=> $link_permissions,
+						'icon'			=> $link_icon,
 					];
 
 					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_LINK_UPDATED', false, [$log_link_title]);
@@ -321,6 +326,7 @@ class links extends module_base
 						'url'			=> htmlentities($link_url, ENT_QUOTES | ENT_SUBSTITUTE),
 						'type'			=> $link_type,
 						'permission'	=> $link_permissions,
+						'icon'			=> $link_icon,
 					];
 					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip,'LOG_PORTAL_LINK_ADDED', false, [$log_link_title]);
 				}
@@ -385,23 +391,9 @@ class links extends module_base
 				*/
 				$switch_order_id = ($action == 'move_down') ? $link_id + 1 : $link_id - 1;
 
-				// back up the info of the link we want to move
-				$cur_link = [
-					'title' 		=> $links[$link_id]['title'],
-					'url'			=> $links[$link_id]['url'],
-					'type'			=> $links[$link_id]['type'],
-					'permission'	=> $links[$link_id]['permission'],
-				];
-
-				// move the info of the links we replace in the order
-				$links[$link_id] = [
-					'title'			=> $links[$switch_order_id]['title'],
-					'url'			=> $links[$switch_order_id]['url'],
-					'type'			=> $links[$switch_order_id]['type'],
-					'permission'	=> $links[$switch_order_id]['permission'],
-				];
-
-				// insert the info of the moved link
+				// swap both links
+				$cur_link = $links[$link_id];
+				$links[$link_id] = $links[$switch_order_id];
 				$links[$switch_order_id] = $cur_link;
 
 				$board3_links_array = json_encode($links);
@@ -418,6 +410,7 @@ class links extends module_base
 
 					'S_EDIT'		=> true,
 					'S_LINK_IS_INT'	=> (isset($links[$link_id]['type']) && $links[$link_id]['type'] == self::LINK_INT) ? true : false,
+					'LINK_ICON'		=> (isset($links[$link_id]['icon']) && $action != 'add') ? $links[$link_id]['icon'] : '',
 					'LINK_ID'		=> $link_id,
 				]);
 
@@ -447,6 +440,7 @@ class links extends module_base
 				'LINK_TITLE'	=> ($action != 'add') ? ((isset($this->user->lang[$links[$i]['title']])) ? $this->user->lang[$links[$i]['title']] : $links[$i]['title']) : '',
 				'LINK_URL'		=> ($action != 'add') ? str_replace('&amp;', '&', $links[$i]['url']) : '',
 
+				'LINK_ICON'		=> $this->get_link_icon($links[$i]),
 				'U_EDIT'		=> $u_action . '&amp;action=edit&amp;id=' . $i,
 				'U_DELETE'		=> $u_action . '&amp;action=delete&amp;id=' . $i,
 				'U_MOVE_UP'		=> $u_action . '&amp;action=move_up&amp;id=' . $i,

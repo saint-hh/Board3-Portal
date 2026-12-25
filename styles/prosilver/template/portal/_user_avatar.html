@@ -1,0 +1,5 @@
+{%- if S_PORTAL_AVATARS -%}
+	<span class="portal-avatar" aria-hidden="true">{% if list_user.AVATAR %}{{ list_user.AVATAR }}{% else %}{{ list_user.INITIAL }}{% endif %}</span>
+{%- else -%}
+	<i class="icon fa-user fa-fw" aria-hidden="true"></i>
+{%- endif -%}

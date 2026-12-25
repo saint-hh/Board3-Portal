@@ -63,6 +63,7 @@ services:
         arguments:
             - '@config'
             - '@template'
+            - '@user'
         tags:
             - { name: board3.portal.module }
 

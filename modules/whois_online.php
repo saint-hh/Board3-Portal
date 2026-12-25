@@ -38,7 +38,7 @@ class whois_online extends module_base
 	/**
 	* Default Font Awesome icon
 	*/
-	public $fa_icon = 'fa-user-o';
+	public $fa_icon = 'fa-users';
 
 	/**
 	* module-language file

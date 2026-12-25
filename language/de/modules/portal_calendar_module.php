@@ -130,6 +130,7 @@ $lang = array_merge($lang, [
 	'LOG_PORTAL_EVENT_REMOVED'				=> '<strong>Veranstaltung entfernt</strong><br>&raquo; %s',
 
 	// Version 3.3
+	'CALENDAR_TODAY'						=> 'Zurück zum aktuellen Monat',
 	'MONTH_EVENTS'							=> 'Veranstaltungen in diesem Monat',
 	'NO_MONTH_EVENTS'						=> 'Keine Veranstaltungen in diesem Monat',
 ]);

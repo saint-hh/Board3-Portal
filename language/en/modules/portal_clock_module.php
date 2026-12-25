@@ -37,6 +37,15 @@ $lang = array_merge($lang, [
 	// ACP
 	'ACP_PORTAL_CLOCK_SETTINGS'		=> 'Clock Settings',
 	'ACP_PORTAL_CLOCK_SETTINGS_EXP'	=> 'This is where you customize your clock',
-	'ACP_PORTAL_CLOCK_SRC'			=> 'Clock',
-	'ACP_PORTAL_CLOCK_SRC_EXP'		=> 'Enter the filename of your clock. The clock needs to be located in styles/*yourstyle*/theme/images/portal/.',
+	'ACP_PORTAL_CLOCK_STYLE'		=> 'Clock',
+	'ACP_PORTAL_CLOCK_STYLE_EXP'	=> 'Select the clock that should be displayed. Add the module several times to show more than one clock.',
+	'PORTAL_CLOCK_FLIP'				=> 'Flip clock',
+	'PORTAL_CLOCK_DIGITAL'			=> 'Digital',
+	'PORTAL_CLOCK_SEGMENT'			=> 'Seven-segment display',
+	'PORTAL_CLOCK_BINARY'			=> 'Binary',
+	'PORTAL_CLOCK_RINGS'				=> 'Rings',
+	'PORTAL_CLOCK_ANALOG'			=> 'Analog, modern',
+	'PORTAL_CLOCK_NUMERALS'			=> 'Analog, with numerals',
+	'PORTAL_CLOCK_STATION'			=> 'Station clock',
+	'PORTAL_CLOCK_NIGHT'				=> 'Analog, dark',
 ]);

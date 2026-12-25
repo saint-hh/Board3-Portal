@@ -79,7 +79,7 @@ class latest_members extends module_base
 	*/
 	public function get_template_side($module_id)
 	{
-		$sql = 'SELECT user_id, username, user_regdate, user_colour
+		$sql = 'SELECT user_id, username, user_regdate, user_colour, user_avatar, user_avatar_type, user_avatar_width, user_avatar_height
 			FROM ' . USERS_TABLE . '
 			WHERE user_type <> ' . USER_IGNORE . '
 				AND user_inactive_time = 0
@@ -88,7 +88,7 @@ class latest_members extends module_base
 
 		while (($row = $this->db->sql_fetchrow($result)) && ($row['username']))
 		{
-			$this->template->assign_block_vars('latest_members', [
+			$this->template->assign_block_vars('latest_members', $this->get_avatar_vars($row) + [
 				'USERNAME_FULL'	=> get_username_string('full', $row['user_id'], $row['username'], $row['user_colour']),
 				'JOINED'		=> $this->user->format_date($row['user_regdate'], $format = 'd M'),
 			]);

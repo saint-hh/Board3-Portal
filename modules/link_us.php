@@ -38,7 +38,7 @@ class link_us extends module_base
 	/**
 	* Default Font Awesome icon
 	*/
-	public $fa_icon = 'fa-external-link';
+	public $fa_icon = 'fa-share-alt';
 
 	/**
 	* module-language file

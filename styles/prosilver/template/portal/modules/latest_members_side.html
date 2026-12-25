@@ -11,7 +11,7 @@
 		<div class="portal-heading portal-row"><span class="portal-user-span"><strong>{{ lang('USERNAME') }}</strong></span><span class="portal-user-annotation"><strong>{{ lang('JOINED') }}</strong></span><br class="portal-clear"></div>
 		{% for latest_members in loops.latest_members %}
 			<div class="portal-row">
-				<span class="portal-user-icon"></span><span class="portal-user-span"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span>{{ latest_members.USERNAME_FULL }}</span></span>
+				<span class="portal-user-icon"></span><span class="portal-user-span">{% include '@board3_portal/portal/_user_avatar.html' with {'list_user': latest_members} %}<span>{{ latest_members.USERNAME_FULL }}</span></span>
 				<span class="portal-user-annotation">{{ latest_members.JOINED }}</span><br class="portal-clear">
 			</div>
 		{% endfor %}

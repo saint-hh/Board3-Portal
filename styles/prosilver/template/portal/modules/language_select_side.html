@@ -12,7 +12,7 @@
 		<label for="portal_language" class="sr-only">{{ lang('PORTAL_LANGUAGE_SELECT') }}</label>
 		<select name="language" id="portal_language">
 			{% for portal_language_select in loops.portal_language_select %}
-			<option value="{{ portal_language_select.ISO }}"{% if portal_language_select.S_SELECTED %} selected{% endif %}>{{ portal_language_select.NAME }}</option>
+			<option value="{{ portal_language_select.ISO }}"{% if portal_language_select.S_SELECTED %} selected{% endif %}>{% if portal_language_select.FLAG %}{{ portal_language_select.FLAG }}&nbsp; {% endif %}{{ portal_language_select.NAME }}</option>
 			{% endfor %}
 		</select>
 		{% if PORTAL_LANGUAGE_SELECT_HASH %}<input type="hidden" name="portal_language_hash" value="{{ PORTAL_LANGUAGE_SELECT_HASH }}">{% endif %}

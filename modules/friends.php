@@ -38,7 +38,7 @@ class friends extends module_base
 	/**
 	* Default Font Awesome icon
 	*/
-	public $fa_icon = 'fa-users';
+	public $fa_icon = 'fa-address-book-o';
 
 	/**
 	* module-language file
@@ -90,7 +90,7 @@ class friends extends module_base
 		$update_time = $this->config['load_online_time'] * 60;
 
 		$sql = $this->db->sql_build_query('SELECT_DISTINCT', [
-			'SELECT'	=> 'u.user_id, u.username, u.username_clean, u.user_colour, u.user_allow_viewonline, MAX(s.session_time) as online_time, MIN(s.session_viewonline) AS viewonline',
+			'SELECT'	=> 'u.user_id, u.username, u.username_clean, u.user_colour, u.user_allow_viewonline, u.user_avatar, u.user_avatar_type, u.user_avatar_width, u.user_avatar_height, MAX(s.session_time) as online_time, MIN(s.session_viewonline) AS viewonline',
 			'FROM'		=> [
 				USERS_TABLE	=> 'u',
 				ZEBRA_TABLE	=> 'z'
@@ -106,7 +106,7 @@ class friends extends module_base
 			'WHERE'		=> 'z.user_id = ' . (int) $this->user->data['user_id'] . '
 				AND z.friend = 1
 				AND u.user_id = z.zebra_id',
-			'GROUP_BY'	=> 'z.zebra_id, u.user_id, u.username, u.username_clean, u.user_allow_viewonline, u.user_colour',
+			'GROUP_BY'	=> 'z.zebra_id, u.user_id, u.username, u.username_clean, u.user_allow_viewonline, u.user_colour, u.user_avatar, u.user_avatar_type, u.user_avatar_width, u.user_avatar_height',
 			'ORDER_BY'   => 'u.username_clean ASC',
 		]);
 
@@ -117,7 +117,7 @@ class friends extends module_base
 			$which = (time() - $update_time < $row['online_time'] && ($row['viewonline'] || $this->auth->acl_get('u_viewonline'))) ? 'online' : 'offline';
 			$s_display_friends = ($row['user_id']) ? true : false;
 
-			$this->template->assign_block_vars("b3p_friends_{$which}", [
+			$this->template->assign_block_vars("b3p_friends_{$which}", $this->get_avatar_vars($row) + [
 				'USER_ID'		=> $row['user_id'],
 				'U_PROFILE'		=> get_username_string('profile', $row['user_id'], $row['username'], $row['user_colour']),
 				'USER_COLOUR'	=> get_username_string('colour', $row['user_id'], $row['username'], $row['user_colour']),

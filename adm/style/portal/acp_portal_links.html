@@ -41,6 +41,16 @@
 	</dl>
 	<dl>
 		<dt>
+			<label for="link_icon">{{ lang('ACP_PORTAL_LINK_ICON') }}{{ lang('COLON') }}</label><br>
+			<span>{{ lang('ACP_PORTAL_LINK_ICON_EXP') }}</span>
+		</dt>
+		<dd>
+			<input name="link_icon" type="text" id="link_icon" value="{{ LINK_ICON }}" maxlength="60">
+			{% if LINK_ICON %}<span class="icon portal-module-icon portal-module-image {{ LINK_ICON }}"></span>{% endif %}
+		</dd>
+	</dl>
+	<dl>
+		<dt>
 			<label for="permission-setting-link">{{ lang('ACP_PORTAL_LINK_PERMISSION') }}{{ lang('COLON') }}</label><br>
 			<span>{{ lang('ACP_PORTAL_LINK_PERMISSION_EXP') }}</span>
 		</dt>
@@ -195,7 +205,7 @@
 	<tbody>
 	{% for links in loops.links %}
 		{% if links.S_ROW_COUNT is even %}<tr class="row1">{% else %}<tr class="row2">{% endif %}
-		<td style="text-align: center;"{% if link.S_LINK_IS_CAT %} class="row3" colspan="2"{% endif %}>{{ links.LINK_TITLE }}</td>
+		<td style="text-align: center;"{% if link.S_LINK_IS_CAT %} class="row3" colspan="2"{% endif %}><i class="icon {{ links.LINK_ICON }} fa-fw" aria-hidden="true"></i> {{ links.LINK_TITLE }}</td>
 		{% if not links.S_LINK_IS_CAT %}<td style="text-align: center;">{{ links.LINK_URL }}</td>{% endif %}
 		<td style="text-align: center;">
 			{% if links.S_FIRST_ROW %}{{ ICON_MOVE_UP_DISABLED }}{% else %}<a href="{{ links.U_MOVE_UP }}">{{ ICON_MOVE_UP }}</a>{% endif %}&nbsp;

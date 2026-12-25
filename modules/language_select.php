@@ -102,6 +102,7 @@ class language_select extends module_base
 		foreach ($languages as $language)
 		{
 			$this->template->assign_block_vars('portal_language_select', [
+				'FLAG'			=> $this->get_flag($language['lang_iso']),
 				'ISO'			=> $language['lang_iso'],
 				'NAME'			=> $language['lang_local_name'],
 				'S_SELECTED'	=> $language['lang_iso'] === $this->user->lang_name,
@@ -115,6 +116,43 @@ class language_select extends module_base
 		]);
 
 		return 'language_select_side.html';
+	}
+
+	/**
+	* Get the flag of a language as emoji, this also works in select boxes.
+	* Systems without these emojis show the two letters of the country.
+	*
+	* @param string $iso Code of the language pack, e.g. de, de_x_sie or pt_br
+	*
+	* @return string HTML entities of the flag, empty if the language does not belong to a certain country
+	*/
+	protected function get_flag($iso)
+	{
+		// Languages with a code that differs from the one of the country
+		$countries = [
+			'be' => 'by', 'cs' => 'cz', 'da' => 'dk', 'el' => 'gr', 'en' => 'gb', 'et' => 'ee', 'fa' => 'ir', 'ga' => 'ie',
+			'he' => 'il', 'hi' => 'in', 'hy' => 'am', 'ja' => 'jp', 'ka' => 'ge', 'kk' => 'kz', 'ko' => 'kr', 'nb' => 'no',
+			'nn' => 'no', 'sl' => 'si', 'sq' => 'al', 'sr' => 'rs', 'sv' => 'se', 'uk' => 'ua', 'ur' => 'pk', 'vi' => 'vn',
+		];
+		$same = ['az', 'bg', 'de', 'es', 'fi', 'fr', 'hr', 'hu', 'id', 'is', 'it', 'lt', 'lv', 'mk', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'sk', 'th', 'tr'];
+
+		$parts = explode('_', str_replace('-', '_', strtolower($iso)));
+
+		if (strpos($iso, 'zh_cmn_han') === 0)
+		{
+			$country = ($iso === 'zh_cmn_hant') ? 'tw' : 'cn';
+		}
+		else if (isset($parts[1]) && preg_match('/^[a-z]{2}$/', $parts[1]))
+		{
+			$country = $parts[1];
+		}
+		else
+		{
+			$country = $countries[$parts[0]] ?? (in_array($parts[0], $same, true) ? $parts[0] : '');
+		}
+
+		// Regional indicator symbols, A is 127462
+		return $country ? '&#' . (ord($country[0]) + 127365) . ';&#' . (ord($country[1]) + 127365) . ';' : '';
 	}
 
 	/**

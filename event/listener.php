@@ -297,6 +297,7 @@ class listener implements EventSubscriberInterface
 		$is_portal = (bool) preg_match('#/portal(?:/new(?:/\w+)?)?/?(?:\?|$)#', $this->controller_helper->get_current_url());
 
 		$this->template->assign_vars([
+			'S_PORTAL_AVATARS'		=> $this->config['allow_avatar'] && $this->user->optionget('viewavatars'),
 			'S_PORTAL_BAR'			=> (bool) $this->config['board3_mobile_bar'],
 			'S_PORTAL_RESUME'		=> (bool) $this->config['board3_resume'],
 			'S_PORTAL_VIEWER'		=> (bool) $this->config['board3_viewer'],

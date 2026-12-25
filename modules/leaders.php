@@ -38,7 +38,7 @@ class leaders extends module_base
 	/**
 	* Default Font Awesome icon
 	*/
-	public $fa_icon = 'fa-user-secret';
+	public $fa_icon = 'fa-shield';
 
 	/**
 	* module-language file
@@ -145,7 +145,8 @@ class leaders extends module_base
 			{
 				$sql = 'SELECT
 							u.user_id AS user_id, u.username AS username, u.username_clean AS username_clean,
-							u.user_colour AS user_colour, ug.group_id AS group_id
+							u.user_colour AS user_colour, ug.group_id AS group_id,
+							u.user_avatar, u.user_avatar_type, u.user_avatar_width, u.user_avatar_height
 						FROM
 							' . USERS_TABLE . ' AS u,
 							' . USER_GROUP_TABLE . ' AS ug
@@ -158,11 +159,7 @@ class leaders extends module_base
 
 				while ($row = $this->db->sql_fetchrow($result))
 				{
-					$groups[$row['group_id']]['group_users'][] = [
-						'user_id'		=> $row['user_id'],
-						'username'		=> $row['username'],
-						'user_colour'	=> $row['user_colour'],
-					];
+					$groups[$row['group_id']]['group_users'][] = $row;
 				}
 				$this->db->sql_freeresult($result);
 			}
@@ -184,7 +181,7 @@ class leaders extends module_base
 
 						foreach ($group['group_users'] as $group_user)
 						{
-							$this->template->assign_block_vars('group.member', [
+							$this->template->assign_block_vars('group.member', $this->get_avatar_vars($group_user) + [
 								'USER_ID'			=> $group_user['user_id'],
 								'USERNAME_FULL'		=> get_username_string('full', $group_user['user_id'], $group_user['username'], $group_user['user_colour']),
 							]);
@@ -197,7 +194,7 @@ class leaders extends module_base
 		else
 		{
 			$sql = $this->db->sql_build_query('SELECT', [
-				'SELECT'	=> 'u.user_id, u.group_id as default_group, u.username, u.user_colour, u.user_allow_pm, g.group_id, g.group_name, g.group_colour, g.group_type, g.group_legend, ug.user_id as ug_user_id',
+				'SELECT'	=> 'u.user_id, u.group_id as default_group, u.username, u.user_colour, u.user_allow_pm, u.user_avatar, u.user_avatar_type, u.user_avatar_width, u.user_avatar_height, g.group_id, g.group_name, g.group_colour, g.group_type, g.group_legend, ug.user_id as ug_user_id',
 				'FROM'		=> [
 					USERS_TABLE		=> 'u',
 					GROUPS_TABLE	=> 'g'
@@ -239,7 +236,7 @@ class leaders extends module_base
 					$u_group = append_sid("{$this->phpbb_root_path}memberlist.{$this->php_ext}", 'mode=group&amp;g=' . $row['group_id']);
 				}
 
-				$this->template->assign_block_vars($which_row, [
+				$this->template->assign_block_vars($which_row, $this->get_avatar_vars($row) + [
 					'USER_ID'			=> $row['user_id'],
 					'GROUP_NAME'		=> $group_name,
 					'GROUP_COLOR'		=> $row['group_colour'],

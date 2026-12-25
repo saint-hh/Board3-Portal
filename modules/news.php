@@ -38,7 +38,7 @@ class news extends module_base
 	/**
 	* Default Font Awesome icon
 	*/
-	public $fa_icon = 'fa-file-text';
+	public $fa_icon = 'fa-newspaper-o';
 
 	/**
 	* module-language file

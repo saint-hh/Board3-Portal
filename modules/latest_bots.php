@@ -85,7 +85,7 @@ class latest_bots extends module_base
 	public function get_template_side($module_id)
 	{
 		// Last x visited bots
-		$sql = 'SELECT username, user_colour, user_lastvisit
+		$sql = 'SELECT username, user_colour, user_lastvisit, user_avatar, user_avatar_type, user_avatar_width, user_avatar_height
 			FROM ' . USERS_TABLE . '
 			WHERE user_type = ' . USER_IGNORE . '
 			AND user_lastvisit > 0
@@ -96,7 +96,8 @@ class latest_bots extends module_base
 
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			$this->template->assign_block_vars('last_visited_bots', [
+			$this->template->assign_block_vars('last_visited_bots', $this->get_avatar_vars($row) + [
+				'BOT_ICON'			=> $this->get_bot_icon($row['username']),
 				'BOT_NAME'			=> get_username_string('full', '', $row['username'], $row['user_colour']),
 				'LAST_VISIT_DATE'	=> $this->user->format_date($row['user_lastvisit']),
 			]);
@@ -108,6 +109,41 @@ class latest_bots extends module_base
 		{
 			return 'latest_bots_side.html';
 		}
+	}
+
+	/**
+	* Get the Font Awesome icon of the company a bot belongs to
+	*
+	* @param string $name Name of the bot
+	*
+	* @return string CSS class of the icon, empty if there is none
+	*/
+	protected function get_bot_icon($name)
+	{
+		$icons = [
+			'amazon'			=> 'fa-amazon',
+			'^apple'			=> 'fa-apple',
+			'baidu'				=> 'fa-paw',
+			'^bing|^msn'		=> 'fa-windows',
+			'facebook|^meta-'	=> 'fa-facebook',
+			'google'			=> 'fa-google',
+			'linkedin'			=> 'fa-linkedin',
+			'pinterest'			=> 'fa-pinterest-p',
+			'reddit'			=> 'fa-reddit-alien',
+			'telegrambot'		=> 'fa-telegram',
+			'twitter'			=> 'fa-twitter',
+			'yahoo'				=> 'fa-yahoo',
+		];
+
+		foreach ($icons as $pattern => $icon)
+		{
+			if (preg_match('/' . $pattern . '/i', $name))
+			{
+				return $icon;
+			}
+		}
+
+		return '';
 	}
 
 	/**

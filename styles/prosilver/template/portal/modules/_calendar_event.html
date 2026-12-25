@@ -1,0 +1,16 @@
+<li class="portal-calendar-event">
+	<span class="portal-calendar-event-date" aria-hidden="true"><strong>{{ event.DAY }}</strong>{{ event.MONTH }}</span>
+	<div class="portal-calendar-event-text">
+		{% if event.EVENT_URL %}<a class="portal-calendar-event-title" href="{{ event.EVENT_URL }}"{% if event.EVENT_URL_NEW_WINDOW %} onclick="window.open(this.href); return false;"{% endif %}>{{ event.EVENT_TITLE }}</a>
+		{% else %}<span class="portal-calendar-event-title">{{ event.EVENT_TITLE }}</span>{% endif %}
+
+		<span class="portal-calendar-event-time" title="{{ event.START_TIME }}{% if event.END_TIME %} &ndash; {{ event.END_TIME }}{% endif %}">
+			{% if event.ALL_DAY %}{{ lang('EVENT_ALL_DAY') }}
+			{% elseif event.S_SAME_DAY %}{{ event.TIME }}
+			{% else %}{{ lang('EVENT_START') }}{{ lang('COLON') }}&nbsp;{{ event.START_TIME }}<br>{{ lang('EVENT_END') }}{{ lang('COLON') }}&nbsp;{{ event.END_TIME }}{% endif %}
+
+		</span>
+		{% if event.EVENT_DESC %}<span class="portal-calendar-event-description">{{ event.EVENT_DESC }}</span>{% endif %}
+
+	</div>
+</li>

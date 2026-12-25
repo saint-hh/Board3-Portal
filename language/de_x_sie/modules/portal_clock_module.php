@@ -37,6 +37,15 @@ $lang = array_merge($lang, [
 	// ACP
 	'ACP_PORTAL_CLOCK_SETTINGS'		=> 'Uhr Einstellungen',
 	'ACP_PORTAL_CLOCK_SETTINGS_EXP'	=> 'Hier können Sie die Einstellungen für die Uhr ändern',
-	'ACP_PORTAL_CLOCK_SRC'			=> 'Uhr',
-	'ACP_PORTAL_CLOCK_SRC_EXP'		=> 'Geben Sie den Dateinamen der Uhr  ein. Die Uhr muss unter folgendem Pfad gespeichert sein: styles/*yourstyle*/theme/images/portal/.',
+	'ACP_PORTAL_CLOCK_STYLE'		=> 'Uhr',
+	'ACP_PORTAL_CLOCK_STYLE_EXP'	=> 'Wählen Sie die Uhr aus, die angezeigt werden soll. Für mehrere Uhren können Sie das Modul mehrfach hinzufügen.',
+	'PORTAL_CLOCK_FLIP'				=> 'Klappzahlen',
+	'PORTAL_CLOCK_DIGITAL'			=> 'Digital',
+	'PORTAL_CLOCK_SEGMENT'			=> 'Sieben-Segment-Anzeige',
+	'PORTAL_CLOCK_BINARY'			=> 'Binär',
+	'PORTAL_CLOCK_RINGS'				=> 'Ringe',
+	'PORTAL_CLOCK_ANALOG'			=> 'Analog, modern',
+	'PORTAL_CLOCK_NUMERALS'			=> 'Analog, mit Ziffern',
+	'PORTAL_CLOCK_STATION'			=> 'Bahnhofsuhr',
+	'PORTAL_CLOCK_NIGHT'				=> 'Analog, dunkel',
 ]);

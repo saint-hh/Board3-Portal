@@ -105,6 +105,18 @@
 	min-width: 0;
 }
 
+.portal-touch .portal-avatar {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	margin-inline-end: 8px;
+	font-size: 12px;
+}
+
+.portal-touch .portal-row:has(.portal-avatar) {
+	--portal-row-height: 34px;
+}
+
 /* the name of a file follows its icon, there is already a space between them */
 .portal-touch .portal-side .portal-row > .portal-title-span.icon {
 	margin-inline-end: 4px;
@@ -349,32 +361,53 @@
 }
 
 /* calendar */
-.portal-touch .portal-side :is(.portal-calendar-days, .portal-calendar-days-title) td {
-	height: 34px;
-	vertical-align: middle;
+.portal-touch .portal-calendar {
+	font-size: 14px;
 }
 
-.portal-touch .portal-side :is(.portal-calendar-go-previous, .portal-calendar-current-month, .portal-calendar-go-next) {
+.portal-touch .portal-calendar-day {
+	width: 32px;
+	height: 32px;
+}
+
+.portal-touch .portal-module .portal-calendar .portal-calendar-current-month {
+	font-size: 15px;
+}
+
+.portal-touch .portal-module .portal-calendar .portal-calendar-days-title td {
+	font-size: 12px;
+}
+
+.portal-touch .portal-calendar :is(.portal-calendar-go-previous, .portal-calendar-go-next) a {
+	width: 40px;
 	height: 40px;
-	font-weight: bold;
-	vertical-align: middle;
+	font-size: 14px;
 }
 
-.portal-touch .portal-side .portal-events {
-	margin: 0;
-	padding: 0;
+.portal-touch .portal-calendar-lists .portal-calendar-events-heading {
+	font-size: 12px;
 }
 
-.portal-touch .portal-side .portal-events .row {
-	border-width: 0;
+.portal-touch .portal-calendar-events {
+	font-size: 14px;
 }
 
-.portal-touch .portal-side .portal-events .row + .row {
-	border-top: var(--portal-line);
-}
-
-.portal-touch .portal-side .portal-events .portal-calendar-event-listing {
+.portal-touch .portal-module .portal-calendar-events > .portal-calendar-event {
+	gap: 12px;
 	padding: 6px 0;
+}
+
+.portal-touch .portal-calendar-event-date {
+	width: 40px;
+	height: 40px;
+	border-radius: 8px;
+	font-size: 11px;
+	line-height: 13px;
+}
+
+.portal-touch .portal-calendar-event-date strong {
+	font-size: 17px;
+	line-height: 18px;
 }
 
 /* latest bots, name and time are in one line if there is enough space */
@@ -388,6 +421,20 @@
 	font-size: 12px;
 	text-align: end;
 	opacity: 0.75;
+}
+
+/* names of bots are long, the time is below them */
+.portal-touch .portal-side .portal-row:has(> .portal-bot-name) {
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 0;
+	padding: 5px 0;
+}
+
+.portal-touch .portal-side .portal-row > .portal-bot-time {
+	max-width: none;
+	margin-inline-start: 32px;
 }
 
 /* random topic, see portal.css for the common look */

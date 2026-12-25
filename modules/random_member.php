@@ -38,7 +38,7 @@ class random_member extends module_base
 	/**
 	* Default Font Awesome icon
 	*/
-	public $fa_icon = 'fa-user-circle-o';
+	public $fa_icon = 'fa-id-card-o';
 
 	/**
 	* module-language file

@@ -20,6 +20,10 @@ var STORAGE_KEY = 'board3_portal_collapsed',
 	SMALL_DESKTOP = '(max-width: 1100px)',
 	// Swipes that start at the edge of the screen belong to the browser, it goes back to the last page
 	SCREEN_EDGE = 24,
+	// Panels start at the top again after 30 minutes
+	POSITION_TIME = 1800000,
+	RESTORE_TIME = 3000,
+	MIN_SCROLLBAR = 30,
 	SWIPE_START = 10,
 	// Some pages of phpBB are a few pixels too wide
 	PAGE_TOLERANCE = 10,
@@ -240,7 +244,7 @@ function changePage(link, module) {
 	}).then(function() {
 		// Coming back from a topic should lead to the same page
 		if (link.pathname === window.location.pathname && window.history.replaceState) {
-			window.history.replaceState(null, '', link.href);
+			window.history.replaceState(window.history.state, '', link.href);
 		}
 		if (module.getBoundingClientRect().top < 0) {
 			module.scrollIntoView();
@@ -316,7 +320,7 @@ function handleClick(event) {
 	}
 
 	var id = module.getAttribute('data-module-id'),
-		calendar = link.closest('.portal-calendar-go-previous, .portal-calendar-go-next'),
+		calendar = link.closest('.portal-calendar-go-previous, .portal-calendar-go-next, .portal-calendar-current-month'),
 		fullText = link.closest('.portal-read-all-link'),
 		load = function(focus) {
 			updateModule(module, link.href, focus, null, function() {
@@ -593,7 +597,130 @@ function createPanel(name, fromLeft) {
 		side = fromLeft ? 'left' : 'right',
 		sign = fromLeft ? -1 : 1,
 		animation = null,
-		title;
+		positionKey = 'board3_portal_panel_' + side,
+		scrollbar = document.createElement('div'),
+		position = null,
+		restoring = null,
+		observer, title;
+
+	/**
+	 * Phones only show their own scrollbar while scrolling
+	 */
+	function updateScrollbar() {
+		var height = content.clientHeight,
+			total = content.scrollHeight,
+			size;
+
+		scrollbar.hidden = total <= height + 1;
+		if (scrollbar.hidden) {
+			return;
+		}
+		size = Math.max(MIN_SCROLLBAR, height * height / total);
+		scrollbar.style.top = content.offsetTop + 'px';
+		scrollbar.style.height = height + 'px';
+		scrollbar.firstChild.style.height = size + 'px';
+		// Safari scrolls beyond the ends
+		scrollbar.firstChild.style.transform = 'translateY(' + Math.max(0, Math.min(1, content.scrollTop / (total - height))) * (height - size) + 'px)';
+	}
+
+	function updateSize() {
+		if (restoring && dialog.open) {
+			applyPosition();
+		}
+		updateScrollbar();
+	}
+
+	/**
+	 * Remember the module at the top, the height of the modules above it might change
+	 */
+	function rememberPosition() {
+		var top = content.getBoundingClientRect().top,
+			module = Array.prototype.filter.call(content.querySelectorAll('[data-module-id]'), function(element) {
+				return element.getBoundingClientRect().bottom > top;
+			})[0];
+
+		position = content.scrollTop > 0 && module ? {
+			id: module.getAttribute('data-module-id'),
+			offset: Math.round(top - module.getBoundingClientRect().top)
+		} : null;
+	}
+
+	/**
+	 * The position is kept for the following pages in the same tab
+	 */
+	function savePosition() {
+		try {
+			if (position) {
+				position.time = Date.now();
+				window.sessionStorage.setItem(positionKey, JSON.stringify(position));
+			} else {
+				window.sessionStorage.removeItem(positionKey);
+			}
+		} catch (e) {
+			// It is still kept until the page is left
+		}
+	}
+
+	function loadPosition() {
+		try {
+			position = JSON.parse(window.sessionStorage.getItem(positionKey));
+			if (position && Date.now() - position.time > POSITION_TIME) {
+				position = null;
+			}
+		} catch (e) {
+			position = null;
+		}
+	}
+
+	function applyPosition() {
+		var module = position && content.querySelector('[data-module-id="' + parseInt(position.id, 10) + '"]');
+
+		if (module) {
+			content.scrollTop += module.getBoundingClientRect().top - content.getBoundingClientRect().top + position.offset;
+		}
+	}
+
+	function stopRestoring() {
+		window.clearTimeout(restoring);
+		restoring = null;
+	}
+
+	/**
+	 * Continue where the user stopped. Images might still be loading, and Safari starts at the top again after going back.
+	 * Therefore keep the position until the column is touched.
+	 */
+	function restorePosition() {
+		stopRestoring();
+		if (position) {
+			restoring = window.setTimeout(stopRestoring, RESTORE_TIME);
+			applyPosition();
+		}
+	}
+
+	/**
+	 * Remember in the history whether the panel is open, so it is opened again after going back
+	 */
+	function saveState(opened) {
+		var state = {};
+
+		try {
+			Object.keys(window.history.state || {}).forEach(function(key) {
+				state[key] = window.history.state[key];
+			});
+			if (opened) {
+				state.portalPanel = side;
+			} else if (state.portalPanel === side) {
+				delete state.portalPanel;
+			} else {
+				return;
+			}
+			window.history.replaceState(state, '');
+		} catch (e) {
+			// The panel is closed after going back
+		}
+	}
+
+	loadPosition();
 
 	/**
 	 * Position of the panel: 0 is outside of the screen, 1 is completely visible
@@ -613,8 +740,11 @@ function createPanel(name, fromLeft) {
 			title.focus({preventScroll: true});
 			document.documentElement.style.overflow = 'hidden';
 			tab.setAttribute('aria-expanded', 'true');
+			saveState(true);
 			// Modules are not able to calculate their size as long as they are hidden
 			window.dispatchEvent(new Event('resize'));
+			restorePosition();
+			updateScrollbar();
 		}
 	}
 
@@ -672,6 +802,10 @@ function createPanel(name, fromLeft) {
 	content.className = 'portal-panel-content';
 	dialog.appendChild(header);
 	dialog.appendChild(content);
+	scrollbar.className = 'portal-panel-scrollbar';
+	scrollbar.setAttribute('aria-hidden', 'true');
+	scrollbar.appendChild(document.createElement('span'));
+	dialog.appendChild(scrollbar);
 
 	tab.type = 'button';
 	tab.className = 'portal-tab portal-tab-' + side;
@@ -682,7 +816,53 @@ function createPanel(name, fromLeft) {
 	tab.innerHTML = '<i class="icon ' + (fromLeft ? 'fa-chevron-right' : 'fa-chevron-left') + '" aria-hidden="true"></i>';
 	tab.addEventListener('click', open);
 
+	content.addEventListener('scroll', function() {
+		// The browser starts at the top again as soon as the panel is hidden
+		if (dialog.open) {
+			if (restoring) {
+				applyPosition();
+			} else {
+				rememberPosition();
+			}
+			updateScrollbar();
+		}
+	}, {passive: true});
+	['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function(type) {
+		dialog.addEventListener(type, stopRestoring, {passive: true});
+	});
+	// Modules are collapsed or load their content
+	content.addEventListener('load', updateSize, true);
+	window.addEventListener('resize', updateSize);
+	if (window.ResizeObserver) {
+		observer = new ResizeObserver(updateSize);
+		observer.observe(content);
+		new MutationObserver(function() {
+			Array.prototype.forEach.call(content.children, function(element) {
+				observer.observe(element);
+			});
+		}).observe(content, {childList: true});
+	}
+	window.addEventListener('pagehide', function() {
+		if (dialog.open) {
+			savePosition();
+		}
+	});
+	window.addEventListener('pageshow', function(event) {
+		// The page has been kept while another one was visible
+		if (event.persisted) {
+			// Safari has already moved the column to the top
+			loadPosition();
+			if (dialog.open) {
+				restorePosition();
+				window.requestAnimationFrame(updateSize);
+				window.setTimeout(updateSize, 100);
+			}
+		}
+	});
 	dialog.addEventListener('close', function() {
+		stopRestoring();
+		savePosition();
+		saveState(false);
 		if (animation) {
 			animation.cancel();
 			animation = null;
@@ -717,6 +897,7 @@ function createPanel(name, fromLeft) {
 
 	return {
 		name: name,
+		side: side,
 		dialog: dialog,
 		content: content,
 		tab: tab,
@@ -975,12 +1156,29 @@ function initPanels() {
 	});
 }
 
+/**
+ * Open the panel again that was open when the page was left. This is only necessary if the browser loads the page again.
+ */
+function reopenPanel() {
+	var entry = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0];
+
+	if (entry && entry.type === 'back_forward') {
+		panels.forEach(function(panel) {
+			if (!panel.tab.hidden && window.history.state && window.history.state.portalPanel === panel.side) {
+				panel.setProgress(1);
+				panel.show();
+			}
+		});
+	}
+}
+
 setColors();
 initPanels();
 each(document, '.portal-module', initCollapse);
 each(document, '.portal-carousel', initCarousel);
 each(document, IMAGES, initImage);
 each(document, '.portal-language-select', initLanguageSelect);
+reopenPanel();
 document.addEventListener('click', handleClick);
 document.addEventListener('submit', handleSubmit);
 

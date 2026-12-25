@@ -38,7 +38,7 @@ class custom extends module_base
 	/**
 	* Default Font Awesome icon
 	*/
-	public $fa_icon = 'fa-wrench';
+	public $fa_icon = 'fa-puzzle-piece';
 
 	/**
 	* module-language file

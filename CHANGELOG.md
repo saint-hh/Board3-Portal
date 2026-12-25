@@ -1,6 +1,27 @@
 # Changelog
 
-All new settings are disabled after an update, the portal keeps its behaviour. The only exception are the new layout and functions for phones and tablets.
+All new settings are disabled after an update, the portal keeps its behaviour. The exceptions are the new layout and functions for phones and tablets as well as the look of icons, lists of users, the clock and the calendar.
+
+## 3.3.0-b11
+
+### Added
+- The swiped columns open at the position where they have been left, also on the next page. After going back, a column that has been open is opened again. They start at the top again after 30 minutes
+- Lists of users show the avatars on all devices, users without an avatar get their initial: top posters, latest members, birthdays, friends and the team. The settings of phpBB for avatars apply, the icon is shown if they are disabled
+- Links of the menu, the links module, the user menu and the recent module have matching icons instead of the same arrow for all of them. The icon is selected by the address, each link of the menu and the links module can get its own icon in the ACP
+- Clock: choose from nine clocks with a preview in the ACP, digital (flip clock, modern, seven-segment, binary, rings) and analog (modern, with numerals, station clock, dark). The rings in the color of the style are the default. The module can be added several times now
+- Calendar: days with events are marked, the name of the month leads back to the current month
+- Latest bots: icons of the large companies, e.g. Google, Facebook or Bing, all other bots get their initial
+- Language selection: flags in front of the languages. Windows shows the letters of the country in most browsers, because it does not have these emojis
+- Random member: reload link, like the other random modules
+- The swiped columns show the current position with a slim scrollbar that is always visible
+
+### Changed
+- Calendar: new design with round days, the current day is highlighted and events are shown with their date like on a calendar sheet. The event times use the time format of the user
+- More suitable default icons for modules: top posters, team, link to us, welcome, recent, news, poll, who is online, friends, random member, custom block and list of forums. Icons that have been changed in the ACP are kept
+- Font Awesome icons are used for the titles of the modules if this setting has never been saved before. The images can be enabled again in the general settings of the portal
+- The portal has the same icon in the navigation and in the bar for phones, and the calendar has the same arrows as the other modules
+- Clock: Flash files are not supported anymore, browsers have not been able to show them since 2021. The new default clock is used instead
+- All database changes of 3.3.0 are in a single migration (v330) now, the migrations of the previous beta versions have been removed. Updating from a beta version is still possible
 
 ## 3.3.0-b10
 

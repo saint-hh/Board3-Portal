@@ -14,7 +14,7 @@
 		<div class="portal-row">
 			<span class="portal-user-icon"></span>
 			<span class="portal-user-span">
-				<i class="icon fa-user fa-fw" aria-hidden="true"></i>
+				{% include '@board3_portal/portal/_user_avatar.html' with {'list_user': topposters} %}
 				<span>{{ topposters.USERNAME_FULL }}</span>
 			</span>
 			<span class="portal-user-annotation">

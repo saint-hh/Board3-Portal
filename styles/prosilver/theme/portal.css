@@ -95,6 +95,8 @@
 
 .b3p-icon {
 	vertical-align: middle;
+	min-width: 1.3em;
+	text-align: center;
 	padding: 0 1px 3px 2px;
 }
 
@@ -171,10 +173,54 @@
 	padding: 2px 5px 0 0;
 }
 
+.portal-bot-name {
+	display: inline-flex;
+	align-items: center;
+}
+
+.portal-bot-time {
+	margin-inline-start: 26px;
+}
+
+/* same look as the avatars of the page with new posts */
+.portal-avatar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	margin-inline-end: 6px;
+	border-radius: 50%;
+	background: var(--portal-tab-background, #0076b1);
+	color: var(--portal-tab-color, #fff);
+	font-size: 11px;
+	font-weight: bold;
+	line-height: 1;
+	vertical-align: middle;
+	overflow: hidden;
+}
+
+.portal-avatar img {
+	display: block;
+	float: none;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	object-fit: cover;
+}
+
 .portal-user-annotation {
 	float: right;
 	padding-top: 2px;
 	padding-right: 10px;
+}
+
+:where(.portal-user-span:has(> .portal-avatar)) + .portal-user-annotation {
+	padding-top: 5px;
 }
 
 .rtl .portal-user-annotation {
@@ -402,57 +448,174 @@ p.portal-side-poll-subtext {
 	margin-left: 3px;
 }
 
+.portal-clock-face {
+	min-height: 50px;
+	padding: 8px 5px;
+}
+
 /**
 * Calendar CSS rules
 */
-.portal-calendar-go-previous {
+.portal-calendar {
+	border-collapse: collapse;
+	table-layout: fixed;
+	font-size: 11px;
+}
+
+.portal-module .portal-calendar td {
+	padding: 1px 0;
+	text-align: center;
+	vertical-align: middle;
+}
+
+.portal-module .portal-calendar .portal-calendar-go-previous {
 	text-align: left;
 }
 
-.portal-calendar-current-month {
-	text-align: center;
-}
-
-.portal-calendar-go-next {
+.portal-module .portal-calendar .portal-calendar-go-next {
 	text-align: right;
 }
 
-.portal-calendar-days-title td, .portal-calendar-days td {
-	width: 14%;
-	text-align: center;
+.portal-calendar :is(.portal-calendar-go-previous, .portal-calendar-go-next) a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	font-size: 11px;
+	text-decoration: none;
+	transition: background-color 0.15s;
 }
 
-.portal-calendar-days-title span {
+.portal-calendar :is(.portal-calendar-go-previous, .portal-calendar-go-next) a:hover {
+	background: rgb(128 128 128 / 20%);
+}
+
+.portal-module .portal-calendar .portal-calendar-current-month {
+	padding: 4px 0;
+	font-size: 13px;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+.portal-module .portal-calendar .portal-calendar-days-title td {
+	padding-top: 4px;
+	font-size: 10px;
+	opacity: 0.7;
+}
+
+.portal-calendar-day {
+	display: inline-flex;
+	position: relative;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	font-variant-numeric: tabular-nums;
+}
+
+.portal-calendar-sunday {
+	color: var(--portal-sunday-color, inherit);
+}
+
+.portal-calendar-today {
+	background: var(--portal-today-color, var(--portal-tab-background, #0076b1));
+	color: var(--portal-tab-color, #fff);
 	font-weight: bold;
 }
 
-.portal-calendar-days td {
-	text-align: center;
-}
-
-.portal-calendar-events-heading {
+/* days with events have a dot */
+.portal-calendar-has-events {
+	cursor: help;
 	font-weight: bold;
-	font-size: 12px;
-	text-decoration: underline;
 }
 
-.portal-calendar-event-listing {
-	width: 100%;
-	padding-left: 0;
-	padding-bottom: 5px;
+.portal-calendar-has-events:not(.portal-calendar-today) {
+	background: rgb(128 128 128 / 16%);
+}
+
+.portal-calendar-has-events::after {
+	position: absolute;
+	bottom: 2px;
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: var(--portal-tab-background, #0076b1);
+	content: "";
+}
+
+.portal-calendar-today.portal-calendar-has-events::after {
+	background: currentcolor;
+}
+
+.portal-calendar-lists {
+	margin: 6px 0 4px;
+}
+
+.portal-calendar-lists .portal-calendar-events-heading {
+	margin: 10px 0 4px;
+	font-size: 11px;
+	font-weight: bold;
+	text-decoration: none;
+	opacity: 0.75;
+}
+
+.portal-calendar-events {
+	margin: 0;
+	padding: 0;
+	font-size: 11px;
+	line-height: 1.4;
+	list-style: none;
+}
+
+.portal-module .portal-calendar-events > .portal-calendar-event {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 4px 0;
+}
+
+.portal-calendar-event-date {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 6px;
+	background: var(--portal-tab-background, #0076b1);
+	color: var(--portal-tab-color, #fff);
+	font-size: 9px;
+	line-height: 11px;
+}
+
+.portal-calendar-event-date strong {
+	font-size: 14px;
+	line-height: 15px;
+}
+
+.portal-calendar-event-text {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.portal-calendar-event-text > * {
+	display: block;
 }
 
 .portal-calendar-event-title {
 	font-weight: bold;
 }
 
-.portal-calendar-event-description {
-	font-style: italic;
+.portal-calendar-event-time {
+	opacity: 0.8;
 }
 
-.portal-calendar-divider {
-	margin: 5px 0;
-	border-top: 0;
+.portal-calendar-no-events {
+	opacity: 0.8;
 }
 
 .portal-module .panel,
@@ -774,14 +937,10 @@ p.portal-side-poll-subtext {
 	}
 }
 
-.fa-backward, .fa-forward {
-	font-size: 1.4em;
-	margin-bottom: 4px;
-}
-
 .icon_portal_search {
-	background-image: url("../../prosilver/theme/images/portal/icon_portal_search.png") !important;
-	background-position: left 1px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23777' stroke-width='2.2'%3E%3Ccircle cx='6.5' cy='6.5' r='4.6'/%3E%3Cpath d='M10 10l5 5'/%3E%3C/svg%3E") !important;
+	background-size: 12px;
+	background-position: 3px center;
 	background-repeat: no-repeat;
 	padding-left: 17px;
 }

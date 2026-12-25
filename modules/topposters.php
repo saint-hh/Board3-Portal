@@ -47,7 +47,7 @@ class topposters extends module_base
 	/**
 	* Default Font Awesome icon
 	*/
-	public $fa_icon = 'fa-pencil-square-o';
+	public $fa_icon = 'fa-trophy';
 
 	/**
 	* module-language file
@@ -100,19 +100,19 @@ class topposters extends module_base
 			// Start at midnight, otherwise the query would never be cached
 			$start_time = (int) (floor(time() / self::SECONDS_PER_DAY) - $days) * self::SECONDS_PER_DAY;
 
-			$sql = 'SELECT u.user_id, u.username, u.user_colour, COUNT(p.post_id) AS user_posts
+			$sql = 'SELECT u.user_id, u.username, u.user_colour, u.user_avatar, u.user_avatar_type, u.user_avatar_width, u.user_avatar_height, COUNT(p.post_id) AS user_posts
 				FROM ' . POSTS_TABLE . ' p, ' . USERS_TABLE . ' u
 				WHERE p.post_time >= ' . (int) $start_time . '
 					AND p.post_visibility = ' . ITEM_APPROVED . '
 					AND p.post_postcount = 1
 					AND u.user_id = p.poster_id
 					AND u.user_type <> ' . USER_IGNORE . '
-				GROUP BY u.user_id, u.username, u.user_colour
+				GROUP BY u.user_id, u.username, u.user_colour, u.user_avatar, u.user_avatar_type, u.user_avatar_width, u.user_avatar_height
 				ORDER BY user_posts DESC, u.user_id ASC';
 		}
 		else
 		{
-			$sql = 'SELECT user_id, username, user_posts, user_colour
+			$sql = 'SELECT user_id, username, user_posts, user_colour, user_avatar, user_avatar_type, user_avatar_width, user_avatar_height
 				FROM ' . USERS_TABLE . '
 				WHERE user_type <> ' . USER_IGNORE . "
 					AND user_posts <> 0
@@ -123,7 +123,7 @@ class topposters extends module_base
 
 		while (($row = $this->db->sql_fetchrow($result)))
 		{
-			$this->template->assign_block_vars('topposters', [
+			$this->template->assign_block_vars('topposters', $this->get_avatar_vars($row) + [
 				'S_SEARCH_ACTION'	=> append_sid("{$this->phpbb_root_path}search.{$this->php_ext}", 'author_id=' . $row['user_id'] . '&amp;sr=posts'),
 				'USERNAME_FULL'		=> get_username_string('full', $row['user_id'], $row['username'], $row['user_colour']),
 				'POSTER_POSTS'		=> $row['user_posts'],

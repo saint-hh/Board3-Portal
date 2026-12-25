@@ -18,7 +18,7 @@
 						<strong>{{ lang('PORTAL_RECENT_ANN') }}</strong>
 						<ul>
 							{% for latest_announcements in loops.latest_announcements %}{% if latest_announcements.MODULE_ID eq definition.MODULE_ID %}
-								<li><a href="{{ latest_announcements.U_VIEW_TOPIC }}" title="{{ latest_announcements.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_announcements.TITLE }}</span></a></li>
+								<li><a href="{{ latest_announcements.U_VIEW_TOPIC }}" title="{{ latest_announcements.FULL_TITLE }}"><i class="icon fa-bullhorn fa-fw" aria-hidden="true"></i><span>{{ latest_announcements.TITLE }}</span></a></li>
 							{% endif %}{% endfor %}
 						</ul>
 					</div>
@@ -28,7 +28,7 @@
 						<strong>{{ lang('PORTAL_RECENT_HOT_TOPIC') }}</strong>
 						<ul>
 							{% for latest_hot_topics in loops.latest_hot_topics %}{% if latest_hot_topics.MODULE_ID eq definition.MODULE_ID %}
-								<li><a href="{{ latest_hot_topics.U_VIEW_TOPIC }}" title="{{ latest_hot_topics.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_hot_topics.TITLE }}</span></a></li>
+								<li><a href="{{ latest_hot_topics.U_VIEW_TOPIC }}" title="{{ latest_hot_topics.FULL_TITLE }}"><i class="icon fa-fire fa-fw" aria-hidden="true"></i><span>{{ latest_hot_topics.TITLE }}</span></a></li>
 							{% endif %}{% endfor %}
 						</ul>
 					</div>
@@ -38,7 +38,7 @@
 						<strong>{{ lang('PORTAL_RECENT_TOPIC') }}</strong>
 						<ul>
 							{% for latest_topics in loops.latest_topics %}{% if latest_topics.MODULE_ID eq definition.MODULE_ID %}
-								<li><a href="{{ latest_topics.U_VIEW_TOPIC }}" title="{{ latest_topics.FULL_TITLE }}"><i class="icon fa-arrow-circle-o-right fa-fw" aria-hidden="true"></i><span>{{ latest_topics.TITLE }}</span></a></li>
+								<li><a href="{{ latest_topics.U_VIEW_TOPIC }}" title="{{ latest_topics.FULL_TITLE }}"><i class="icon fa-comment-o fa-fw" aria-hidden="true"></i><span>{{ latest_topics.TITLE }}</span></a></li>
 							{% endif %}{% endfor %}
 						</ul>
 					</div>

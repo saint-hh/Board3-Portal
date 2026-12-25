@@ -1,3 +1,4 @@
+{% for portal_clock in loops.portal_clock %}{% if portal_clock.MODULE_ID eq definition.MODULE_ID %}
 {{ definition.LR_BLOCK_H_L }}
 	{% if definition.S_BLOCK_ICON %}
 		{% if definition.FA_ENABLED %}
@@ -8,7 +9,7 @@
 	{% endif %}
 {{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
 
-{% if not B3P_CLOCK_SRC %}
+{% if portal_clock.STYLE == 'flip' %}
 		<div class="portal-clock-wrapper">
 			<div class="portal-clock">
 				<div class="portal-clock-back">
@@ -40,12 +41,8 @@
 {% INCLUDEJS 'portal/assets/jquery_easing_1_3.js' %}
 {% INCLUDEJS 'portal/assets/portal_clock.js' %}
 {% else %}
-		<div style="text-align: center;">
-			<br>
-			<object type="application/x-shockwave-flash" data="{{ T_EXT_THEME_PATH }}/images/portal/{{ B3P_CLOCK_SRC }}" width="140" height="140">
-				<param name="wmode" value="transparent">
-				<param name="movie" value="{{ T_EXT_THEME_PATH }}/images/portal/{{ B3P_CLOCK_SRC }}">
-			</object>
-		</div>
+		<div class="portal-clock-face" data-portal-clock="{{ portal_clock.STYLE }}"></div>
+{% INCLUDEJS 'portal/assets/portal_clocks.js' %}
 {% endif %}
 {{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}
+{% endif %}{% endfor %}

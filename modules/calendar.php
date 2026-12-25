@@ -195,8 +195,9 @@ class calendar extends module_base
 		// output our general calendar bits
 		$down = $this->mini_cal_month - 1;
 		$up = $this->mini_cal_month + 1;
-		$prev_month = '<a href="' . $this->modules_helper->portal_url("m$module_id=$down#minical$module_id") . '" rel="nofollow"><i class="fa fa-backward" aria-hidden="true" title="' . $this->user->lang['VIEW_PREVIOUS_MONTH'] . '"></i></a>';
-		$next_month = '<a href="' . $this->modules_helper->portal_url("m$module_id=$up#minical$module_id") . '" rel="nofollow"><i class="fa fa-forward" aria-hidden="true" title="' . $this->user->lang['VIEW_NEXT_MONTH'] . '"></i></a>';
+		$today_month = ($this->mini_cal_month != 0) ? $this->modules_helper->portal_url('#minical' . $module_id) : '';
+		$prev_month = '<a href="' . $this->modules_helper->portal_url("m$module_id=$down#minical$module_id") . '" rel="nofollow"><i class="fa fa-chevron-left" aria-hidden="true" title="' . $this->user->lang['VIEW_PREVIOUS_MONTH'] . '"></i></a>';
+		$next_month = '<a href="' . $this->modules_helper->portal_url("m$module_id=$up#minical$module_id") . '" rel="nofollow"><i class="fa fa-chevron-right" aria-hidden="true" title="' . $this->user->lang['VIEW_NEXT_MONTH'] . '"></i></a>';
 
 		$this->template->assign_block_vars('minical', [
 			'S_SUNDAY_FIRST'	=> ($this->config['board3_sunday_first_' . $module_id]) ? true : false,
@@ -211,9 +212,16 @@ class calendar extends module_base
 			'U_PREV_MONTH'		=> $prev_month,
 			'U_NEXT_MONTH'		=> $next_month,
 			'S_DISPLAY_EVENTS'	=> ($this->config['board3_display_events_' . $module_id]) ? true : false,
+			'MONTH'				=> $this->user->lang['mini_cal'][$this->config['board3_long_month_' . $module_id] ? 'long_month' : 'month'][$this->day[0][1]] . ' ' . $this->day[0][2],
+			'SUNDAY_COLOR'		=> $this->get_color('board3_calendar_sunday_color_' . $module_id),
+			'TODAY_COLOR'		=> $this->get_color('board3_calendar_today_color_' . $module_id, '#000000'),
+			'U_TODAY'			=> $today_month,
 			'S_MONTH_EVENTS'	=> $this->mini_cal_month != 0,
 			'MODULE_ID'			=> $module_id,
 		]);
+
+		$events = $this->get_events($module_id, $portal_config);
+		$event_days = $this->get_event_days($events, (int) $mini_cal_this_year, (int) $mini_cal_this_month);
 
 		// output the days for the current month
 		for ($i = 0; $i < $mini_cal_month_days;)
@@ -235,6 +243,10 @@ class calendar extends module_base
 				$mini_cal_day = ($mini_cal_today == $d_mini_cal_today) ? '<span style="font-weight: bold; color: ' . $this->config['board3_calendar_today_color_' . $module_id] . ';">' . $mini_cal_this_day . '</span>' : $mini_cal_this_day;
 
 				$this->template->assign_block_vars('minical.mini_cal_row.mini_cal_days', [
+					'DAY'				=> (int) $mini_cal_this_day,
+					'EVENTS'			=> isset($event_days[(int) $mini_cal_this_day]) ? implode(', ', $event_days[(int) $mini_cal_this_day]) : '',
+					'S_SUNDAY'			=> $mini_cal_count == 0,
+					'S_TODAY'			=> $mini_cal_today == $d_mini_cal_today,
 					'MINI_CAL_DAY'		=> ($mini_cal_count == 0) ? '<span style="color: ' . $this->config['board3_calendar_sunday_color_' . $module_id] . ';">' . $mini_cal_day . '</span>' : $mini_cal_day
 				]);
 				$i++;
@@ -273,32 +285,12 @@ class calendar extends module_base
 		* Let's start displaying the events
 		* make sure we only display events in the future
 		*/
-		$events = json_decode($portal_config['board3_calendar_events_' . $module_id], true);
-
-		if (!empty($events) && $this->config['board3_display_events_' . $module_id])
+		if (!empty($events))
 		{
-			$time_ary = [];
-			// we sort the $events array by the start time
-			foreach ($events as $key => $cur_event)
-			{
-				$time_ary[$key] = $cur_event['start_time'];
-			}
-			array_multisort($time_ary, SORT_NUMERIC, $events);
-
-			$groups_ary = get_user_groups();
 			$show_month = $this->mini_cal_month != 0;
 
-			foreach ($events as $key => $cur_event)
+			foreach ($events as $cur_event)
 			{
-				$cur_event['start_time'] = (int) $cur_event['start_time'];
-				$cur_event['end_time'] = (int) $cur_event['end_time'];
-
-				$cur_permissions = explode(',', $cur_event['permission']);
-				if ($cur_event['permission'] != '' && !array_intersect($groups_ary, $cur_permissions))
-				{
-					continue;
-				}
-
 				if ($show_month)
 				{
 					// Show all events of the selected month
@@ -333,7 +325,7 @@ class calendar extends module_base
 				// check if this is an external link
 				$is_external = $event_url && $event_url[0] !== '/' && strpos($event_url, generate_board_url()) !== 0;
 
-				$this->template->assign_block_vars('minical.' . $block, [
+				$this->template->assign_block_vars('minical.' . $block, $this->get_event_date($cur_event) + [
 					'EVENT_URL'				=> $event_url,
 					'EVENT_TITLE'			=> $cur_event['title'],
 					'START_TIME'			=> $this->user->format_date($cur_event['start_time']),
@@ -347,6 +339,120 @@ class calendar extends module_base
 		}
 
 		return 'calendar_side.html';
+	}
+
+	/**
+	* Get a color of the settings
+	*
+	* @param string $config_name	Name of the setting
+	* @param string $default		Default value, the color of the style is used in this case
+	*
+	* @return string Color, empty if the color of the style should be used
+	*/
+	protected function get_color($config_name, $default = '')
+	{
+		$color = trim($this->config[$config_name]);
+
+		return ($color !== $default && preg_match('/^(?:#[0-9a-f]{3,8}|[a-z]+)$/i', $color)) ? $color : '';
+	}
+
+	/**
+	* Get all events the user is allowed to see, sorted by their start
+	*
+	* @param int	$module_id		Module ID
+	* @param array	$portal_config	Portal config
+	*
+	* @return array Events
+	*/
+	protected function get_events($module_id, $portal_config)
+	{
+		$events = $this->config['board3_display_events_' . $module_id] ? json_decode($portal_config['board3_calendar_events_' . $module_id], true) : [];
+
+		if (empty($events))
+		{
+			return [];
+		}
+
+		$groups_ary = get_user_groups();
+		$events = array_filter($events, function ($event) use ($groups_ary) {
+			return $event['permission'] == '' || array_intersect($groups_ary, explode(',', $event['permission']));
+		});
+
+		foreach ($events as &$event)
+		{
+			$event['start_time'] = (int) $event['start_time'];
+			$event['end_time'] = (int) $event['end_time'];
+		}
+		unset($event);
+
+		usort($events, function ($first, $second) {
+			return $first['start_time'] <=> $second['start_time'];
+		});
+
+		return $events;
+	}
+
+	/**
+	* Get the days of a month that have events
+	*
+	* @param array	$events	Events
+	* @param int	$year	Year
+	* @param int	$month	Month
+	*
+	* @return array Titles of the events, the day is the key
+	*/
+	protected function get_event_days($events, $year, $month)
+	{
+		$days = [];
+
+		foreach ($events as $event)
+		{
+			if (!$this->is_event_in_month($event, $year, $month))
+			{
+				continue;
+			}
+
+			$first = $year * 10000 + $month * 100;
+			$start = (int) $this->user->format_date($event['start_time'], 'Ymd', true);
+			$end = (!$event['all_day'] && $event['end_time']) ? (int) $this->user->format_date($event['end_time'], 'Ymd', true) : $start;
+
+			for ($day = max(1, $start - $first); $day <= min($this->daysMonth, $end - $first); $day++)
+			{
+				$days[$day][] = $event['title'];
+			}
+		}
+
+		return $days;
+	}
+
+	/**
+	* Get the template variables for the date of an event
+	*
+	* @param array $event Event data
+	*
+	* @return array Template variables
+	*/
+	protected function get_event_date($event)
+	{
+		$start = $event['start_time'];
+		$end = (!$event['all_day'] && $event['end_time']) ? $event['end_time'] : 0;
+		$same_day = $end && $this->user->format_date($start, 'Ymd', true) === $this->user->format_date($end, 'Ymd', true);
+
+		// Use the time of the date format of the user
+		$time_format = preg_match('/[gGhH]\W?i(?:\W?s)?(?:\s?[aA])?/', $this->user->date_format, $match) ? $match[0] : 'H:i';
+		$time = $this->user->format_date($start, $time_format, true);
+
+		if ($same_day && $end > $start)
+		{
+			$time .= ' &ndash; ' . $this->user->format_date($end, $time_format, true);
+		}
+
+		return [
+			'DAY'		=> $this->user->format_date($start, 'j', true),
+			'MONTH'		=> $this->user->lang['mini_cal']['month'][$this->user->format_date($start, 'n', true)],
+			'TIME'		=> $time,
+			'S_SAME_DAY'	=> !$end || $same_day,
+		];
 	}
 
 	/**

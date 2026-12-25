@@ -41,7 +41,7 @@ class recent extends module_base
 	/**
 	* Default Font Awesome icon
 	*/
-	public $fa_icon = 'fa-newspaper-o';
+	public $fa_icon = 'fa-comments-o';
 
 	/**
 	* module-language file

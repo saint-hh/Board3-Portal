@@ -38,7 +38,7 @@ class welcome extends module_base
 	/**
 	* Default Font Awesome icon
 	*/
-	public $fa_icon = 'fa-hand-spock-o';
+	public $fa_icon = 'fa-hand-paper-o';
 
 	/**
 	* module-language file

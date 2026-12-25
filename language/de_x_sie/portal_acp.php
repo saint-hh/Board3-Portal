@@ -122,6 +122,8 @@ $lang = array_merge($lang, [
 	'MODULE_FA_SIZE_EXP'				=> 'Hier können Sie die Größe des Font Awesome Icons einstellen (in Pixel).',
 
 	// Version 3.3
+	'ACP_PORTAL_LINK_ICON'				=> 'Icon',
+	'ACP_PORTAL_LINK_ICON_EXP'			=> 'Name eines <a href="https://fontawesome.com/v4.7.0/icons/" target="_blank" rel="noopener noreferrer">Font Awesome</a> Icons, z. B. <samp>fa-search</samp>. Wenn Sie das Feld leer lassen, wählt das Portal ein passendes Icon anhand der Adresse.',
 	'PORTAL_SHOW_ALL_BOTH'					=> 'Beide',
 	'ACP_PORTAL_DISPLAY_SETTINGS'			=> 'Darstellung des Portals',
 	'PORTAL_COLLAPSE_MODULES'				=> 'Module einklappbar',
