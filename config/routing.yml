@@ -34,6 +34,23 @@ board3_portal_read_controller:
     requirements:
         topic_id: '\d+'
 
+board3_portal_watch_controller:
+    path: /portal/watch/{topic_id}
+    defaults:
+        _controller: 'board3.portal.feed:watch'
+    requirements:
+        topic_id: '\d+'
+
+board3_portal_filter_controller:
+    path: /portal/filter
+    defaults:
+        _controller: 'board3.portal.feed:save_filter'
+
+board3_portal_forums_controller:
+    path: /portal/forums
+    defaults:
+        _controller: 'board3.portal.feed:forums'
+
 board3_portal_manifest_controller:
     path: /portal/manifest
     defaults:

@@ -1,5 +1,5 @@
 {% if U_PORTAL_FEED and not S_IS_BOT %}
-<div id="portal-mobile" data-user="{{ PORTAL_USER_ID }}" data-count-url="{{ U_PORTAL_COUNT }}"
+<div id="portal-mobile" data-user="{{ PORTAL_USER_ID }}" data-count-url="{{ U_PORTAL_COUNT }}"{% if U_PORTAL_FORUMS %} data-forums-url="{{ U_PORTAL_FORUMS }}"{% endif %}
 	{% if S_PORTAL_RESUME and S_PORTAL_VIEWTOPIC and TOPIC_ID %}data-topic="{{ TOPIC_ID }}" data-lang-resume="{{ lang('PORTAL_RESUME_READING') }}"{% endif %}
 	data-lang-close="{{ lang('PORTAL_PANEL_CLOSE') }}"
 	data-lang-reply="{{ lang('PORTAL_REPLY') }}"
@@ -11,8 +11,30 @@
 	data-lang-view="{{ lang('PORTAL_REPLY_VIEW') }}"
 	data-lang-review="{{ lang('PORTAL_REPLY_REVIEW') }}"
 	data-lang-error="{{ lang('PORTAL_REPLY_ERROR') }}"
+	data-lang-editor="{{ lang('PORTAL_REPLY_EDITOR')|e('html_attr') }}"
+	data-lang-watched="{{ lang('PORTAL_WATCH_ON')|e('html_attr') }}"
+	data-lang-unwatched="{{ lang('PORTAL_WATCH_OFF')|e('html_attr') }}"
+	data-lang-copied="{{ lang('PORTAL_SHARE_COPIED')|e('html_attr') }}"
+{% if U_PORTAL_FORUMS %}
+	data-lang-topic="{{ lang('PORTAL_POST')|e('html_attr') }}"
+	data-lang-topic-forum="{{ lang('PORTAL_POST_FORUM')|e('html_attr') }}"
+	data-lang-topic-title="{{ lang('PORTAL_POST_TITLE')|e('html_attr') }}"
+	data-lang-topic-text="{{ lang('PORTAL_POST_TEXT')|e('html_attr') }}"
+	data-lang-topic-sent="{{ lang('PORTAL_POST_SENT')|e('html_attr') }}"
+{% endif %}
+{% if S_PORTAL_VIEWER %}
+	data-viewer
+	data-lang-viewer="{{ lang('PORTAL_VIEWER_TITLE')|e('html_attr') }}"
+	data-lang-previous="{{ lang('PORTAL_VIEWER_PREV')|e('html_attr') }}"
+	data-lang-next="{{ lang('PORTAL_VIEWER_NEXT')|e('html_attr') }}"
+	data-lang-open="{{ lang('PORTAL_VIEWER_POST')|e('html_attr') }}"
+	data-lang-broken="{{ lang('PORTAL_VIEWER_ERROR')|e('html_attr') }}"
+{% endif %}
 	data-lang-ios="{{ lang('PORTAL_APP_INSTALL_IOS')|e('html_attr') }}"
 	data-lang-other="{{ lang('PORTAL_APP_INSTALL_OTHER')|e('html_attr') }}">
+{% if U_PORTAL_FORUMS %}
+	<button type="button" class="portal-new-topic" data-portal-new aria-haspopup="dialog" aria-label="{{ lang('PORTAL_POST') }}" title="{{ lang('PORTAL_POST') }}"><i class="icon fa-pencil fa-fw" aria-hidden="true"></i></button>
+{% endif %}
 {% if S_PORTAL_BAR %}
 	<nav class="portal-bar" aria-label="{{ lang('PORTAL') }}">
 		<a href="{{ U_PORTAL }}" data-portal-bar="portal"><i class="icon fa-th-large fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL') }}</span></a>
@@ -72,4 +94,5 @@
 {% endif %}
 </div>
 {% INCLUDEJS '@board3_portal/portal/assets/portal_mobile.js' %}
+{% if S_PORTAL_VIEWER %}{% INCLUDEJS '@board3_portal/portal/assets/portal_viewer.js' %}{% endif %}
 {% endif %}

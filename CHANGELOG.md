@@ -2,6 +2,24 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour. The only exception are the new layout and functions for phones and tablets.
 
+## 3.3.0-b10
+
+### Added
+- Images are opened on the full screen on phones and tablets: zoom with two fingers or a double tap, swipe to the next image, swipe down to close. This applies to random images, news, announcements, the cards of new posts and images in topics. Can be disabled in the ACP, extensions with their own viewer take precedence
+- New topics can be started from the portal and the page with new posts on phones, including photos. Only the forums in which the user is allowed to post are available. Can be disabled in the ACP
+- New topics and replies: "All options" continues in the regular form of phpBB, the text and the photos are kept
+- Cards of new posts: watch a topic and share it, the link does not contain the session ID
+- Users can hide forums from the page with new posts. They are not included in the number of unread topics of the bar either. Whole categories can be switched as well. The selection is saved in the profile
+- Pull down the page with new posts to refresh it. Safari uses its own function for that, unless the board has been added to the home screen
+
+### Changed
+
+- Links of the menus in the swiped columns: bold like on desktops, less space between them, with a mouse only the text is clickable
+
+### Fixed
+
+- Random topic, carousel and cards: posts that only contain code or a quote were shown without text
+
 ## 3.3.0-b9
 
 ### Changed

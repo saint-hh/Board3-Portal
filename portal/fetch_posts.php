@@ -377,6 +377,7 @@ class fetch_posts
 		$attachments = $this->get_post_attachments($row);
 		$thumbnail = !empty($this->filters['thumbs']) ? $this->post_content->get_first_image($row, $attachments) : '';
 		$large_image = !empty($this->filters['thumbs']) ? $this->post_content->get_large_image($row, $attachments) : '';
+		$full_image = $thumbnail ? $this->post_content->get_first_image($row, $attachments, false) : '';
 
 		$posts[$i]['bbcode_uid'] = $row['bbcode_uid'];
 
@@ -432,6 +433,7 @@ class fetch_posts
 			'attachments'			=> $this->get_setting_based_data($attachments, $attachments, []),
 			'thumbnail'				=> $thumbnail,
 			'large_image'			=> $large_image,
+			'full_image'			=> $full_image,
 		]);
 
 		$post = $posts[$i];

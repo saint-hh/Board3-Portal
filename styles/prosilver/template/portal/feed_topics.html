@@ -6,11 +6,15 @@
 				<span><strong>{{ topic.AUTHOR }}</strong> {% if topic.S_REPLY %}{{ lang('PORTAL_FEED_REPLIED') }}{% else %}{{ lang('PORTAL_FEED_STARTED') }}{% endif %}</span>
 				<span>{{ topic.TIME }} &bull; <a href="{{ topic.U_FORUM }}">{{ topic.FORUM_NAME }}</a></span>
 			</span>
+			<span class="portal-card-actions">
+				{% if topic.U_WATCH %}<button type="button" data-portal-watch="{{ topic.U_WATCH }}" aria-pressed="{% if topic.S_WATCHED %}true{% else %}false{% endif %}" aria-label="{{ lang('PORTAL_WATCH') }}" title="{{ lang('PORTAL_WATCH') }}"><i class="icon {% if topic.S_WATCHED %}fa-bell{% else %}fa-bell-o{% endif %} fa-fw" aria-hidden="true"></i></button>{% endif %}
+				<button type="button" data-portal-share="{{ topic.U_SHARE }}" data-title="{{ topic.TITLE|striptags|e('html_attr') }}" aria-label="{{ lang('PORTAL_SHARE') }}" title="{{ lang('PORTAL_SHARE') }}"><i class="icon fa-share-alt fa-fw" aria-hidden="true"></i></button>
+			</span>
 		</header>
 		<a class="portal-card-body" href="{{ topic.U_TOPIC }}">
 			<strong class="portal-card-title">{% if topic.S_LOCKED %}<i class="icon fa-lock fa-fw" aria-hidden="true"></i>{% endif %}{{ topic.TITLE }}</strong>
 			{% if topic.EXCERPT %}<span class="portal-card-text">{{ topic.EXCERPT }}</span>{% endif %}
-			{% if topic.U_IMAGE %}<span class="portal-card-image"><img src="{{ topic.U_IMAGE }}" alt="" loading="lazy"></span>{% endif %}
+			{% if topic.U_IMAGE %}<span class="portal-card-image" data-portal-image="{{ topic.U_IMAGE }}"><img src="{{ topic.U_IMAGE }}" alt="" loading="lazy"></span>{% endif %}
 		</a>
 		<footer class="portal-card-footer">
 			<a href="{{ topic.U_TOPIC }}" title="{{ lang('REPLIES') }}"><i class="icon fa-comment-o fa-fw" aria-hidden="true"></i><span class="portal-card-replies">{{ topic.REPLIES }}</span><span class="sr-only"> {{ lang('REPLIES') }}</span></a>

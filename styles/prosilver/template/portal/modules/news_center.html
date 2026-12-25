@@ -33,7 +33,7 @@
 				</p>
 						{% if not definition.S_POSTBODY_TOP %}<div class="postbody portal-module-postbody">{% endif %}
 							<div class="content">
-						{% if news_row.U_THUMBNAIL %}<a class="portal-thumbnail" href="{{ news_row.U_VIEW_COMMENTS }}" tabindex="-1" aria-hidden="true"><picture>{% if news_row.U_LARGE_IMAGE %}<source srcset="{{ news_row.U_LARGE_IMAGE }}" media="(max-width: 700px)">{% endif %}<img src="{{ news_row.U_THUMBNAIL }}" alt="" loading="lazy"></picture></a>{% endif %}{{ news_row.TEXT }}
+						{% if news_row.U_THUMBNAIL %}<a class="portal-thumbnail" data-portal-image="{{ news_row.U_FULL_IMAGE }}" href="{{ news_row.U_VIEW_COMMENTS }}" tabindex="-1" aria-hidden="true"><picture>{% if news_row.U_LARGE_IMAGE %}<source srcset="{{ news_row.U_LARGE_IMAGE }}" media="(max-width: 700px)">{% endif %}<img src="{{ news_row.U_THUMBNAIL }}" alt="" loading="lazy"></picture></a>{% endif %}{{ news_row.TEXT }}
 							</div>
 					{% if news_row.S_HAS_ATTACHMENTS %}
 						<dl class="attachbox">

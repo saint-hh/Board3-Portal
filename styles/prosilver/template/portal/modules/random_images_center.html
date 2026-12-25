@@ -14,7 +14,7 @@
 {% if portal_random_images.MODULE_ID eq definition.MODULE_ID %}
 	<div class="portal-random-images">
 	{% for image in portal_random_images.image %}
-		<a href="{{ image.U_POST }}" title="{{ image.TITLE }}" style="--portal-image-width: {{ image.WIDTH }}; --portal-image-height: {{ image.HEIGHT }};"><img src="{{ image.U_IMAGE }}" width="{{ image.WIDTH }}" height="{{ image.HEIGHT }}" alt="{{ image.TITLE }}" loading="lazy"></a>
+		<a href="{{ image.U_POST }}" data-portal-image="{{ image.U_FULL_IMAGE }}" title="{{ image.TITLE }}" style="--portal-image-width: {{ image.WIDTH }}; --portal-image-height: {{ image.HEIGHT }};"><img src="{{ image.U_IMAGE }}" width="{{ image.WIDTH }}" height="{{ image.HEIGHT }}" alt="{{ image.TITLE }}" loading="lazy"></a>
 	{% else %}
 		<strong>{{ lang('PORTAL_NO_RANDOM_IMAGES') }}</strong>
 	{% endfor %}

@@ -294,12 +294,16 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
+		$is_portal = (bool) preg_match('#/portal(?:/new(?:/\w+)?)?/?(?:\?|$)#', $this->controller_helper->get_current_url());
+
 		$this->template->assign_vars([
 			'S_PORTAL_BAR'			=> (bool) $this->config['board3_mobile_bar'],
 			'S_PORTAL_RESUME'		=> (bool) $this->config['board3_resume'],
+			'S_PORTAL_VIEWER'		=> (bool) $this->config['board3_viewer'],
 			'S_PORTAL_VIEWTOPIC'	=> ($this->user->page['page_name'] ?? '') === 'viewtopic.' . $this->php_ext,
 			'PORTAL_USER_ID'		=> (int) $this->user->data['user_id'],
 			'U_PORTAL_FEED'			=> $this->controller_helper->route('board3_portal_feed_controller'),
+			'U_PORTAL_FORUMS'		=> ($is_portal && $this->config['board3_mobile_post'] && $this->user->data['is_registered'] && $this->auth->acl_getf_global('f_post')) ? $this->controller_helper->route('board3_portal_forums_controller') : '',
 			'U_PORTAL_COUNT'		=> $this->user->data['is_registered'] ? $this->controller_helper->route('board3_portal_count_controller') : '',
 		]);
 		$this->app->assign_vars($this->template);

@@ -1,7 +1,12 @@
 {% INCLUDE 'overall_header.html' %}
 
 <div class="portal-feed" data-portal-feed>
-	<h2 class="portal-feed-title">{{ lang('PORTAL_FEED') }}</h2>
+	<header class="portal-feed-header">
+		<h2 class="portal-feed-title">{{ lang('PORTAL_FEED') }}</h2>
+		{% if S_PORTAL_FEED_FILTER and loops.portal_feed_forums|length %}
+			<button type="button" class="portal-feed-filter{% if PORTAL_FEED_HIDDEN %} portal-active{% endif %}" data-portal-sheet="portal-sheet-filter" aria-haspopup="dialog" hidden><i class="icon fa-filter fa-fw" aria-hidden="true"></i><span>{% if PORTAL_FEED_HIDDEN %}{{ lang('PORTAL_FILTER_HIDDEN', PORTAL_FEED_HIDDEN) }}{% else %}{{ lang('PORTAL_FILTER') }}{% endif %}</span></button>
+		{% endif %}
+	</header>
 	{% if S_DISPLAY_SEARCH %}
 		<form class="portal-feed-search" action="{{ U_SEARCH }}" method="get" role="search">
 			<i class="icon fa-search fa-fw" aria-hidden="true"></i>
@@ -18,6 +23,7 @@
 		</nav>
 	{% endif %}
 
+	<div class="portal-feed-content">
 	{% if U_PORTAL_MARK_ALL %}
 		<p class="portal-feed-mark"><a href="{{ U_PORTAL_MARK_ALL }}"><i class="icon fa-check-circle-o fa-fw" aria-hidden="true"></i><span>{{ lang('MARK_FORUMS_READ') }}</span></a></p>
 	{% endif %}
@@ -32,6 +38,27 @@
 			<p>{% if S_PORTAL_FEED_UNREAD %}{{ lang('PORTAL_FEED_DONE') }}{% else %}{{ lang('PORTAL_FEED_EMPTY') }}{% endif %}</p>
 			{% if S_PORTAL_FEED_UNREAD %}<a class="portal-button" href="{{ U_PORTAL_FEED_ALL }}">{{ lang('PORTAL_FEED_SHOW_ALL') }}</a>{% endif %}
 		</div>
+	{% endif %}
+	</div>
+	{% if S_PORTAL_FEED_FILTER and loops.portal_feed_forums|length %}
+	<dialog class="portal-sheet" id="portal-sheet-filter" aria-label="{{ lang('PORTAL_FILTER') }}">
+		<form class="portal-sheet-content" data-portal-filter="{{ U_PORTAL_FILTER }}">
+			<h3>{{ lang('PORTAL_FILTER') }}</h3>
+			<p class="portal-sheet-text">{{ lang('PORTAL_FILTER_EXPLAIN') }}</p>
+			<ul class="portal-sheet-list portal-filter-list">
+				{% for forum in loops.portal_feed_forums %}
+					<li data-level="{{ forum.LEVEL }}" style="--portal-level: {{ forum.LEVEL }};">
+						{% if forum.S_SELECTABLE %}
+							<label><span>{{ forum.FORUM_NAME }}</span><input type="checkbox" class="portal-switch" name="show[]" value="{{ forum.FORUM_ID }}"{% if not forum.S_HIDDEN %} checked{% endif %}></label>
+						{% else %}
+							<label class="portal-filter-group"><span>{{ forum.FORUM_NAME }}</span><input type="checkbox" class="portal-switch" data-portal-group checked></label>
+						{% endif %}
+					</li>
+				{% endfor %}
+			</ul>
+			<div class="portal-sheet-buttons"><button type="submit" class="portal-button">{{ lang('PORTAL_FILTER_SAVE') }}</button></div>
+		</form>
+	</dialog>
 	{% endif %}
 </div>
 

@@ -218,6 +218,7 @@ class random_images extends module_base
 		{
 			$this->template->assign_block_vars('portal_random_images.image', [
 				'U_IMAGE'	=> $this->post_content->get_attachment_url($row, $row['use_thumbnail']),
+				'U_FULL_IMAGE'	=> $this->post_content->get_attachment_url($row, false),
 				'U_POST'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'p=' . (int) $row['post_id']) . '#p' . (int) $row['post_id'],
 				'TITLE'		=> censor_text($row['topic_title']),
 				'WIDTH'		=> $row['width'],

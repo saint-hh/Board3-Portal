@@ -361,6 +361,7 @@ class announcements extends module_base
 						'S_HAS_ATTACHMENTS'		=> (!empty($fetch_news[$i]['attachments'])) ? true : false,
 						'U_THUMBNAIL'			=> $fetch_news[$i]['thumbnail'],
 						'U_LARGE_IMAGE'			=> $fetch_news[$i]['large_image'],
+						'U_FULL_IMAGE'			=> $fetch_news[$i]['full_image'],
 					]);
 
 					$this->pagination->generate_template_pagination($view_topic_url, 'announcements.center_row.pagination', 'start', $fetch_news[$i]['topic_replies'] + 1, $this->config['posts_per_page'], 1, true, true);

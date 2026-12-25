@@ -198,19 +198,16 @@ class post_content
 			return '';
 		}
 
-		// Quotes, code and attachments are of no use without their context
-		if (preg_match('#^<[rt][ >]#', $row['post_text']))
+		// Quotes, code and attachments are of no use without their context, but they are better than nothing
+		foreach ([['attachment', 'quote', 'code'], ['attachment', 'quote'], ['attachment']] as $bbcodes)
 		{
-			foreach (['quote', 'code', 'attachment'] as $bbcode)
+			$text = $this->get_plain_text($row, $bbcodes);
+
+			if ($text !== '')
 			{
-				$row['post_text'] = $this->text_formatter_utils->remove_bbcode($row['post_text'], $bbcode);
+				break;
 			}
 		}
-
-		// Use the rendered text, extensions might hide parts of it from the user
-		$text = preg_replace('#<(script|style)\b.*?</\1>#is', '', $this->render($row));
-		$text = strip_tags(preg_replace('#<(?:br|/p|/div|/li|/dd|/dt|/h\d)\b[^>]*>#i', ' ', $text));
-		$text = trim(preg_replace('#\s+#u', ' ', html_entity_decode($text, ENT_QUOTES, 'UTF-8')));
 
 		if (utf8_strlen($text) > $length)
 		{
@@ -218,6 +215,33 @@ class post_content
 		}
 
 		return utf8_htmlspecialchars($text);
+	}
+
+	/**
+	* Get the text of a post without HTML
+	*
+	* @param array $row		Database row of the post
+	* @param array $bbcodes	BBCodes that are removed including their content
+	*
+	* @return string Text, not HTML escaped
+	*/
+	protected function get_plain_text($row, $bbcodes)
+	{
+		if (preg_match('#^<[rt][ >]#', $row['post_text']))
+		{
+			foreach ($bbcodes as $bbcode)
+			{
+				$row['post_text'] = $this->text_formatter_utils->remove_bbcode($row['post_text'], $bbcode);
+			}
+		}
+
+		// Use the rendered text, extensions might hide parts of it from the user
+		$text = preg_replace('#<(script|style)\b.*?</\1>#is', '', $this->render($row));
+		// Title of code boxes including the link to select the code
+		$text = preg_replace('#(<div class="codebox">)\s*<p>.*?</p>#is', '$1', $text);
+		$text = strip_tags(preg_replace('#<(?:br|/p|/div|/li|/dd|/dt|/h\d)\b[^>]*>#i', ' ', $text));
+
+		return trim(preg_replace('#\s+#u', ' ', html_entity_decode($text, ENT_QUOTES, 'UTF-8')));
 	}
 
 	/**

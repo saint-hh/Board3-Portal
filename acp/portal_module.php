@@ -122,6 +122,8 @@ class portal_module
 						'legend5'					=> 'ACP_PORTAL_MOBILE',
 						'board3_mobile_menu'		=> ['lang' => 'PORTAL_MOBILE_LAYOUT',		'validate' => 'int',	'type' => 'custom',	'method' => ['board3.portal.modules_helper', 'display_mobile_layout'],	'submit' => ['board3.portal.modules_helper', 'store_mobile_layout'],	'explain' => true],
 						'board3_mobile_bar'			=> ['lang' => 'PORTAL_MOBILE_BAR',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_mobile_post'		=> ['lang' => 'PORTAL_MOBILE_POST',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_viewer'				=> ['lang' => 'PORTAL_VIEWER',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_resume'				=> ['lang' => 'PORTAL_RESUME',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_app'				=> ['lang' => 'PORTAL_APP',					'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_app_icon'			=> ['lang' => 'PORTAL_APP_ICON',			'validate' => 'string',	'type' => 'text:40:255',	'explain' => true],

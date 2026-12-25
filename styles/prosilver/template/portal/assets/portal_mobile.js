@@ -17,6 +17,9 @@ var root = document.getElementById('portal-mobile'),
 	SWIPE_DISTANCE = 80,
 	// Unread topics are only counted again after this time (milliseconds)
 	COUNT_TIME = 60000,
+	PULL_DISTANCE = 70,
+	// Uploads of photos need more time on slow connections
+	REQUEST_TIME = 90000,
 	// Photos of phones are far too large for a board
 	PHOTO_SIZE = 2048,
 	PHOTO_QUALITY = 0.85,
@@ -43,6 +46,10 @@ function isPhone() {
 
 function hasReducedMotion() {
 	return !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function isIos() {
+	return /iPhone|iPad|iPod/.test(window.navigator.userAgent) || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
 }
 
 function isApp() {
@@ -253,6 +260,25 @@ function initSheet(dialog, onClose) {
 	});
 }
 
+/**
+ * Sheets that are part of the page and the buttons that open them
+ */
+function initSheets() {
+	if (!document.createElement('dialog').showModal) {
+		return;
+	}
+	each(document, 'dialog.portal-sheet', function(dialog) {
+		initSheet(dialog);
+	});
+	each(document, '[data-portal-sheet]', function(button) {
+		var dialog = document.getElementById(button.getAttribute('data-portal-sheet'));
+		button.hidden = false;
+		button.addEventListener('click', function() {
+			dialog.portalOpen();
+		});
+	});
+}
+
 /* ---------- bar ---------- */
 
 function setCount(count) {
@@ -319,16 +345,6 @@ function initBar() {
 		});
 	});
 
-	each(root, '.portal-sheet', function(dialog) {
-		initSheet(dialog);
-	});
-	each(bar, '[data-portal-sheet]', function(button) {
-		var dialog = document.getElementById(button.getAttribute('data-portal-sheet'));
-		button.addEventListener('click', function() {
-			dialog.portalOpen();
-		});
-	});
-
 	window.addEventListener('scroll', function() {
 		var scroll = Math.max(0, window.pageYOffset),
 			atEnd = scroll + window.innerHeight >= document.documentElement.scrollHeight - 40;
@@ -387,8 +403,7 @@ function initApp() {
 			return;
 		}
 		// Browsers without a dialog of their own
-		var isIos = /iPhone|iPad|iPod/.test(window.navigator.userAgent) || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
-		showToast(lang(isIos ? 'ios' : 'other'), '', '', 10000);
+		showToast(lang(isIos() ? 'ios' : 'other'), '', '', 10000);
 	});
 }
 
@@ -476,6 +491,230 @@ function initMore() {
 	});
 }
 
+/**
+ * Load the cards again without reloading the page
+ */
+function refreshFeed() {
+	return window.fetch(window.location.href, {credentials: 'same-origin'}).then(function(response) {
+		if (!response.ok) {
+			throw new Error(response.status);
+		}
+		return response.text();
+	}).then(function(html) {
+		var content = feed.querySelector('.portal-feed-content'),
+			newContent = new DOMParser().parseFromString(html, 'text/html').querySelector('.portal-feed-content');
+
+		if (!newContent) {
+			throw new Error('No cards');
+		}
+		content.replaceWith(document.importNode(newContent, true));
+		initImages(feed);
+		initMore();
+		loadCount(true);
+	});
+}
+
+/**
+ * Pull down the list to load it again. Safari has got the same function,
+ * but it is missing if the board has been added to the home screen.
+ */
+function initPull() {
+	var pull = null,
+		loading = false,
+		indicator;
+
+	if (!window.fetch || !('ontouchstart' in window) || (isIos() && !isApp())) {
+		return;
+	}
+	// Do not reload the whole page
+	document.documentElement.style.overscrollBehaviorY = 'contain';
+	indicator = create('div', 'portal-pull', '<i class="icon fa-refresh fa-fw" aria-hidden="true"></i>');
+	feed.insertBefore(indicator, feed.firstChild);
+
+	function setDistance(distance) {
+		indicator.style.height = distance + 'px';
+		indicator.firstChild.style.transform = 'rotate(' + Math.round(distance * 4) + 'deg)';
+		indicator.classList.toggle('portal-active', distance >= PULL_DISTANCE);
+	}
+
+	document.addEventListener('touchstart', function(event) {
+		pull = event.touches.length > 1 || loading || window.pageYOffset > 0 || document.querySelector('dialog[open]') ? null : {
+			x: event.touches[0].clientX,
+			y: event.touches[0].clientY,
+			distance: 0,
+			active: false
+		};
+	}, {passive: true});
+	document.addEventListener('touchmove', function(event) {
+		if (!pull) {
+			return;
+		}
+		var x = event.touches[0].clientX - pull.x,
+			y = event.touches[0].clientY - pull.y;
+		if (!pull.active) {
+			if (Math.abs(x) < 8 && Math.abs(y) < 8) {
+				return;
+			}
+			if (y <= 0 || Math.abs(x) > y || window.pageYOffset > 0) {
+				pull = null;
+				return;
+			}
+			pull.active = true;
+			indicator.classList.add('portal-moving');
+		}
+		if (event.cancelable) {
+			event.preventDefault();
+		}
+		pull.distance = Math.min(PULL_DISTANCE * 1.4, Math.max(0, y) * 0.5);
+		setDistance(pull.distance);
+	}, {passive: false});
+	['touchend', 'touchcancel'].forEach(function(name) {
+		document.addEventListener(name, function() {
+			if (!pull || !pull.active) {
+				pull = null;
+				return;
+			}
+			var refresh = pull.distance >= PULL_DISTANCE && name === 'touchend';
+
+			pull = null;
+			indicator.classList.remove('portal-moving');
+			setDistance(refresh ? 50 : 0);
+			if (refresh) {
+				loading = true;
+				indicator.classList.add('portal-loading');
+				refreshFeed().catch(function() {
+					showToast(lang('error'));
+				}).then(function() {
+					loading = false;
+					indicator.classList.remove('portal-loading');
+					setDistance(0);
+				});
+			}
+		});
+	});
+}
+
+/**
+ * Choose the forums whose topics are shown
+ */
+function initFilter() {
+	var form = feed.querySelector('[data-portal-filter]');
+
+	if (!form || !window.fetch) {
+		return;
+	}
+	/**
+	 * Get the switches of the forums that belong to a category
+	 */
+	function getForums(group) {
+		var item = group.closest('li'),
+			level = Number(item.getAttribute('data-level')),
+			forums = [];
+
+		while ((item = item.nextElementSibling) && Number(item.getAttribute('data-level')) > level) {
+			forums = forums.concat(Array.prototype.slice.call(item.querySelectorAll('[name]')));
+		}
+		return forums;
+	}
+
+	function updateGroups() {
+		each(form, '[data-portal-group]', function(group) {
+			var forums = getForums(group),
+				shown = forums.filter(function(forum) {
+					return forum.checked;
+				}).length;
+			group.checked = shown > 0;
+			group.classList.toggle('portal-partly', shown > 0 && shown < forums.length);
+		});
+	}
+
+	form.addEventListener('change', function(event) {
+		if (event.target.hasAttribute('data-portal-group')) {
+			getForums(event.target).forEach(function(forum) {
+				forum.checked = event.target.checked;
+			});
+		}
+		updateGroups();
+	});
+	updateGroups();
+	form.addEventListener('submit', function(event) {
+		var button = form.querySelector('.portal-button');
+
+		event.preventDefault();
+		button.disabled = true;
+		window.fetch(form.getAttribute('data-portal-filter'), {
+			method: 'POST',
+			body: new FormData(form),
+			credentials: 'same-origin',
+			headers: {'X-Requested-With': 'XMLHttpRequest'}
+		}).then(function(response) {
+			return response.json();
+		}).then(function(data) {
+			if (!data.success) {
+				throw new Error('Not saved');
+			}
+			write('sessionStorage', 'board3_portal_count_' + root.getAttribute('data-user'), null);
+			window.location.reload();
+		}).catch(function() {
+			button.disabled = false;
+			form.closest('dialog').portalClose();
+			showToast(lang('error'));
+		});
+	});
+}
+
+/**
+ * Get notified about replies or not
+ */
+function toggleWatch(button) {
+	var watch = button.getAttribute('aria-pressed') !== 'true',
+		url = button.getAttribute('data-portal-watch');
+
+	function update(watched) {
+		button.setAttribute('aria-pressed', watched ? 'true' : 'false');
+		button.firstElementChild.className = 'icon fa-fw ' + (watched ? 'fa-bell' : 'fa-bell-o');
+	}
+
+	button.disabled = true;
+	update(watch);
+	window.fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'watch=' + (watch ? 1 : 0), {
+		method: 'POST',
+		credentials: 'same-origin',
+		headers: {'X-Requested-With': 'XMLHttpRequest'}
+	}).then(function(response) {
+		return response.json();
+	}).then(function(data) {
+		if (!data.success) {
+			throw new Error('Not changed');
+		}
+		showToast(lang(data.watched ? 'watched' : 'unwatched'), '', '', 3000);
+	}).catch(function() {
+		update(!watch);
+		showToast(lang('error'));
+	}).then(function() {
+		button.disabled = false;
+	});
+}
+
+/**
+ * Use the dialog of the phone, other browsers copy the link
+ */
+function share(url, title) {
+	if (window.navigator.share) {
+		window.navigator.share({title: title, url: url}).catch(function() {});
+		return;
+	}
+	if (window.navigator.clipboard) {
+		window.navigator.clipboard.writeText(url).then(function() {
+			showToast(lang('copied'), '', '', 3000);
+		}).catch(function() {
+			showToast(url, '', '', 10000);
+		});
+		return;
+	}
+	showToast(url, '', '', 10000);
+}
+
 function markRead(card, button) {
 	card.classList.remove('portal-card-unread');
 	button.disabled = true;
@@ -511,7 +750,17 @@ function initFeed() {
 		if (button) {
 			markRead(button.closest('.portal-card'), button);
 		}
+		button = event.target.closest('[data-portal-watch]');
+		if (button) {
+			toggleWatch(button);
+		}
+		button = event.target.closest('[data-portal-share]');
+		if (button) {
+			share(button.getAttribute('data-portal-share'), button.getAttribute('data-title'));
+		}
 	});
+	initFilter();
+	initPull();
 
 	var active = feed.querySelector('.portal-feed-tabs .portal-active');
 	if (active) {
@@ -519,11 +768,32 @@ function initFeed() {
 	}
 }
 
-/* ---------- reply ---------- */
+/* ---------- replies and new topics ---------- */
 
 /**
  * Make a photo smaller. This also removes the place where it has been taken.
  */
+/**
+ * Like fetch, but the user is able to try it again if the server does not answer
+ */
+function fetchWithTimeout(url, options) {
+	var controller = window.AbortController ? new AbortController() : null,
+		timer;
+
+	if (controller) {
+		options.signal = controller.signal;
+		timer = window.setTimeout(function() {
+			controller.abort();
+		}, REQUEST_TIME);
+	}
+	return window.fetch(url, options).then(function(response) {
+		return response.text().then(function(html) {
+			window.clearTimeout(timer);
+			return {ok: response.ok, status: response.status, url: response.url, html: html};
+		});
+	});
+}
+
 function resizePhoto(file) {
 	if (!window.createImageBitmap || !/^image\/(?!gif|svg)/.test(file.type)) {
 		return Promise.resolve(file);
@@ -549,12 +819,16 @@ function resizePhoto(file) {
 }
 
 /**
- * Reply without leaving the page. The form of phpBB is loaded in the background and sent again,
+ * Write a post without leaving the page. The form of phpBB is loaded in the background and sent again,
  * therefore all permissions, limits and other extensions still work.
+ *
+ * @param {HTMLElement} link Link to the form for replies, empty for new topics
  */
-function openReply(link) {
-	var url = link.href,
-		draftKey = 'board3_portal_draft_' + url.replace(/[?&]sid=\w+/, '').replace(/^.*[?&]t=(\d+).*$/, '$1'),
+function openEditor(link) {
+	var url = link ? link.href : '',
+		title = lang(link ? 'reply' : 'topic'),
+		draftKey = 'board3_portal_draft_' + (link ? url.replace(/[?&]sid=\w+/, '').replace(/^.*[?&]t=(\d+).*$/, '$1') : 'topic'),
+		forumKey = 'board3_portal_forum_' + root.getAttribute('data-user'),
 		dialog = create('dialog', 'portal-sheet'),
 		content = create('div', 'portal-sheet-content'),
 		form = null,
@@ -564,17 +838,28 @@ function openReply(link) {
 		queue = Promise.resolve(),
 		busy = 0,
 		sending = false,
-		text, message, list, add, input, send;
+		text, message, list, add, input, send, options, forum, subject;
 
-	content.innerHTML = '<h3></h3><p class="portal-reply-topic"></p><textarea class="portal-reply-text"></textarea>' +
+	content.innerHTML = '<h3></h3>' + (link ? '<p class="portal-reply-topic"></p>' :
+			'<select class="portal-reply-field"></select><input type="text" class="portal-reply-field" maxlength="120">') + '<textarea class="portal-reply-text"></textarea>' +
 		'<p class="portal-reply-message" role="alert" hidden></p><div class="portal-reply-photos"></div>' +
 		'<div class="portal-reply-buttons"><label class="portal-reply-add" hidden><i class="icon fa-camera fa-fw" aria-hidden="true"></i><span></span>' +
-		'<input type="file" accept="image/*" multiple></label><button type="button" class="portal-button" disabled></button></div>';
-	content.querySelector('h3').textContent = lang('reply');
-	content.querySelector('.portal-reply-topic').textContent = link.getAttribute('data-portal-reply');
+		'<input type="file" accept="image/*" multiple></label><button type="button" class="portal-reply-options" disabled></button>' +
+		'<button type="button" class="portal-button" disabled></button></div>';
+	content.querySelector('h3').textContent = title;
+	if (link) {
+		content.querySelector('.portal-reply-topic').textContent = link.getAttribute('data-portal-reply');
+	} else {
+		forum = content.querySelector('select');
+		forum.setAttribute('aria-label', lang('topic-forum'));
+		subject = content.querySelector('input[type="text"]');
+		subject.placeholder = lang('topic-title');
+		subject.setAttribute('aria-label', lang('topic-title'));
+		subject.value = read('sessionStorage', draftKey + '_title') || '';
+	}
 	text = content.querySelector('textarea');
-	text.placeholder = lang('placeholder');
-	text.setAttribute('aria-label', lang('reply'));
+	text.placeholder = lang(link ? 'placeholder' : 'topic-text');
+	text.setAttribute('aria-label', title);
 	text.value = read('sessionStorage', draftKey) || '';
 	message = content.querySelector('.portal-reply-message');
 	list = content.querySelector('.portal-reply-photos');
@@ -583,7 +868,9 @@ function openReply(link) {
 	input = add.querySelector('input');
 	send = content.querySelector('.portal-button');
 	send.textContent = lang('send');
-	dialog.setAttribute('aria-label', lang('reply'));
+	options = content.querySelector('.portal-reply-options');
+	options.textContent = lang('editor');
+	dialog.setAttribute('aria-label', title);
 	dialog.appendChild(content);
 	root.appendChild(dialog);
 
@@ -593,7 +880,14 @@ function openReply(link) {
 	}
 
 	function update() {
-		send.disabled = !form || !!busy || sending || !(text.value.trim() || photos.length);
+		send.disabled = !form || !!busy || sending || !(text.value.trim() || photos.length) || (!!subject && !subject.value.trim());
+		options.disabled = !form || !!busy || sending;
+		if (forum) {
+			forum.disabled = !!busy || sending;
+		}
+		// Shows that the server is working
+		send.classList.toggle('portal-loading', !!busy || sending);
+		send.setAttribute('aria-busy', !!busy || sending ? 'true' : 'false');
 	}
 
 	function showMessage(value) {
@@ -608,29 +902,95 @@ function openReply(link) {
 		if (!response.ok && response.status !== 403) {
 			throw new Error(response.status);
 		}
-		return response.text().then(function(html) {
-			var page = new DOMParser().parseFromString(html, 'text/html'),
-				newForm = page.getElementById('postform'),
-				error = page.querySelector('#postform .error, .error');
+		var page = new DOMParser().parseFromString(response.html, 'text/html'),
+			newForm = page.getElementById('postform'),
+			error = page.querySelector('#postform .error, .error');
 
-			if (newForm) {
-				form = newForm;
-				formTime = Date.now();
-			}
-			return {page: page, form: newForm, error: newForm && error ? error.textContent.trim() : '', url: response.url};
-		});
+		if (newForm) {
+			form = newForm;
+			formTime = Date.now();
+		}
+		return {page: page, form: newForm, error: newForm && error ? error.textContent.trim() : '', url: response.url};
 	}
 
-	function request(name, value, file) {
+	/**
+	 * Fields of the form as soon as phpBB accepts it
+	 */
+	function getData() {
 		return wait(Math.max(0, FORM_TIME - (Date.now() - formTime))).then(function() {
 			var data = new FormData(form);
 			data.delete('fileupload');
 			data.set('message', text.value);
+			if (subject) {
+				data.set('subject', subject.value);
+			}
+			return data;
+		});
+	}
+
+	/**
+	 * Continue on the page of phpBB with all of its options, the text and the photos are kept
+	 */
+	function openFullEditor() {
+		sending = true;
+		update();
+		getData().then(function(data) {
+			var page = create('form');
+
+			page.method = 'post';
+			page.action = new URL(form.getAttribute('action'), url).href;
+			page.hidden = true;
+			data.set('preview', '1');
+			data.forEach(function(value, name) {
+				var field = document.createElement('input');
+				if (typeof value !== 'string') {
+					return;
+				}
+				field.type = 'hidden';
+				field.name = name;
+				field.value = value;
+				page.appendChild(field);
+			});
+			document.body.appendChild(page);
+			clearDraft();
+			page.submit();
+			page.remove();
+		}).catch(unlock);
+	}
+
+	/**
+	 * Browsers show the page like it was left after going back, the post can be sent again then
+	 */
+	function unlock() {
+		sending = false;
+		text.readOnly = false;
+		write('sessionStorage', draftKey, text.value || null);
+		if (subject) {
+			write('sessionStorage', draftKey + '_title', subject.value || null);
+		}
+		update();
+	}
+
+	function onPageShow(event) {
+		if (event.persisted) {
+			unlock();
+		}
+	}
+
+	function clearDraft() {
+		write('sessionStorage', draftKey, null);
+		if (subject) {
+			write('sessionStorage', draftKey + '_title', null);
+		}
+	}
+
+	function request(name, value, file) {
+		return getData().then(function(data) {
 			data.set(name, value);
 			if (file) {
 				data.set('fileupload', file, file.name);
 			}
-			return window.fetch(new URL(form.getAttribute('action'), url).href, {method: 'POST', body: data, credentials: 'same-origin'});
+			return fetchWithTimeout(new URL(form.getAttribute('action'), url).href, {method: 'POST', body: data, credentials: 'same-origin'});
 		}).then(parse);
 	}
 
@@ -650,6 +1010,8 @@ function openReply(link) {
 			image = document.createElement('img'),
 			button = create('button', '', '<i class="icon fa-times-circle" aria-hidden="true"></i>');
 
+		// The photos are uploaded again if another forum is selected
+		item.portalFile = file;
 		image.alt = '';
 		image.src = URL.createObjectURL(file);
 		button.setAttribute('aria-label', lang('remove'));
@@ -691,17 +1053,21 @@ function openReply(link) {
 	}
 
 	function finish(result) {
-		var card = link.closest('.portal-card'),
-			info = result.page.querySelector('#message p');
+		var card = link && link.closest('.portal-card'),
+			info = result.page.querySelector('#message p'),
+			sent = lang(link ? 'sent' : 'topic-sent');
 
-		write('sessionStorage', draftKey, null);
+		clearDraft();
 		text.value = '';
 		dialog.portalClose();
 		if (/\/viewtopic\./.test(result.url)) {
-			showToast(lang('sent'), result.url, lang('view'));
+			showToast(sent, result.url, lang('view'));
 		} else {
 			// E.g. posts that have to be approved
-			showToast(info && info.firstChild ? info.firstChild.textContent.trim() : lang('sent'));
+			showToast(info && info.firstChild ? info.firstChild.textContent.trim() : sent);
+		}
+		if (!link && feed) {
+			refreshFeed().catch(function() {});
 		}
 		if (card) {
 			var replies = card.querySelector('.portal-card-replies'),
@@ -741,19 +1107,28 @@ function openReply(link) {
 		write('sessionStorage', draftKey, text.value || null);
 		update();
 	});
+	options.addEventListener('click', openFullEditor);
 	input.addEventListener('change', function() {
 		showMessage('');
 		Array.prototype.forEach.call(input.files, addPhoto);
 		input.value = '';
 	});
 
+	window.addEventListener('pageshow', onPageShow);
 	initSheet(dialog, function() {
+		window.removeEventListener('pageshow', onPageShow);
 		dialog.remove();
 	});
 	dialog.portalOpen();
-	text.focus();
 
-	window.fetch(url, {credentials: 'same-origin'}).then(parse).then(function() {
+	/**
+	 * Load the form of phpBB
+	 */
+	function loadForm() {
+		return fetchWithTimeout(url, {credentials: 'same-origin'}).then(parse).then(checkForm).catch(leave);
+	}
+
+	function checkForm() {
 		if (!form || form.querySelector('input[name="username"], [name="confirm_code"], [name="confirm_id"], [name^="qa_"], .g-recaptcha, .cf-turnstile, .h-captcha')) {
 			leave();
 			return;
@@ -765,10 +1140,85 @@ function openReply(link) {
 			text.value = field ? field.value : '';
 		}
 		update();
-	}).catch(leave);
+	}
+
+	if (link) {
+		text.focus();
+		loadForm();
+		return;
+	}
+
+	subject.addEventListener('input', function() {
+		write('sessionStorage', draftKey + '_title', subject.value || null);
+		update();
+	});
+
+	function selectForum() {
+		var files = Array.prototype.map.call(list.children, function(item) {
+			return item.portalFile;
+		});
+
+		url = forum.selectedOptions[0].getAttribute('data-url') || '';
+		form = null;
+		photos = [];
+		list.innerHTML = '';
+		add.hidden = true;
+		showMessage('');
+		if (!url) {
+			update();
+			return;
+		}
+		write('localStorage', forumKey, forum.value);
+		enqueue(function() {
+			return loadForm().then(function() {
+				if (form && !add.hidden) {
+					files.forEach(addPhoto);
+				}
+			});
+		});
+	}
+
+	forum.appendChild(new Option(lang('topic-forum'), ''));
+	forum.disabled = true;
+	forum.addEventListener('change', selectForum);
+	window.fetch(root.getAttribute('data-forums-url'), {credentials: 'same-origin'}).then(function(response) {
+		return response.json();
+	}).then(function(data) {
+		var last = String(read('localStorage', forumKey) || '');
+
+		var parent = forum;
+
+		data.forums.forEach(function(row) {
+			var option;
+
+			if (!row.level) {
+				parent = forum;
+				if (!row.id) {
+					parent = document.createElement('optgroup');
+					parent.label = row.name;
+					forum.appendChild(parent);
+					return;
+				}
+			}
+			option = new Option('\u2013 '.repeat(Math.max(0, row.level - 1)) + row.name, row.id || '');
+			option.disabled = !row.id;
+			option.setAttribute('data-url', row.url);
+			parent.appendChild(option);
+		});
+		forum.disabled = false;
+		if (last && Array.prototype.some.call(forum.options, function(option) {
+			return option.value === last;
+		})) {
+			forum.value = last;
+			selectForum();
+		}
+		subject.focus();
+	}).catch(function() {
+		showMessage(lang('error'));
+	});
 }
 
-function initReply() {
+function initEditor() {
 	if (!window.fetch || !window.FormData || !window.URL || !document.createElement('dialog').showModal) {
 		return;
 	}
@@ -776,8 +1226,13 @@ function initReply() {
 		var link = event.target.closest('a[data-portal-reply]');
 		if (link && isPhone() && !event.defaultPrevented && !event.button && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
 			event.preventDefault();
-			openReply(link);
+			openEditor(link);
 		}
+	});
+	each(root, '[data-portal-new]', function(button) {
+		button.addEventListener('click', function() {
+			openEditor(null);
+		});
 	});
 }
 
@@ -874,6 +1329,7 @@ function initResume() {
 }
 
 setColors();
+initSheets();
 if (bar) {
 	initBar();
 }
@@ -881,7 +1337,7 @@ initApp();
 if (feed) {
 	initFeed();
 }
-initReply();
+initEditor();
 initResume();
 
 })();
