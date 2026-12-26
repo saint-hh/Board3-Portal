@@ -397,6 +397,7 @@ a:has(i.acp-icon):hover {
 
 	/* settings: same sections as in the overview of the modules */
 	.portal-settings > fieldset {
+		min-width: 0;
 		margin: 0 0 10px;
 		padding: 0;
 	}
@@ -424,9 +425,10 @@ a:has(i.acp-icon):hover {
 	}
 
 	.portal-settings > fieldset > dl {
+		position: relative;
 		margin: 0;
-		padding: 12px 10px;
-		font-size: 14px;
+		padding: 8px 10px;
+		font-size: 13px;
 	}
 
 	.portal-settings > fieldset > dl > dt {
@@ -440,13 +442,13 @@ a:has(i.acp-icon):hover {
 
 	.portal-settings dt > label {
 		display: block;
-		font-size: 14px;
+		font-size: 13px;
 	}
 
 	.portal-settings dt > span {
 		display: block;
-		padding: 2px 0 0;
-		font-size: 12px;
+		padding: 1px 0 0;
+		font-size: 11px;
 	}
 
 	.portal-settings dt > span br {
@@ -454,16 +456,16 @@ a:has(i.acp-icon):hover {
 	}
 
 	.portal-settings > fieldset > dl > dd {
-		padding: 8px 0 0 !important;
-		font-size: 14px;
+		padding: 5px 0 0 !important;
+		font-size: 13px;
 	}
 
 	/* the browser of the iPhone zooms in if the text is smaller than 16px */
 	.portal-settings :is(input[type="text"], input[type="number"], input[type="url"], select, textarea) {
 		box-sizing: border-box;
-		min-height: 42px;
+		min-height: 36px;
 		margin: 0;
-		padding: 6px 8px;
+		padding: 4px 8px;
 		border: 1px solid #b5bac0;
 		border-radius: 4px;
 		font-size: 16px;
@@ -497,15 +499,15 @@ a:has(i.acp-icon):hover {
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		min-width: 76px;
-		min-height: 42px;
-		margin: 0 4px 6px 0;
+		min-width: 60px;
+		min-height: 34px;
+		margin: 0 4px 4px 0;
 		margin-inline: 0 4px;
-		padding: 6px 14px;
+		padding: 4px 10px;
 		border: 1px solid #b5bac0;
 		border-radius: 4px;
 		background: #fff;
-		font-size: 14px;
+		font-size: 13px;
 		white-space: normal;
 		cursor: pointer;
 	}
@@ -527,6 +529,44 @@ a:has(i.acp-icon):hover {
 		opacity: 0;
 	}
 
+	/* they are in the line of the name, the explanation is below both */
+	.portal-settings > fieldset > .portal-yes-no > dd {
+		position: absolute;
+		top: 8px;
+		right: 10px;
+		width: auto;
+		margin: 0;
+		padding: 0 !important;
+		border: 0;
+	}
+
+	.rtl .portal-settings > fieldset > .portal-yes-no > dd {
+		right: auto;
+		left: 10px;
+	}
+
+	.portal-settings .portal-yes-no > dd > label:has(> input[type="radio"]) {
+		min-width: 46px;
+		min-height: 30px;
+		margin: 0 !important;
+		margin-inline: 0 !important;
+		border-radius: 4px 0 0 4px;
+	}
+
+	.portal-settings .portal-yes-no > dd > label + label:has(> input[type="radio"]) {
+		margin-inline-start: -1px !important;
+		border-radius: 0 4px 4px 0;
+	}
+
+	.portal-settings .portal-yes-no > dt > label {
+		display: flex;
+		align-items: center;
+		min-height: 30px;
+		padding-inline-end: 112px;
+		overflow-wrap: anywhere;
+		hyphens: auto;
+	}
+
 	.portal-settings #format-buttons {
 		display: flex;
 		flex-wrap: wrap;
@@ -543,7 +583,7 @@ a:has(i.acp-icon):hover {
 
 	/* the settings can be saved from everywhere */
 	.portal-settings:has(p.submit-buttons) {
-		padding-bottom: 66px;
+		padding-bottom: 58px;
 	}
 
 	.portal-settings p.submit-buttons {
@@ -553,7 +593,7 @@ a:has(i.acp-icon):hover {
 		bottom: 0;
 		left: 0;
 		margin: 0;
-		padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+		padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
 		border-top: 1px solid #b5bac0;
 		background: #f3f3f3;
 		box-shadow: 0 -2px 10px rgb(0 0 0 / 12%);

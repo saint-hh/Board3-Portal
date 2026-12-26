@@ -45,7 +45,9 @@
 		<button type="button" data-portal-sheet="portal-sheet-messages" aria-haspopup="dialog"><i class="icon fa-bell fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_BAR_MESSAGES') }}</span>{% if portal_messages %}<strong class="portal-count">{{ portal_messages > 99 ? '99+' : portal_messages }}</strong>{% endif %}</button>
 		<button type="button" data-portal-sheet="portal-sheet-me" aria-haspopup="dialog"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_BAR_ME') }}</span></button>
 	{% else %}
-		{% if S_DISPLAY_SEARCH %}<a href="{{ U_SEARCH }}" data-portal-bar="search"><i class="icon fa-search fa-fw" aria-hidden="true"></i><span>{{ lang('SEARCH') }}</span></a>{% endif %}
+		{% if S_PORTAL_NAV %}
+		<button type="button" data-portal-sheet="portal-sheet-more" aria-haspopup="dialog"><i class="icon fa-ellipsis-h fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_BAR_MORE') }}</span></button>
+		{% elseif S_DISPLAY_SEARCH %}<a href="{{ U_SEARCH }}" data-portal-bar="search"><i class="icon fa-search fa-fw" aria-hidden="true"></i><span>{{ lang('SEARCH') }}</span></a>{% endif %}
 		<a href="{{ U_LOGIN_LOGOUT }}" data-portal-bar="login"><i class="icon fa-sign-in fa-fw" aria-hidden="true"></i><span>{{ lang('LOGIN') }}</span></a>
 	{% endif %}
 	</nav>
@@ -80,16 +82,45 @@
 			<h3 class="portal-sheet-user">{% if CURRENT_USER_AVATAR %}<span class="portal-card-avatar">{{ CURRENT_USER_AVATAR }}</span>{% endif %}{{ CURRENT_USERNAME_SIMPLE }}</h3>
 			<ul class="portal-sheet-list">
 				{% if U_USER_PROFILE %}<li><a href="{{ U_USER_PROFILE }}"><i class="icon fa-user fa-fw" aria-hidden="true"></i><span>{{ lang('READ_PROFILE') }}</span></a></li>{% endif %}
+				{% if S_DISPLAY_PM %}<li><a href="{{ U_PRIVATEMSGS }}"><i class="icon fa-inbox fa-fw" aria-hidden="true"></i><span>{{ lang('PRIVATE_MESSAGES') }}</span>{% if PRIVATE_MESSAGE_COUNT %}<strong class="portal-count">{{ PRIVATE_MESSAGE_COUNT }}</strong>{% endif %}</a></li>{% endif %}
 				{% if S_DISPLAY_SEARCH %}<li><a href="{{ U_SEARCH_SELF }}"><i class="icon fa-file-text-o fa-fw" aria-hidden="true"></i><span>{{ lang('SEARCH_SELF') }}</span></a></li>
-				<li><a href="{{ U_SEARCH }}"><i class="icon fa-search fa-fw" aria-hidden="true"></i><span>{{ lang('SEARCH') }}</span></a></li>{% endif %}
+				{% if not S_PORTAL_NAV %}<li><a href="{{ U_SEARCH }}"><i class="icon fa-search fa-fw" aria-hidden="true"></i><span>{{ lang('SEARCH') }}</span></a></li>{% endif %}{% endif %}
 				<li><a href="{{ U_PROFILE }}"><i class="icon fa-sliders fa-fw" aria-hidden="true"></i><span>{{ lang('PROFILE') }}</span></a></li>
-				{% if U_MCP %}<li><a href="{{ U_MCP }}"><i class="icon fa-gavel fa-fw" aria-hidden="true"></i><span>{{ lang('MCP') }}</span></a></li>{% endif %}
+				{# phpBB only sets the link on some pages #}
+				{% if U_MCP or U_PORTAL_MCP %}<li><a href="{{ U_MCP ?: U_PORTAL_MCP }}"><i class="icon fa-gavel fa-fw" aria-hidden="true"></i><span>{{ lang('MCP') }}</span></a></li>{% endif %}
 				{% if U_ACP %}<li><a href="{{ U_ACP }}"><i class="icon fa-cogs fa-fw" aria-hidden="true"></i><span>{{ lang('ACP') }}</span></a></li>{% endif %}
 				{% if S_PORTAL_APP %}<li hidden><button type="button" data-portal-install><i class="icon fa-mobile fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_APP_INSTALL') }}</span></button></li>{% endif %}
+				{% if U_RESTORE_PERMISSIONS %}<li><a href="{{ U_RESTORE_PERMISSIONS }}"><i class="icon fa-refresh fa-fw" aria-hidden="true"></i><span>{{ lang('RESTORE_PERMISSIONS') }}</span></a></li>{% endif %}
+				{% if S_PORTAL_NAV %}<li><button type="button" data-portal-sheet="portal-sheet-more" aria-haspopup="dialog"><i class="icon fa-ellipsis-h fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_BAR_MORE') }}</span><i class="icon fa-angle-right fa-fw portal-sheet-arrow" aria-hidden="true"></i></button></li>{% endif %}
 				<li><a href="{{ U_LOGIN_LOGOUT }}"><i class="icon fa-power-off fa-fw" aria-hidden="true"></i><span>{{ lang('LOGIN_LOGOUT') }}</span></a></li>
 			</ul>
 		</div>
 	</dialog>
+	{% endif %}
+	{% if S_PORTAL_NAV %}
+	<dialog class="portal-sheet" id="portal-sheet-more" aria-label="{{ lang('PORTAL_BAR_MORE') }}">
+		<div class="portal-sheet-content">
+			<h3>{{ lang('PORTAL_BAR_MORE') }}</h3>
+			<ul class="portal-sheet-list" data-portal-more></ul>
+			{# IDs of other extensions must not exist twice, therefore the links are not part of the page until they are needed #}
+			<template>{% INCLUDE 'portal/_mobile_more.html' %}</template>
+		</div>
+	</dialog>
+	{% if S_DISPLAY_SEARCH and not S_IN_SEARCH %}
+	<dialog class="portal-sheet" id="portal-sheet-search" aria-label="{{ lang('SEARCH') }}">
+		<div class="portal-sheet-content">
+			<h3>{{ lang('SEARCH') }}</h3>
+			<form action="{{ U_SEARCH }}" method="get" class="portal-sheet-search" role="search">
+				<input type="search" name="keywords" maxlength="128" class="inputbox" placeholder="{{ lang('SEARCH_MINI') }}" aria-label="{{ lang('SEARCH_KEYWORDS') }}">
+				<button type="submit" class="button" aria-label="{{ lang('SEARCH') }}"><i class="icon fa-search fa-fw" aria-hidden="true"></i></button>
+				{{ S_SEARCH_HIDDEN_FIELDS }}
+			</form>
+			<ul class="portal-sheet-list">
+				<li><a href="{{ U_SEARCH }}"><i class="icon fa-cog fa-fw" aria-hidden="true"></i><span>{{ lang('SEARCH_ADV') }}</span></a></li>
+			</ul>
+		</div>
+	</dialog>
+	{% endif %}
 	{% endif %}
 {% endif %}
 </div>

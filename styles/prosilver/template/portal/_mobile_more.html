@@ -1,0 +1,26 @@
+{# Links of the navigation of the board. The events are the ones of phpBB, extensions that add links there are shown here as well. #}
+{% if S_REGISTER_ENABLED and not S_REGISTERED_USER and not (S_SHOW_COPPA or S_REGISTRATION) %}<li><a href="{{ U_REGISTER }}"><i class="icon fa-pencil-square-o fa-fw" aria-hidden="true"></i><span>{{ lang('REGISTER') }}</span></a></li>{% endif %}
+{% if S_DISPLAY_SEARCH %}
+	<li><a href="{{ U_SEARCH_UNANSWERED }}"><i class="icon fa-comment-o fa-fw" aria-hidden="true"></i><span>{{ lang('SEARCH_UNANSWERED') }}</span></a></li>
+	<li><a href="{{ U_SEARCH_ACTIVE_TOPICS }}"><i class="icon fa-fire fa-fw" aria-hidden="true"></i><span>{{ lang('SEARCH_ACTIVE_TOPICS') }}</span></a></li>
+{% endif %}
+{% if S_DISPLAY_MEMBERLIST %}<li><a href="{{ U_MEMBERLIST }}"><i class="icon fa-group fa-fw" aria-hidden="true"></i><span>{{ lang('MEMBERLIST') }}</span></a></li>{% endif %}
+{% EVENT overall_footer_teamlink_before %}
+{% if U_TEAM %}<li><a href="{{ U_TEAM }}"><i class="icon fa-shield fa-fw" aria-hidden="true"></i><span>{{ lang('THE_TEAM') }}</span></a></li>{% endif %}
+{% EVENT overall_footer_teamlink_after %}
+{% EVENT navbar_header_quick_links_before %}
+{% EVENT navbar_header_quick_links_after %}
+{% EVENT overall_header_navigation_prepend %}
+{% EVENT overall_header_navigation_append %}
+{% if S_REGISTERED_USER %}
+	{% EVENT navbar_header_user_profile_prepend %}
+	{% EVENT navbar_header_profile_list_before %}
+	{% EVENT navbar_header_profile_list_after %}
+	{% EVENT navbar_header_user_profile_append %}
+{% else %}
+	{% EVENT navbar_header_logged_out_content %}
+{% endif %}
+{% if U_WATCH_FORUM_LINK %}<li><a href="{{ U_WATCH_FORUM_LINK }}"><i class="icon {{ S_WATCHING_FORUM ? 'fa-check-square-o' : 'fa-square-o' }} fa-fw" aria-hidden="true"></i><span>{{ S_WATCH_FORUM_TITLE }}</span></a></li>{% endif %}
+<li><a href="{{ U_FAQ }}" rel="help"><i class="icon fa-question-circle fa-fw" aria-hidden="true"></i><span>{{ lang('FAQ') }}</span></a></li>
+{% if U_CONTACT_US %}<li><a href="{{ U_CONTACT_US }}"><i class="icon fa-envelope fa-fw" aria-hidden="true"></i><span>{{ lang('CONTACT_US') }}</span></a></li>{% endif %}
+<li><a href="{{ U_DELETE_COOKIES }}"><i class="icon fa-trash fa-fw" aria-hidden="true"></i><span>{{ lang('DELETE_COOKIES') }}</span></a></li>

@@ -9,7 +9,24 @@
 {{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
 
 {% for stats in loops.portal_statistics %}
-{% if stats.MODULE_ID eq definition.MODULE_ID %}
+{% if stats.MODULE_ID eq definition.MODULE_ID and stats.S_CLASSIC %}
+	<div class="portal-heading"><strong>{{ lang('ST_TOP') }}</strong></div>
+	<div class="portal-row">{{ B3_TOTAL_POSTS }}</div>
+	<div class="portal-row">{{ B3_TOTAL_TOPICS }}</div>
+	<div class="portal-row">{{ lang('ST_TOP_ANNS') }} <strong>{{ B3_ANNOUNCE_COUNT }}</strong></div>
+	<div class="portal-row">{{ lang('ST_TOP_STICKYS') }} <strong>{{ B3_STICKY_COUNT }}</strong></div>
+	<div class="portal-row">{{ lang('ST_TOT_ATTACH') }} <strong>{{ B3_TOTAL_ATTACH }}</strong></div>
+	<hr class="dashed">
+	<div class="portal-row">{{ B3_TOPICS_PER_DAY }}</div>
+	<div class="portal-row">{{ B3_POSTS_PER_DAY }}</div>
+	<div class="portal-row">{{ B3_USERS_PER_DAY }}</div>
+	<div class="portal-row">{{ B3_TOPICS_PER_USER }}</div>
+	<div class="portal-row">{{ B3_POSTS_PER_USER }}</div>
+	<div class="portal-row">{{ B3_POSTS_PER_TOPIC }}</div>
+	<hr class="dashed">
+	<div class="portal-row">{{ B3_TOTAL_USERS }}</div>
+	<div class="portal-row">{{ B3_NEWEST_USER }}</div>
+{% elseif stats.MODULE_ID eq definition.MODULE_ID %}
 	<div class="portal-stats{% if stats.S_LONG_NUMBERS %} portal-stats-long{% endif %}">
 		<div class="portal-stats-tiles">
 			<div><i class="icon fa-comments fa-fw" aria-hidden="true"></i><strong>{{ stats.POSTS }}</strong> <span>{{ lang('PORTAL_STATS_POSTS') }}</span></div>

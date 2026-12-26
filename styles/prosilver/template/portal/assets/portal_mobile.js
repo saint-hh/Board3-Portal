@@ -13,6 +13,7 @@
 var root = document.getElementById('portal-mobile'),
 	feed = document.querySelector('[data-portal-feed]'),
 	bar = root && root.querySelector('.portal-bar'),
+	header = document.getElementById('portal-header'),
 	PHONE = '(max-width: 700px)',
 	SWIPE_DISTANCE = 80,
 	// Unread topics are only counted again after this time (milliseconds)
@@ -198,7 +199,8 @@ function initSheet(dialog, onClose) {
 	dialog.addEventListener('close', function() {
 		closing = false;
 		dialog.style.transform = '';
-		document.documentElement.style.overflow = '';
+		// Another sheet might still be open below this one
+		document.documentElement.style.overflow = document.querySelector('dialog.portal-sheet[open]') ? 'hidden' : '';
 		if (onClose) {
 			onClose();
 		}
@@ -273,10 +275,80 @@ function initSheets() {
 	each(document, '[data-portal-sheet]', function(button) {
 		var dialog = document.getElementById(button.getAttribute('data-portal-sheet'));
 		button.hidden = false;
-		button.addEventListener('click', function() {
+		if (!dialog) {
+			return;
+		}
+		button.addEventListener('click', function(event) {
+			event.preventDefault();
+			if (dialog.querySelector('[data-portal-more]')) {
+				initMoreLinks(dialog);
+			}
 			dialog.portalOpen();
+			// The keyboard of iOS is only shown if the field is focused by the tap itself
+			var field = dialog.querySelector('input[type="search"]');
+			if (field) {
+				field.focus();
+			}
 		});
 	});
+}
+
+/**
+ * Links of the navigation of the board and of other extensions. Their HTML is made for the menus of phpBB.
+ */
+function initMoreLinks(dialog) {
+	var list = dialog.querySelector('[data-portal-more]'),
+		template = dialog.querySelector('template'),
+		links = template && template.content;
+
+	if (!template) {
+		return;
+	}
+	template.remove();
+
+	// Menus within the links are shown as part of the list
+	each(links, '.dropdown-container', function(item) {
+		var trigger = item.querySelector('.dropdown-trigger');
+		each(item, '.dropdown-contents > li', function(child) {
+			item.parentNode.insertBefore(child, item);
+		});
+		each(item, '.dropdown', function(menu) {
+			menu.remove();
+		});
+		if (trigger && trigger.getAttribute('href') === '#') {
+			trigger.remove();
+		}
+	});
+	each(links, 'script, .separator, .badge.hidden', function(element) {
+		element.remove();
+	});
+	each(links, 'a[href="#"], a:not([href]), a[href^="javascript:"], button', function(link) {
+		// These links only work with the script of the extension, which knows the original
+		var original = link.id && document.getElementById(link.id);
+		if (!original) {
+			link.remove();
+			return;
+		}
+		link.addEventListener('click', function(event) {
+			event.preventDefault();
+			each(document, 'dialog.portal-sheet[open]', function(sheet) {
+				sheet.close();
+			});
+			original.click();
+		});
+	});
+	each(links, '[id]', function(element) {
+		element.removeAttribute('id');
+	});
+	each(links, 'li', function(item) {
+		if (!item.textContent.trim()) {
+			item.remove();
+			return;
+		}
+		item.removeAttribute('style');
+		item.className = '';
+	});
+	list.appendChild(links);
 }
 
 /* ---------- bar ---------- */
@@ -352,8 +424,14 @@ function initBar() {
 	window.addEventListener('scroll', function() {
 		var scroll = Math.max(0, window.pageYOffset),
 			atEnd = scroll + window.innerHeight >= document.documentElement.scrollHeight - 40;
+		if (header) {
+			header.classList.toggle('portal-header-small', scroll > 40);
+		}
 		if (Math.abs(scroll - lastScroll) > 10 || atEnd) {
 			bar.classList.toggle('portal-away', scroll > lastScroll && scroll > 100 && !atEnd);
+			if (header) {
+				header.classList.toggle('portal-away', scroll > lastScroll && scroll > 100 && !atEnd);
+			}
 			lastScroll = scroll;
 		}
 	}, {passive: true});
@@ -375,6 +453,24 @@ function initBar() {
 			loadCount(true);
 		}
 	});
+}
+
+/**
+ * The button for new topics must not cover the end of the page
+ */
+function initNewTopic() {
+	var button = root.querySelector('.portal-new-topic');
+
+	function update() {
+		var scroll = Math.max(0, window.pageYOffset);
+		button.classList.toggle('portal-end', scroll > 0 && scroll + window.innerHeight >= document.documentElement.scrollHeight - 100);
+	}
+
+	if (button) {
+		window.addEventListener('scroll', update, {passive: true});
+		window.addEventListener('resize', update);
+		update();
+	}
 }
 
 /* ---------- app ---------- */
@@ -1346,6 +1442,7 @@ if (bar) {
 } else if (root) {
 	loadCount();
 }
+initNewTopic();
 initApp();
 if (feed) {
 	initFeed();

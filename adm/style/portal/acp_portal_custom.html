@@ -125,14 +125,14 @@ function change_palette()
 				<dt><label for="module_reset">{{ lang('MODULE_RESET') }}{{ lang('COLON') }}</label><br><span class="portal-module-reset">{{ lang('MODULE_RESET_EXP') }}</span></dt>
 				<dd><input id="module_reset" type="checkbox" value="1" name="module_reset"></dd>
 			</dl>
-			<dl>
+			<dl class="portal-yes-no">
 				<dt><label for="module_status">{{ lang('MODULE_STATUS') }}{{ lang('COLON') }}</label></dt>
 				<dd>
 					<label><input type="radio" class="radio" name="module_status" value="1" id="module_status"{% if MODULE_ENABLED %} checked{% endif %}> {{ lang('YES') }}</label>
 					<label><input type="radio" class="radio" name="module_status" value="0"{% if not MODULE_ENABLED %} checked{% endif %}> {{ lang('NO') }}</label>
 				</dd>
 			</dl>
-			<dl>
+			<dl class="portal-yes-no">
 				<dt><label for="module_hide_title">{{ lang('MODULE_HIDE_TITLE') }}{{ lang('COLON') }}</label><br><span>{{ lang('MODULE_HIDE_TITLE_EXP') }}</span></dt>
 				<dd>
 					<label><input type="radio" class="radio" name="module_hide_title" value="1" id="module_hide_title"{% if MODULE_HIDE_TITLE %} checked{% endif %}> {{ lang('YES') }}</label>
@@ -235,7 +235,7 @@ function change_palette()
 			</dt>
 			<dd><textarea name="custom_code" id="custom_code" cols="6" rows="12">{{ CUSTOM_CODE }}</textarea></dd>
 		</dl>
-		<dl>
+		<dl class="portal-yes-no">
 			<dt>
 				<label for="custom_use_bbcode">{{ lang('ACP_PORTAL_CUSTOM_BBCODE') }}</label><br>
 				<span>{{ lang('ACP_PORTAL_CUSTOM_BBCODE_EXP') }}</span>

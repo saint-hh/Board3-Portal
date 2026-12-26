@@ -2,6 +2,22 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour. The exceptions are the new layout and functions for phones and tablets as well as the look of icons, lists of users, the clock and the calendar.
 
+## 3.3.0-b14
+
+### Added
+- Phones: the portal can replace the header and the navigation of the board with a small header. It has the logo, which is large at the top of the page and small after scrolling, or a link to the page above, and the search. All other links are in the menu "More" of the bar, including the ones other extensions add with the template events of phpBB. The setting is disabled by default and requires the bar at the bottom
+- Bar for phones: links to the private messages and, on all pages, to the moderation in the personal menu
+- Statistics: the style can be selected in the ACP, modern (tiles, default) or classic (list of all values)
+
+### Changed
+- Phones: no empty space at the end of the portal anymore, the button for new topics is hidden there instead
+- ACP on phones: the settings need less space, the buttons for yes and no are next to the name of the setting
+- Calendar: smaller name of the month
+- Recent: more compact on desktops. Titles take a single line, the number of replies is at the end of the row and there are no links to the pages of the topic. Phones and tablets are not changed
+
+### Fixed
+- ACP: settings that do not exist in the database yet can be saved
+
 ## 3.3.0-b13
 
 ### Added

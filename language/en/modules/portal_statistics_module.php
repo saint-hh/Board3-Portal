@@ -61,4 +61,8 @@ $lang = array_merge($lang, [
 	'PORTAL_STATS_PER_USER'		=> 'per member',
 	'PORTAL_STATS_PER_TOPIC'	=> 'per topic',
 	'PORTAL_STATS_NEWEST_USER'	=> 'Newest member',
+	'PORTAL_STATS_STYLE'		=> 'Style',
+	'PORTAL_STATS_STYLE_EXP'	=> 'Modern: tiles with the most important numbers, a table of the averages and the newest member with avatar. Classic: simple list of all values.',
+	'PORTAL_STATS_MODERN'	=> 'Modern',
+	'PORTAL_STATS_CLASSIC'	=> 'Classic',
 ]);

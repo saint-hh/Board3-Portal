@@ -22,6 +22,12 @@ class statistics extends module_base
 	/** @var int There is not enough space for larger numbers next to each other */
 	const MAX_TILE_NUMBER = 999999;
 
+	/** @var int Tiles, small table and avatar. Boards without the setting use it as well. */
+	const STYLE_MODERN = 0;
+
+	/** @var int Simple list with all values */
+	const STYLE_CLASSIC = 1;
+
 	/**
 	* Allowed columns: Just sum up your options (Exp: left + right = 10)
 	* top		1
@@ -170,6 +176,7 @@ class statistics extends module_base
 			'POSTS_PER_USER'	=> $this->get_average($num_posts, $num_users),
 			'TOPICS_PER_USER'	=> $this->get_average($num_topics, $num_users),
 			'POSTS_PER_TOPIC'	=> $this->get_average($num_posts, $num_topics),
+			'S_CLASSIC'			=> (int) $this->config['board3_statistics_style_' . $module_id] === self::STYLE_CLASSIC,
 			'S_LONG_NUMBERS'	=> max($num_posts, $num_topics, $num_users) > self::MAX_TILE_NUMBER,
 		]);
 
@@ -183,8 +190,33 @@ class statistics extends module_base
 	{
 		return [
 			'title'	=> 'STATISTICS',
-			'vars'	=> [],
+			'vars'	=> [
+				'legend1'	=> 'STATISTICS',
+				'board3_statistics_style_' . $module_id	=> ['lang' => 'PORTAL_STATS_STYLE',	'validate' => 'int:0:1',	'type' => 'select',	'explain' => true, 'function' => 'build_select', 'params' => [[
+					self::STYLE_MODERN	=> 'PORTAL_STATS_MODERN',
+					self::STYLE_CLASSIC	=> 'PORTAL_STATS_CLASSIC',
+				], '{CONFIG_VALUE}']],
+			],
 		];
+	}
+
+	/**
+	* {@inheritdoc}
+	*/
+	public function install($module_id)
+	{
+		$this->config->set('board3_statistics_style_' . $module_id, self::STYLE_MODERN);
+		return true;
+	}
+
+	/**
+	* {@inheritdoc}
+	*/
+	public function uninstall($module_id, $db)
+	{
+		$sql = 'DELETE FROM ' . CONFIG_TABLE . "
+			WHERE config_name = '" . $db->sql_escape('board3_statistics_style_' . $module_id) . "'";
+		return $db->sql_query($sql);
 	}
 
 	/**

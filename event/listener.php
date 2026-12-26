@@ -301,10 +301,13 @@ class listener implements EventSubscriberInterface
 		$this->template->assign_vars([
 			'S_PORTAL_AVATARS'		=> $this->config['allow_avatar'] && $this->user->optionget('viewavatars'),
 			'S_PORTAL_BAR'			=> (bool) $this->config['board3_mobile_bar'],
+			'S_PORTAL_NAV'			=> $this->config['board3_mobile_bar'] && $this->config['board3_mobile_nav'],
+			'S_PORTAL_ROOT'			=> $is_portal || ($this->user->page['page_name'] ?? '') === 'index.' . $this->php_ext,
 			'S_PORTAL_RESUME'		=> (bool) $this->config['board3_resume'],
 			'S_PORTAL_VIEWER'		=> (bool) $this->config['board3_viewer'],
 			'S_PORTAL_VIEWTOPIC'	=> ($this->user->page['page_name'] ?? '') === 'viewtopic.' . $this->php_ext,
 			'PORTAL_USER_ID'		=> (int) $this->user->data['user_id'],
+			'U_PORTAL_MCP'			=> ($this->auth->acl_get('m_') || $this->auth->acl_getf_global('m_')) ? append_sid($this->root_path . 'mcp.' . $this->php_ext, 'i=main&amp;mode=front', true, $this->user->session_id) : '',
 			'U_PORTAL_FEED'			=> $this->controller_helper->route('board3_portal_feed_controller'),
 			'U_PORTAL_FORUMS'		=> ($is_portal && $this->config['board3_mobile_post'] && $this->user->data['is_registered'] && $this->auth->acl_getf_global('f_post')) ? $this->controller_helper->route('board3_portal_forums_controller') : '',
 			'U_PORTAL_COUNT'		=> $this->user->data['is_registered'] ? $this->controller_helper->route('board3_portal_count_controller') : '',

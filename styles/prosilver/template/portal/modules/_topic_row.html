@@ -22,7 +22,7 @@
 			</div>
 		</dt>
 		{% if figure %}
-			<dd class="portal-topic-figure"><strong>{{ topic[figure] }}</strong> <span>{{ topic[figure ~ '_LABEL'] }}</span></dd>
+			<dd class="portal-topic-figure" title="{{ topic[figure] }} {{ topic[figure ~ '_LABEL']|striptags }}"><strong>{{ topic[figure] }}</strong> <span>{{ topic[figure ~ '_LABEL'] }}</span></dd>
 		{% endif %}
 	</dl>
 </li>

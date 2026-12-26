@@ -138,6 +138,7 @@ class portal_module
 						'legend5'					=> 'ACP_PORTAL_MOBILE',
 						'board3_mobile_menu'		=> ['lang' => 'PORTAL_MOBILE_LAYOUT',		'validate' => 'int',	'type' => 'custom',	'method' => ['board3.portal.modules_helper', 'display_mobile_layout'],	'submit' => ['board3.portal.modules_helper', 'store_mobile_layout'],	'explain' => true],
 						'board3_mobile_bar'			=> ['lang' => 'PORTAL_MOBILE_BAR',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_mobile_nav'			=> ['lang' => 'PORTAL_MOBILE_NAV',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_mobile_post'		=> ['lang' => 'PORTAL_MOBILE_POST',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_viewer'				=> ['lang' => 'PORTAL_VIEWER',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_resume'				=> ['lang' => 'PORTAL_RESUME',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
@@ -285,12 +286,14 @@ class portal_module
 						continue;
 					}
 
-					$this->new_config[$config_name] = $config_value = $cfg_array[$config_name];
+					$config_value = $cfg_array[$config_name];
 
+					// This has to be done first. The new config is the same object, entries that do not exist yet would not be added to the database.
 					if ($submit)
 					{
 						$this->config->set($config_name, $config_value);
 					}
+					$this->new_config[$config_name] = $config_value;
 				}
 
 				if ($submit)
@@ -437,6 +440,7 @@ class portal_module
 						'KEY'			=> $config_key,
 						'TITLE'			=> $this->language->lang($vars['lang']) ? $this->language->lang($vars['lang']) : $vars['lang'],
 						'S_EXPLAIN'		=> $vars['explain'],
+						'S_YES_NO'		=> $vars['type'] === 'radio:yes_no',
 						'TITLE_EXPLAIN'	=> $l_explain,
 						'CONTENT'		=> $content,
 					]);

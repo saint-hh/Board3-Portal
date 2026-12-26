@@ -1,3 +1,4 @@
+{% if S_PORTAL_NAV and not S_IS_BOT %}{% INCLUDE 'portal/_mobile_header.html' %}{% endif %}
 {% if S_PORTAL_ALL === true %}
 {% INCLUDE 'portal/_block_config.html' %}
 <div id="portal-body" {% INCLUDE 'portal/_body_attributes.html' %}>

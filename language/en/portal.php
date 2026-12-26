@@ -76,6 +76,7 @@ $lang = array_merge($lang, [
 	'PORTAL_BAR_FORUMS'						=> 'Forums',
 	'PORTAL_BAR_MESSAGES'					=> 'Messages',
 	'PORTAL_BAR_ME'							=> 'Me',
+	'PORTAL_BAR_MORE'						=> 'More',
 	'PORTAL_BAR_NONE'						=> 'No new messages',
 	'PORTAL_REPLY'							=> 'Reply',
 	'PORTAL_REPLY_PLACEHOLDER'				=> 'Your reply …',
