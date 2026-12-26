@@ -161,6 +161,39 @@ class post_content
 	}
 
 	/**
+	* Get the size of the original that get_first_image() returns, the browser can reserve the space for it
+	*
+	* @param array	$row		Database row of the post
+	* @param array	$attachments	Attachments of the post
+	*
+	* @return array Width and height, both are 0 if the size is unknown, e.g. for images of other websites
+	*/
+	public function get_first_image_size($row, $attachments)
+	{
+		$image = ($row['post_attachment'] && $this->can_view_attachments($row['forum_id'])) ? $this->get_first_attachment($attachments) : [];
+		$file = $image ? $this->phpbb_root_path . $this->config['upload_path'] . '/' . utf8_basename($image['physical_filename']) : '';
+		$size = ($file && is_readable($file)) ? @getimagesize($file) : false;
+
+		if (!$size)
+		{
+			return [0, 0];
+		}
+
+		// Browsers rotate photos of phones
+		if ($size[2] === IMAGETYPE_JPEG && function_exists('exif_read_data'))
+		{
+			$exif = @exif_read_data($file);
+
+			if (!empty($exif['Orientation']) && $exif['Orientation'] >= 5)
+			{
+				return [$size[1], $size[0]];
+			}
+		}
+
+		return [$size[0], $size[1]];
+	}
+
+	/**
 	* Get the image that has been attached first
 	*
 	* @param array $attachments Attachments of a post
@@ -267,7 +300,7 @@ class post_content
 			return [];
 		}
 
-		$sql = 'SELECT attach_id, post_msg_id, mimetype, extension, thumbnail
+		$sql = 'SELECT attach_id, post_msg_id, physical_filename, mimetype, extension, thumbnail
 			FROM ' . ATTACHMENTS_TABLE . '
 			WHERE ' . $this->db->sql_in_set('post_msg_id', $post_ids) . '
 				AND in_message = 0

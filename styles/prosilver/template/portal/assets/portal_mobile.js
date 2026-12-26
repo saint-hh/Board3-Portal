@@ -411,6 +411,8 @@ function initApp() {
 
 function initImages(parent) {
 	each(parent, '.portal-card-image img', function(image) {
+		var width = parseInt(image.getAttribute('width'), 10);
+
 		function check() {
 			if (!image.complete || !image.currentSrc) {
 				return;
@@ -426,6 +428,11 @@ function initImages(parent) {
 		image.addEventListener('error', function() {
 			image.parentNode.hidden = true;
 		});
+		if (width < image.parentNode.clientWidth * 0.7) {
+			// Reserve the space until the image has been loaded
+			image.classList.add('portal-small');
+			image.style.width = width + 'px';
+		}
 		check();
 	});
 }

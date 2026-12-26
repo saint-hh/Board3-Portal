@@ -631,6 +631,9 @@ class feed
 			$is_locked = $row['topic_status'] == ITEM_LOCKED || $row['forum_status'] == ITEM_LOCKED;
 			$can_reply = $this->auth->acl_get('f_reply', $row['forum_id']) && (!$is_locked || $this->auth->acl_get('m_edit', $row['forum_id']));
 
+			$image = $this->post_content->get_first_image($row, $attachments[$row['post_id']] ?? [], false);
+			$image_size = $image ? $this->post_content->get_first_image_size($row, $attachments[$row['post_id']] ?? []) : [0, 0];
+
 			$this->template->assign_block_vars('portal_feed', [
 				'TOPIC_ID'		=> $topic_id,
 				'TITLE'			=> censor_text($row['topic_title']),
@@ -640,7 +643,9 @@ class feed
 				'TIME'			=> $this->user->format_date($row['topic_last_post_time']),
 				'FORUM_NAME'	=> $row['forum_name'],
 				'EXCERPT'		=> $this->post_content->get_excerpt($row, self::EXCERPT_LENGTH),
-				'U_IMAGE'		=> $this->post_content->get_first_image($row, $attachments[$row['post_id']] ?? [], false),
+				'IMAGE_WIDTH'	=> $image_size[0],
+				'IMAGE_HEIGHT'	=> $image_size[1],
+				'U_IMAGE'		=> $image,
 				'REPLIES'		=> max(0, $row['topic_posts_approved'] - 1),
 				'S_UNREAD'		=> $is_unread,
 				'S_WATCHED'		=> isset($watched[$topic_id]),

@@ -14,7 +14,7 @@
 		<a class="portal-card-body" href="{{ topic.U_TOPIC }}">
 			<strong class="portal-card-title">{% if topic.S_LOCKED %}<i class="icon fa-lock fa-fw" aria-hidden="true"></i>{% endif %}{{ topic.TITLE }}</strong>
 			{% if topic.EXCERPT %}<span class="portal-card-text">{{ topic.EXCERPT }}</span>{% endif %}
-			{% if topic.U_IMAGE %}<span class="portal-card-image" data-portal-image="{{ topic.U_IMAGE }}"><img src="{{ topic.U_IMAGE }}" alt="" loading="lazy"></span>{% endif %}
+			{% if topic.U_IMAGE %}<span class="portal-card-image" data-portal-image="{{ topic.U_IMAGE }}"><img src="{{ topic.U_IMAGE }}"{% if topic.IMAGE_WIDTH %} width="{{ topic.IMAGE_WIDTH }}" height="{{ topic.IMAGE_HEIGHT }}"{% endif %} alt="" loading="lazy"></span>{% endif %}
 		</a>
 		<footer class="portal-card-footer">
 			<a href="{{ topic.U_TOPIC }}" title="{{ lang('REPLIES') }}"><i class="icon fa-comment-o fa-fw" aria-hidden="true"></i><span class="portal-card-replies">{{ topic.REPLIES }}</span><span class="sr-only"> {{ lang('REPLIES') }}</span></a>

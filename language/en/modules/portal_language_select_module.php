@@ -32,7 +32,7 @@ if (empty($lang) || !is_array($lang))
 // equally where a string contains only two placeholders which are used to wrap text
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 $lang = array_merge($lang, [
-	'PORTAL_LANGUAGE_SELECT'				=> 'Language selection',
+	'PORTAL_LANGUAGE_SELECT'				=> 'Language',
 
 	// ACP
 	'PORTAL_LANGUAGE_SELECT_EXP'			=> 'Allows visitors to select the language of the board. It is saved in the profile of registered users and in a cookie for guests. The module is only shown if at least two language packs are installed.',

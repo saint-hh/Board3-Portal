@@ -2,6 +2,13 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour. The exceptions are the new layout and functions for phones and tablets as well as the look of icons, lists of users, the clock and the calendar.
 
+## 3.3.0-b12
+
+### Changed
+- The migration of 3.3.0 is in the folder `migrations/v33x` now. It removes the entries of all earlier betas from the migrations table, so deleting the data of the extension does not leave anything behind
+- Page with new posts: the space of attached images is reserved, the cards do not move anymore while the images are loading
+- Language selection: shorter English title, it was too long for the side columns
+
 ## 3.3.0-b11
 
 ### Added

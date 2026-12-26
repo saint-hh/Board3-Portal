@@ -724,6 +724,7 @@ a.portal-card-body:hover {
 .portal-card-image img {
 	display: block;
 	width: 100%;
+	height: auto;
 	max-height: 340px;
 	object-fit: cover;
 }
