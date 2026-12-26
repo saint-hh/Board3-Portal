@@ -1,0 +1,18 @@
+{# One column in the overview of the modules. add_column: name of the column a new module is added to #}
+<div class="portal-modules-column" data-column="{{ column }}">
+	<table class="portal-modules-overview" data-empty-message="{{ lang('NO_MODULES') }}">
+		<tr>
+			<th{% if S_CENTERED %} style="text-align: center;"{% endif %}>{{ lang(column_title) }}</th>
+		</tr>
+		{% for module in modules %}
+			{% include 'portal/acp_portal_module_row.html' %}
+		{% else %}
+			<tr class="module-overview-empty">
+				<td class="row1" style="text-align: center;">{{ lang('NO_MODULES') }}</td>
+			</tr>
+		{% endfor %}
+	</table>
+	<p class="quick">
+		<input class="button2" name="add[{{ add_column }}]" type="submit" value="{{ lang('ADD_MODULE') }}">
+	</p>
+</div>

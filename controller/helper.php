@@ -82,17 +82,26 @@ class helper
 	/** @var \phpbb\event\dispatcher_interface */
 	protected $dispatcher;
 
+	/** @var \board3\portal\portal\modules\arrangement */
+	protected $arrangement;
+
+	/** @var array|null Positions of the modules on small screens */
+	protected $mobile_positions;
+
 	/** Ways of checking the groups of a module */
 	const GROUP_MODE_DEFAULT = 0;
 	const GROUP_MODE_ANY = 1;
 	const GROUP_MODE_EXCLUDE = 2;
 
-	/** Display of a module on small screens */
+	/** Display of a module on small screens, page, left and right are only used by older versions */
 	const MOBILE_AUTO = 0;
 	const MOBILE_PAGE = 1;
 	const MOBILE_LEFT = 2;
 	const MOBILE_HIDDEN = 3;
 	const MOBILE_RIGHT = 4;
+
+	/** @var int Added to the values above if the module is not shown on desktops */
+	const MOBILE_ONLY = 5;
 
 	/** @var int Board3 module disabled */
 	const B3_MODULE_DISABLED = 0;
@@ -112,8 +121,9 @@ class helper
 	* @param string $phpbb_root_path phpBB root path
 	* @param string $php_ext PHP file extension
 	* @param \phpbb\event\dispatcher_interface $dispatcher phpBB event dispatcher
+	* @param \board3\portal\portal\modules\arrangement $arrangement Arrangement of the modules
 	*/
-	public function __construct($auth, $portal_columns, $config, $language, $template, $user, $path_helper, $portal_helper, $phpbb_root_path, $php_ext, $dispatcher)
+	public function __construct($auth, $portal_columns, $config, $language, $template, $user, $path_helper, $portal_helper, $phpbb_root_path, $php_ext, $dispatcher, $arrangement)
 	{
 		$this->auth = $auth;
 		$this->portal_columns = $portal_columns;
@@ -126,6 +136,7 @@ class helper
 		$this->php_ext = $php_ext;
 		$this->portal_helper = $portal_helper;
 		$this->dispatcher = $dispatcher;
+		$this->arrangement = $arrangement;
 
 		$this->root_path = str_replace($this->path_helper->get_web_root_path(), '', $phpbb_root_path . 'ext/board3/portal/');
 	}
@@ -279,6 +290,7 @@ class helper
 			'FA_ENABLED'		=> $use_fa,
 			'S_HIDE_TITLE'		=> !empty($row['module_hide_title']),
 			'MOBILE_CLASS'		=> $this->get_mobile_class($row),
+			'MOBILE_POSITION'	=> $this->get_mobile_position($row),
 		];
 
 		/**
@@ -296,30 +308,95 @@ class helper
 	}
 
 	/**
-	* Get the CSS class that defines where a module is shown on small screens
+	* Get the CSS classes that define where a module is shown on small screens
 	*
 	* @param array $row Database row of the module
 	*
-	* @return string CSS class, empty if the module stays on the page
+	* @return string CSS classes
 	*/
 	protected function get_mobile_class($row)
 	{
-		$mobile = (int) ($row['module_mobile'] ?? self::MOBILE_AUTO);
+		$class = $this->arrangement->is_hidden($row, true) ? 'hidden' : $this->arrangement->get_mobile_column($row);
 
-		if ($mobile === self::MOBILE_AUTO)
+		return ' portal-mobile-' . $class . ($this->is_mobile_only($row) ? ' portal-desktop-hidden' : '');
+	}
+
+	/**
+	* Get the position of a module on small screens
+	*
+	* @param array $row Database row of the module
+	*
+	* @return int|string Position, empty if there is no separate order for small screens
+	*/
+	protected function get_mobile_position($row)
+	{
+		if ($this->mobile_positions === null)
 		{
-			// There is not enough space for the side columns, the content of the portal stays on the page
-			$column = $this->portal_columns->number_to_string($row['module_column']);
-			$mobile = ['left' => self::MOBILE_LEFT, 'right' => self::MOBILE_RIGHT][$column] ?? self::MOBILE_PAGE;
+			$this->mobile_positions = $this->arrangement->get_mobile_positions(obtain_portal_modules());
 		}
 
-		$classes = [
-			self::MOBILE_LEFT	=> ' portal-mobile-left',
-			self::MOBILE_RIGHT	=> ' portal-mobile-right',
-			self::MOBILE_HIDDEN	=> ' portal-mobile-hidden',
-		];
+		return $this->mobile_positions ? ($this->mobile_positions[$row['module_id']] ?? count($this->mobile_positions)) : '';
+	}
 
-		return $classes[$mobile] ?? '';
+	/**
+	* Check whether phones and tablets have their own order of the modules
+	*
+	* @return bool True if they have
+	*/
+	public function has_mobile_order()
+	{
+		return $this->arrangement->has_mobile_order();
+	}
+
+	/**
+	* Get the side a module of another column is swiped in from. The pages of the board do not have the other columns.
+	*
+	* @param array $row Database row of the module
+	*
+	* @return string left or right, empty if the module is not swiped in
+	*/
+	public function get_mobile_side($row)
+	{
+		$column = $this->arrangement->get_mobile_column($row);
+
+		return ($column !== 'page' && !$this->arrangement->is_hidden($row, true)) ? $column : '';
+	}
+
+	/**
+	* Check whether a module is hidden on all devices
+	*
+	* @param array $row Database row of the module
+	*
+	* @return bool True if nobody is able to see the module
+	*/
+	public function is_hidden($row)
+	{
+		return $this->arrangement->is_hidden($row, true) && $this->arrangement->is_hidden($row, false);
+	}
+
+	/**
+	* Check whether the page is requested by the browser of a desktop. The width of the window is not known yet,
+	* so this is only used to skip columns nobody would see. Macs are left out, iPads look like them.
+	*
+	* @return bool True if it is a desktop for sure
+	*/
+	public function is_desktop()
+	{
+		$browser = (string) $this->user->browser;
+
+		return (bool) preg_match('#Windows NT|CrOS|X11;#', $browser) && !preg_match('#Mobi|Android|Touch|Tablet#i', $browser);
+	}
+
+	/**
+	* Check whether a module is only shown on phones and tablets
+	*
+	* @param array $row Database row of the module
+	*
+	* @return bool True if the module is not shown on desktops
+	*/
+	public function is_mobile_only($row)
+	{
+		return $this->arrangement->is_hidden($row, false);
 	}
 
 	/**

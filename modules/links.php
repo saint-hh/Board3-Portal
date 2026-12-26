@@ -9,6 +9,8 @@
 
 namespace board3\portal\modules;
 
+use board3\portal\includes\modules_helper;
+
 /**
 * @package Links
 */
@@ -274,7 +276,7 @@ class links extends module_base
 				$link_url = $this->request->variable('link_url', ' ', true);
 				$link_url = str_replace('&amp;', '&', $link_url);
 				$link_permission = $this->request->variable('permission-setting-link', [0 => '']);
-				$link_icon = $this->validate_icon($this->request->variable('link_icon', ''));
+				$link_icon = modules_helper::validate_icon($this->request->variable('link_icon', ''));
 				$groups_ary = [];
 
 				// get groups and check if the selected groups actually exist
@@ -297,7 +299,7 @@ class links extends module_base
 					trigger_error($this->user->lang['NO_LINK_TITLE'] . adm_back_link($u_action), E_USER_WARNING);
 				}
 
-				if (!$link_url)
+				if (!$this->is_valid_link($link_url))
 				{
 					trigger_error($this->user->lang['NO_LINK_URL'] . adm_back_link($u_action), E_USER_WARNING);
 				}

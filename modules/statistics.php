@@ -9,11 +9,19 @@
 
 namespace board3\portal\modules;
 
+use board3\portal\includes\modules_helper;
+
 /**
 * @package Statistics
 */
 class statistics extends module_base
 {
+	/** @var int Cache time of the newest user in seconds */
+	const CACHE_TIME = 600;
+
+	/** @var int There is not enough space for larger numbers next to each other */
+	const MAX_TILE_NUMBER = 999999;
+
 	/**
 	* Allowed columns: Just sum up your options (Exp: left + right = 10)
 	* top		1
@@ -104,8 +112,8 @@ class statistics extends module_base
 		$topics_per_day		= round($this->config['num_topics'] / $this->board_days, 0);
 		$posts_per_day		= round($this->config['num_posts'] / $this->board_days, 0);
 		$users_per_day		= round($this->config['num_users'] / $this->board_days, 0);
-		$topics_per_user	= round($this->config['num_topics'] / $this->config['num_users'], 0);
-		$posts_per_user		= round($this->config['num_posts'] / $this->config['num_users'], 0);
+		$topics_per_user	= round($this->config['num_topics'] / max(1, $this->config['num_users']), 0);
+		$posts_per_user		= round($this->config['num_posts'] / max(1, $this->config['num_users']), 0);
 		$posts_per_topic	= ($this->config['num_topics']) ? round($this->config['num_posts'] / $this->config['num_topics'], 0) : 0;
 
 		// Mitigate incorrect averages on first day
@@ -125,6 +133,10 @@ class statistics extends module_base
 		$l_posts_per_topic_s = $this->get_average_language($this->config['num_posts'], 'POSTS_PER_TOPIC');
 
 		$topics_count = $this->get_topics_count();
+		$days = max(1, $this->board_days);
+		$num_posts = (int) $this->config['num_posts'];
+		$num_topics = (int) $this->config['num_topics'];
+		$num_users = (int) $this->config['num_users'];
 
 		// Assign specific vars
 		$this->template->assign_vars([
@@ -144,6 +156,23 @@ class statistics extends module_base
 			'B3_POSTS_PER_USER'		=> sprintf($this->user->lang[$l_posts_per_user_s], $posts_per_user),
 			'B3_POSTS_PER_TOPIC'	=> sprintf($this->user->lang[$l_posts_per_topic_s], $posts_per_topic),
 		]);
+
+		$this->template->assign_block_vars('portal_statistics', $this->get_newest_user() + [
+			'MODULE_ID'			=> $module_id,
+			'POSTS'				=> modules_helper::get_number($this->user, $num_posts),
+			'TOPICS'			=> modules_helper::get_number($this->user, $num_topics),
+			'USERS'				=> modules_helper::get_number($this->user, $num_users),
+			'ANNOUNCEMENTS'		=> modules_helper::get_number($this->user, $topics_count[POST_ANNOUNCE]),
+			'STICKIES'			=> modules_helper::get_number($this->user, $topics_count[POST_STICKY]),
+			'ATTACHMENTS'		=> ($this->config['allow_attachments']) ? modules_helper::get_number($this->user, $this->config['num_files']) : '',
+			'POSTS_PER_DAY'		=> $this->get_average($num_posts, $days),
+			'TOPICS_PER_DAY'	=> $this->get_average($num_topics, $days),
+			'POSTS_PER_USER'	=> $this->get_average($num_posts, $num_users),
+			'TOPICS_PER_USER'	=> $this->get_average($num_topics, $num_users),
+			'POSTS_PER_TOPIC'	=> $this->get_average($num_posts, $num_topics),
+			'S_LONG_NUMBERS'	=> max($num_posts, $num_topics, $num_users) > self::MAX_TILE_NUMBER,
+		]);
+
 		return 'statistics_side.html';
 	}
 
@@ -155,6 +184,45 @@ class statistics extends module_base
 		return [
 			'title'	=> 'STATISTICS',
 			'vars'	=> [],
+		];
+	}
+
+	/**
+	* Get an average with one decimal place
+	*
+	* @param int	$total	Total value
+	* @param float	$count	Number of days, users or topics
+	*
+	* @return string Formatted number, large ones do not have a decimal place
+	*/
+	protected function get_average($total, $count)
+	{
+		$average = ($count > 0) ? $total / $count : 0;
+
+		return modules_helper::get_number($this->user, $average, ($average < 100) ? 1 : 0);
+	}
+
+	/**
+	* Get the newest user including the avatar
+	*
+	* @return array Template variables, empty if there is no user
+	*/
+	protected function get_newest_user()
+	{
+		$sql = 'SELECT user_id, username, user_colour, user_avatar, user_avatar_type, user_avatar_width, user_avatar_height
+			FROM ' . USERS_TABLE . '
+			WHERE user_id = ' . (int) $this->config['newest_user_id'];
+		$result = $this->db->sql_query($sql, self::CACHE_TIME);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		if (!$row)
+		{
+			return [];
+		}
+
+		return $this->get_avatar_vars($row) + [
+			'NEWEST_USER'	=> get_username_string('full', $row['user_id'], $row['username'], $row['user_colour']),
 		];
 	}
 

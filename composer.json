@@ -3,30 +3,36 @@
 	"type": "phpbb-extension",
 	"description": "Adds a portal with several blocks to your forum. You can change the settings, move the blocks, add new blocks and more in the ACP.",
 	"homepage": "https://www.board3.de",
-	"version": "3.3.0-b12",
+	"version": "3.3.0-b13",
 	"time": "2026-12-22",
 	"license": "GPL-2.0-only",
-	"authors": [{
-			"name": "Marc Alexander",
-			"email": "admin@m-a-styles.de",
-			"homepage": "https://www.m-a-styles.de",
-			"role": "Developer"
-		},
+	"authors": [
 		{
-			"name": "Joas Schilling",
-			"homepage": "https://www.schilljs.com",
-			"role": "Former Developer"
+			"name": "Kevin",
+			"homepage": "https://www.board3.de",
+			"role": "Developer"
 		},
 		{
 			"name": "Kirk",
 			"homepage": "https://kirk-phpbb.com",
 			"role": "Developer"
 		},
-        {
-            "name": "LukeWCS",
-            "homepage": "https://github.com/LukeWCS",
-            "role": "Developer"
-        }
+		{
+			"name": "LukeWCS",
+			"homepage": "https://github.com/LukeWCS",
+			"role": "Developer"
+		},
+		{
+			"name": "Marc Alexander",
+			"email": "admin@m-a-styles.de",
+			"homepage": "https://www.m-a-styles.de",
+			"role": "Former Developer"
+		},
+		{
+			"name": "Joas Schilling",
+			"homepage": "https://www.schilljs.com",
+			"role": "Former Developer"
+		}
 	],
 	"require": {
 		"php": ">=8.0.0,<8.7.0@dev",

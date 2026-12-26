@@ -31,6 +31,15 @@ class portal_module
 	/** @var \board3\portal\controller\helper */
 	protected $board3_controller_helper;
 
+	/** @var \board3\portal\portal\modules\arrangement */
+	protected $arrangement;
+
+	/** @var string View of the overview for phones and tablets */
+	const VIEW_MOBILE = 'mobile';
+
+	/** @var string Name of the hash for links that change the arrangement */
+	const HASH_ARRANGE = 'board3_portal_arrange';
+
 	/** @var int Board3 module enabled */
 	const B3_MODULE_ENABLED = 1;
 
@@ -59,6 +68,7 @@ class portal_module
 		$this->log						= $phpbb_log;
 		$this->portal_columns			= $this->phpbb_container->get('board3.portal.columns');
 		$this->modules_manager			= $this->phpbb_container->get('board3.portal.modules.manager');
+		$this->arrangement				= $this->phpbb_container->get('board3.portal.modules.arrangement');
 		$this->modules_constraints		= $this->phpbb_container->get('board3.portal.modules.constraints_handler');
 		$this->board3_controller_helper	= $this->phpbb_container->get('board3.portal.controller_helper');
 
@@ -80,6 +90,11 @@ class portal_module
 
 		$form_key = 'acp_portal';
 		add_form_key($form_key);
+
+		// The overview of the modules has one view for desktops and one for phones and tablets
+		$is_mobile = $this->request->variable('view', '') === self::VIEW_MOBILE;
+		$u_desktop = $this->u_action;
+		$this->u_action .= $is_mobile ? '&amp;view=' . self::VIEW_MOBILE : '';
 
 		// Setup modules manager class
 		$this->modules_manager->set_u_action($this->u_action)
@@ -110,13 +125,14 @@ class portal_module
 						'board3_right_column_width'	=> ['lang' => 'PORTAL_RIGHT_COLUMN_WIDTH',	'validate' => 'int',	'type' => 'number:150:400',	'explain' => true, 'append' => ' ' . $this->language->lang('PIXEL')],
 
 						'legend3'					=> 'ACP_PORTAL_SHOW_ALL',
-						'board3_show_all_pages'		=> ['lang' => 'ACP_PORTAL_SHOW_ALL',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_show_all_pages'		=> ['lang' => 'ACP_PORTAL_SHOW_ALL',		'validate' => 'int',	'type' => 'custom',	'method' => ['board3.portal.modules_helper', 'display_all_pages'],	'submit' => ['board3.portal.modules_helper', 'store_all_pages'],	'explain' => true],
 						'board3_show_all_side'		=> ['lang' => 'PORTAL_SHOW_ALL_SIDE',		'validate' => 'int',	'type' => 'custom',	'method' => ['board3.portal.modules_helper', 'display_left_right'],	'submit' => ['board3.portal.modules_helper', 'store_left_right'],	'explain' => true],
 						'board3_user_hide'			=> ['lang' => 'PORTAL_USER_HIDE',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 
 						'legend4'					=> 'ACP_PORTAL_DISPLAY_SETTINGS',
 						'board3_collapse_modules'	=> ['lang' => 'PORTAL_COLLAPSE_MODULES',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_show_time'			=> ['lang' => 'PORTAL_SHOW_TIME',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_portal_icon'		=> ['lang' => 'PORTAL_ICON',				'validate' => 'string',	'type' => 'custom',	'method' => ['board3.portal.modules_helper', 'display_portal_icon'],	'submit' => ['board3.portal.modules_helper', 'store_portal_icon'],	'explain' => true],
 						'board3_hide_navbar'		=> ['lang' => 'PORTAL_HIDE_NAVBAR',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 
 						'legend5'					=> 'ACP_PORTAL_MOBILE',
@@ -167,7 +183,6 @@ class portal_module
 							'MODULE_ENABLED'		=> ($module_data['module_status']) ? true : false,
 							'MODULE_HIDE_TITLE'		=> !empty($module_data['module_hide_title']),
 							'MODULE_GROUP_MODE'		=> (int) $module_data['module_group_mode'],
-							'MODULE_MOBILE'			=> (int) $module_data['module_mobile'],
 							'MODULE_SHOW_IMAGE'		=> (in_array($this->portal_columns->number_to_string($module_data['module_column']), [''])) ? false : true,
 						]);
 
@@ -307,7 +322,6 @@ class portal_module
 						'module_status'			=> $this->request->variable('module_status', self::B3_MODULE_ENABLED),
 						'module_hide_title'		=> (int) $this->request->variable('module_hide_title', false),
 						'module_group_mode'		=> max(\board3\portal\controller\helper::GROUP_MODE_DEFAULT, min(\board3\portal\controller\helper::GROUP_MODE_EXCLUDE, $this->request->variable('module_group_mode', 0))),
-						'module_mobile'			=> max(\board3\portal\controller\helper::MOBILE_AUTO, min(\board3\portal\controller\helper::MOBILE_RIGHT, $this->request->variable('module_mobile', 0))),
 					];
 
 					if (!(isset($this->c_class->hide_name) && $this->c_class->hide_name == true))
@@ -337,7 +351,7 @@ class portal_module
 					{
 						$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_GENERAL_SETTINGS', false, [$this->language->lang('ACP_PORTAL_' . strtoupper($mode) . '_INFO')]);
 					}
-					trigger_error($this->language->lang('CONFIG_UPDATED') . ((!empty($img_error) ? '<br><br>' . $this->language->lang('MODULE_IMAGE_ERROR') . '<br>' . $img_error : '')) . adm_back_link(($module_id) ? append_sid("{$this->phpbb_admin_path}index.{$this->php_ext}", 'i=\board3\portal\acp\portal_module&amp;mode=modules') : $this->u_action));
+					trigger_error($this->language->lang('CONFIG_UPDATED') . ((!empty($img_error) ? '<br><br>' . $this->language->lang('MODULE_IMAGE_ERROR') . '<br>' . $img_error : '')) . adm_back_link(($module_id) ? append_sid("{$this->phpbb_admin_path}index.{$this->php_ext}", 'i=\board3\portal\acp\portal_module&amp;mode=modules' . ($is_mobile ? '&amp;view=' . self::VIEW_MOBILE : '')) : $this->u_action));
 				}
 
 				// show custom HTML files on the settings page of the modules instead of the standard board3 portal one, if chosen by module
@@ -432,7 +446,7 @@ class portal_module
 			break;
 			case 'modules':
 				$action = $this->request->variable('action', '');
-				$module_id = $this->request->variable('module_id', '');
+				$module_id = $this->request->variable('module_id', 0);
 
 				// Create an array of already installed modules
 				$portal_modules = obtain_portal_modules();
@@ -466,6 +480,14 @@ class portal_module
 				else if ($action == 'delete')
 				{
 					$this->modules_manager->module_delete($id, $mode, $action, $module_id);
+				}
+				else if (strpos($action, 'arrange_') === 0)
+				{
+					$this->arrange_module(substr($action, strlen('arrange_')), $portal_modules, $module_id, $is_mobile);
+				}
+				else if ($action == 'reset_mobile')
+				{
+					$this->reset_mobile($id, $mode);
 				}
 
 				$add_list = $this->request->variable('add', ['' => '']);
@@ -516,6 +538,8 @@ class portal_module
 							'module_status'			=> self::B3_MODULE_ENABLED,
 							'module_fa_icon'		=> $this->c_class->fa_icon ?? '',
 							'module_group_mode'		=> \board3\portal\controller\helper::GROUP_MODE_ANY,
+							// Modules that are added to phones do not change the view of desktops
+							'module_mobile'			=> $is_mobile ? \board3\portal\controller\helper::MOBILE_ONLY : \board3\portal\controller\helper::MOBILE_AUTO,
 						];
 						$sql = 'INSERT INTO ' . PORTAL_MODULES_TABLE . ' ' . $this->db->sql_build_array('INSERT', $sql_ary);
 						$this->db->sql_query($sql);
@@ -628,93 +652,31 @@ class portal_module
 				}
 				else
 				{
-					$portal_modules = obtain_portal_modules();
-
-					foreach ($portal_modules as $row)
+					foreach ($is_mobile ? $this->arrangement->get_mobile_modules($portal_modules) : ['desktop' => $portal_modules] as $mobile_column => $column_modules)
 					{
-						if (!($this->c_class = $this->portal_helper->get_module($row['module_classname'])))
+						foreach ($column_modules as $row)
 						{
-							continue;
-						}
-
-						// Load module language
-						$this->board3_controller_helper->load_module_language($this->c_class);
-
-						$template_column = $this->portal_columns->number_to_string($row['module_column']);
-
-						// find out of we can move modules to the left or right
-						if (($this->c_class->get_allowed_columns() & $this->portal_columns->string_to_constant($this->portal_columns->number_to_string($row['module_column'] + 1))) || ($this->c_class->get_allowed_columns() & $this->portal_columns->string_to_constant($this->portal_columns->number_to_string($row['module_column'] + 2)) && $row['module_column'] != 2))
-						{
-							/**
-							* check if we can actually move
-							* this only applies to modules in the center column as the side modules
-							* will automatically skip the center column when moving if they need to
-							*/
-							if ($row['module_classname'] != '\board3\portal\modules\custom')
+							if (!($this->c_class = $this->portal_helper->get_module($row['module_classname'])))
 							{
-								$column_string = $this->portal_columns->number_to_string($row['module_column'] + 1); // move 1 right
-
-								if ($column_string == 'right' && !$this->modules_constraints->can_move_module(['left', 'right'], $row['module_classname']))
-								{
-									$move_right = false;
-								}
-								else
-								{
-									$move_right = true;
-								}
+								continue;
 							}
-							else
-							{
-								$move_right = true;
-							}
-						}
-						else
-						{
-							$move_right = false;
-						}
 
-						if (($this->c_class->get_allowed_columns() & $this->portal_columns->string_to_constant($this->portal_columns->number_to_string($row['module_column'] - 1))) || ($this->c_class->get_allowed_columns() & $this->portal_columns->string_to_constant($this->portal_columns->number_to_string($row['module_column'] - 2)) && $row['module_column'] != 2))
-						{
-							/**
-							* check if we can actually move
-							* this only applies to modules in the center column as the side modules
-							* will automatically skip the center column when moving if they need to
-							*/
-							if ($row['module_classname'] != '\board3\portal\modules\custom')
-							{
-								$column_string = $this->portal_columns->number_to_string($row['module_column'] - 1); // move 1 left
+							// Load module language
+							$this->board3_controller_helper->load_module_language($this->c_class);
 
-								if ($column_string == 'left' && !$this->modules_constraints->can_move_module(['left', 'right'], $row['module_classname']))
-								{
-									$move_left = false;
-								}
-								else
-								{
-									$move_left = true;
-								}
-							}
-							else
-							{
-								$move_left = true;
-							}
+							$column = $is_mobile ? $mobile_column : $this->portal_columns->number_to_string($row['module_column']);
+
+							$this->template->assign_block_vars('modules_' . $column, [
+								'MODULE_ID'			=> (int) $row['module_id'],
+								'MODULE_NAME'		=> $this->language->lang($row['module_name']) ? $this->language->lang($row['module_name']) : $row['module_name'],
+								'MODULE_IMAGE'		=> ($row['module_image_src']) ? '<img class="portal-acp-modul-img" src="' . $this->root_path . 'styles/all/theme/images/portal/' . $row['module_image_src'] . '" alt="' . $this->language->lang('MODULE_IMAGE') . '">' : '',
+								'MODULE_ENABLED'	=> (bool) $row['module_status'],
+								'S_HIDDEN'			=> $this->arrangement->is_hidden($row, $is_mobile),
+
+								'U_EDIT'			=> $this->modules_manager->get_module_link('config', $row['module_id']),
+								'U_TOGGLE'			=> $this->get_arrange_link($this->arrangement->is_hidden($row, $is_mobile) ? 'show' : 'hide', $row['module_id']),
+							] + ($is_mobile ? $this->get_mobile_actions($row['module_id'], $mobile_column) : $this->get_desktop_actions($row)));
 						}
-						else
-						{
-							$move_left = false;
-						}
-
-						$this->template->assign_block_vars('modules_' . $template_column, [
-							'MODULE_NAME'		=> $this->language->lang($row['module_name']) ? $this->language->lang($row['module_name']) : $row['module_name'],
-							'MODULE_IMAGE'		=> ($row['module_image_src']) ? '<img class="portal-acp-modul-img" src="' . $this->root_path . 'styles/all/theme/images/portal/' . $row['module_image_src'] . '" alt="' . $this->language->lang('MODULE_IMAGE') . '">' : '',
-							'MODULE_ENABLED'	=> ($row['module_status']) ? true : false,
-
-							'U_DELETE'			=> $this->modules_manager->get_module_link('modules', $row['module_id']) . '&amp;action=delete&amp;module_classname=' . $row['module_classname'],
-							'U_EDIT'			=> $this->modules_manager->get_module_link('config', $row['module_id']),
-							'U_MOVE_UP'			=> $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_up',
-							'U_MOVE_DOWN'		=> $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_down',
-							'U_MOVE_RIGHT'		=> ($move_right) ? $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_right' : '',
-							'U_MOVE_LEFT'		=> ($move_left) ? $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_left' : '',
-						]);
 					}
 
 					$this->template->assign_vars([
@@ -723,6 +685,14 @@ class portal_module
 						'ICON_MOVE_RIGHT'			=> '<i class="icon portal-acp-icon acp-icon portal-acp-icon-move-right fa-arrow-circle-right fa-fw" title="' . $this->language->lang('MOVE_RIGHT') . '"></i>',
 						'ICON_MOVE_RIGHT_DISABLED'	=> '<i class="icon portal-acp-icon acp-icon portal-acp-icon-disabled fa-arrow-circle-right fa-fw" title="' . $this->language->lang('MOVE_RIGHT') . '"></i>',
 						'B3P_U_ACTION'				=> $this->modules_manager->get_module_link('modules', $module_id),
+						'S_MOBILE_VIEW'				=> $is_mobile,
+						'S_MOBILE_CHANGED'			=> $is_mobile && $this->arrangement->is_mobile_changed($portal_modules),
+						'S_MOBILE_ORDER'			=> $is_mobile && $this->arrangement->has_mobile_order(),
+						'S_MOBILE_CLASSIC'			=> $is_mobile && !$this->config['board3_mobile_menu'],
+						'U_VIEW_DESKTOP'			=> $u_desktop,
+						'U_VIEW_MOBILE'				=> $u_desktop . '&amp;view=' . self::VIEW_MOBILE,
+						'U_PLACE'					=> $this->get_arrange_link('place', 0),
+						'U_RESET_MOBILE'			=> $this->u_action . '&amp;action=reset_mobile',
 					]);
 				}
 
@@ -734,5 +704,217 @@ class portal_module
 				trigger_error($this->language->lang('NO_MODE') . adm_back_link($this->u_action), E_USER_WARNING);
 			break;
 		}
+	}
+
+	/**
+	* Get the link of an action that changes the arrangement in the current view
+	*
+	* @param string	$action		Name of the action
+	* @param int	$module_id	Module ID
+	*
+	* @return string Link
+	*/
+	protected function get_arrange_link($action, $module_id)
+	{
+		return $this->u_action . '&amp;action=arrange_' . $action . ($module_id ? '&amp;module_id=' . (int) $module_id : '') . '&amp;hash=' . generate_link_hash(self::HASH_ARRANGE);
+	}
+
+	/**
+	* Run an action that changes the arrangement
+	*
+	* @param string	$action			Name of the action
+	* @param array	$portal_modules	Database rows of all modules
+	* @param int	$module_id		Module ID
+	* @param bool	$is_mobile		True for phones and tablets, false for desktops
+	*/
+	protected function arrange_module($action, $portal_modules, $module_id, $is_mobile)
+	{
+		$success = false;
+
+		if (!check_link_hash($this->request->variable('hash', ''), self::HASH_ARRANGE))
+		{
+			trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+
+		if ($action === 'show' || $action === 'hide')
+		{
+			$success = $this->arrangement->set_hidden($portal_modules, $module_id, $is_mobile, $action === 'hide');
+		}
+		else if ($action === 'place')
+		{
+			$column = $this->request->variable('column', '');
+			$position = $this->request->variable('position', 0);
+
+			if ($is_mobile)
+			{
+				$success = $this->arrangement->place_mobile($portal_modules, $module_id, $column, $position);
+			}
+			else
+			{
+				$rows = array_column($portal_modules, null, 'module_id');
+				$success = isset($rows[$module_id]) && in_array($column, $this->get_possible_columns($rows[$module_id]))
+					&& $this->arrangement->place_desktop($portal_modules, $module_id, $column, $position);
+			}
+		}
+		else if ($is_mobile && in_array($action, ['up', 'down', 'left', 'right']))
+		{
+			$success = $this->arrangement->move_mobile($portal_modules, $module_id, $action);
+		}
+
+		$this->modules_manager->handle_after_move($success);
+	}
+
+	/**
+	* Use the arrangement of desktops on phones and tablets again
+	*
+	* @param int|string	$id		ID of the ACP module
+	* @param string		$mode	Mode of the ACP module
+	*/
+	protected function reset_mobile($id, $mode)
+	{
+		if (confirm_box(true))
+		{
+			$this->arrangement->reset_mobile();
+			$this->modules_manager->handle_after_move();
+		}
+
+		confirm_box(false, $this->language->lang('PORTAL_MOBILE_RESET_CONFIRM'), build_hidden_fields([
+			'i'			=> $id,
+			'mode'		=> $mode,
+			'view'		=> self::VIEW_MOBILE,
+			'action'	=> 'reset_mobile',
+		]));
+	}
+
+	/**
+	* Get the columns a module can be moved to on desktops
+	*
+	* @param array $row Database row of the module
+	*
+	* @return array Names of the columns
+	*/
+	protected function get_possible_columns($row)
+	{
+		$current = $this->portal_columns->number_to_string($row['module_column']);
+
+		if (!($module = $this->portal_helper->get_module($row['module_classname'])))
+		{
+			return [$current];
+		}
+
+		return array_values(array_filter(['top', 'left', 'center', 'right', 'bottom'], function ($column) use ($current, $module, $row) {
+			if (!($module->get_allowed_columns() & $this->portal_columns->string_to_constant($column)))
+			{
+				return $column === $current;
+			}
+
+			// The side columns and the other ones can both contain a module, but only once
+			$is_same_type = in_array($column, ['left', 'right']) === in_array($current, ['left', 'right']);
+
+			return $is_same_type || $module->can_multi_include() || $this->modules_constraints->can_move_module($column, $row['module_classname']);
+		}));
+	}
+
+	/**
+	* Get the template variables with the actions of a module on phones and tablets
+	*
+	* @param int	$module_id	Module ID
+	* @param string	$column		Name of the column
+	*
+	* @return array Template variables
+	*/
+	protected function get_mobile_actions($module_id, $column)
+	{
+		$columns = \board3\portal\portal\modules\arrangement::MOBILE_COLUMNS;
+
+		return [
+			'COLUMNS'		=> implode(',', $columns),
+			'U_MOVE_UP'		=> $this->get_arrange_link('up', $module_id),
+			'U_MOVE_DOWN'	=> $this->get_arrange_link('down', $module_id),
+			'U_MOVE_LEFT'	=> ($column !== reset($columns)) ? $this->get_arrange_link('left', $module_id) : '',
+			'U_MOVE_RIGHT'	=> ($column !== end($columns)) ? $this->get_arrange_link('right', $module_id) : '',
+		];
+	}
+
+	/**
+	* Get the template variables with the actions of a module on desktops
+	*
+	* @param array $row Database row of the module
+	*
+	* @return array Template variables
+	*/
+	protected function get_desktop_actions($row)
+	{
+		$module = $this->c_class;
+
+		// find out of we can move modules to the left or right
+		if (($module->get_allowed_columns() & $this->portal_columns->string_to_constant($this->portal_columns->number_to_string($row['module_column'] + 1))) || ($module->get_allowed_columns() & $this->portal_columns->string_to_constant($this->portal_columns->number_to_string($row['module_column'] + 2)) && $row['module_column'] != 2))
+		{
+			/**
+			* check if we can actually move
+			* this only applies to modules in the center column as the side modules
+			* will automatically skip the center column when moving if they need to
+			*/
+			if ($row['module_classname'] != '\board3\portal\modules\custom')
+			{
+				$column_string = $this->portal_columns->number_to_string($row['module_column'] + 1); // move 1 right
+
+				if ($column_string == 'right' && !$this->modules_constraints->can_move_module(['left', 'right'], $row['module_classname']))
+				{
+					$move_right = false;
+				}
+				else
+				{
+					$move_right = true;
+				}
+			}
+			else
+			{
+				$move_right = true;
+			}
+		}
+		else
+		{
+			$move_right = false;
+		}
+
+		if (($module->get_allowed_columns() & $this->portal_columns->string_to_constant($this->portal_columns->number_to_string($row['module_column'] - 1))) || ($module->get_allowed_columns() & $this->portal_columns->string_to_constant($this->portal_columns->number_to_string($row['module_column'] - 2)) && $row['module_column'] != 2))
+		{
+			/**
+			* check if we can actually move
+			* this only applies to modules in the center column as the side modules
+			* will automatically skip the center column when moving if they need to
+			*/
+			if ($row['module_classname'] != '\board3\portal\modules\custom')
+			{
+				$column_string = $this->portal_columns->number_to_string($row['module_column'] - 1); // move 1 left
+
+				if ($column_string == 'left' && !$this->modules_constraints->can_move_module(['left', 'right'], $row['module_classname']))
+				{
+					$move_left = false;
+				}
+				else
+				{
+					$move_left = true;
+				}
+			}
+			else
+			{
+				$move_left = true;
+			}
+		}
+		else
+		{
+			$move_left = false;
+		}
+
+		return [
+			'COLUMNS'		=> implode(',', $this->get_possible_columns($row)),
+			'U_DELETE'		=> $this->modules_manager->get_module_link('modules', $row['module_id']) . '&amp;action=delete&amp;module_classname=' . $row['module_classname'],
+			'U_MOVE_UP'		=> $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_up',
+			'U_MOVE_DOWN'	=> $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_down',
+			'U_MOVE_RIGHT'	=> ($move_right) ? $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_right' : '',
+			'U_MOVE_LEFT'	=> ($move_left) ? $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_left' : '',
+		];
 	}
 }

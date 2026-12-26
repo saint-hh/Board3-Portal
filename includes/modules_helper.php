@@ -13,6 +13,15 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class modules_helper
 {
+	/** @var int Topics with more pages do not show all of them */
+	const MAX_TOPIC_PAGES = 5;
+
+	/** @var string Icon of the portal if there is no other one in the settings */
+	const PORTAL_ICON = 'fa-th-large';
+
+	/** @var string Icon of the portal before version 3.3 */
+	const PORTAL_ICON_CLASSIC = 'fa-university';
+
 	/**
 	* Auth object
 	* @var \phpbb\auth\auth
@@ -281,6 +290,208 @@ class modules_helper
 		}
 
 		return empty($forum_ids) ? false : $this->db->sql_in_set($column, array_map('intval', $forum_ids));
+	}
+
+	/**
+	* Check the name of a Font Awesome icon
+	*
+	* @param string $icon Name of the icon, e.g. fa-search
+	*
+	* @return string Name of the icon, empty if it is not valid
+	*/
+	public static function validate_icon($icon)
+	{
+		$icon = strtolower(trim($icon));
+		$icon = preg_replace('#^(?:fa )?(?:fa-)?(?=[a-z0-9])#', 'fa-', $icon);
+
+		return preg_match('#^fa-[a-z0-9]+(?:-[a-z0-9]+)*$#', $icon) ? $icon : '';
+	}
+
+	/**
+	* Get the icon of the portal in the navigation, the menu and the bar for phones
+	*
+	* @param \phpbb\config\config $config phpBB config
+	*
+	* @return string CSS class of the icon
+	*/
+	public static function get_portal_icon($config)
+	{
+		return self::validate_icon((string) $config['board3_portal_icon']) ?: self::PORTAL_ICON;
+	}
+
+	/**
+	* Display on which devices the columns are shown on all pages
+	*
+	* @param int	$value	Current value
+	* @param string	$key	Key of the setting
+	*
+	* @return string HTML code of the radio buttons
+	*/
+	public function display_all_pages($value, $key)
+	{
+		return h_radio($key, [1 => 'YES', 2 => 'PORTAL_SHOW_ALL_MOBILE', 0 => 'NO'], $value, $key);
+	}
+
+	/**
+	* Store on which devices the columns are shown on all pages
+	*
+	* @param string $key Key of the setting
+	*/
+	public function store_all_pages($key)
+	{
+		$this->config->set($key, max(0, min(2, $this->request->variable($key, 0))));
+	}
+
+	/**
+	* Display the selection of the icon of the portal
+	*
+	* @param string $value	Current value
+	* @param string $key	Key of the setting
+	*
+	* @return string HTML code
+	*/
+	public function display_portal_icon($value, $key)
+	{
+		$selected = self::get_portal_icon($this->config);
+		$presets = [
+			self::PORTAL_ICON			=> 'PORTAL_ICON_MODERN',
+			self::PORTAL_ICON_CLASSIC	=> 'PORTAL_ICON_CLASSIC',
+		];
+		$is_custom = !isset($presets[$selected]);
+		$html = '';
+
+		foreach ($presets as $icon => $lang_key)
+		{
+			$html .= '<label><input type="radio" class="radio" name="' . $key . '" value="' . $icon . '"' . (($icon === $selected) ? ' id="' . $key . '" checked' : '') . '> <i class="icon ' . $icon . ' fa-fw" aria-hidden="true"></i> ' . $this->user->lang($lang_key) . '</label> ';
+		}
+
+		return $html . '<label><input type="radio" class="radio" name="' . $key . '" value="custom"' . ($is_custom ? ' id="' . $key . '" checked' : '') . '> <i class="icon ' . ($is_custom ? $selected : 'fa-pencil') . ' fa-fw" aria-hidden="true"></i> ' . $this->user->lang('PORTAL_ICON_CUSTOM') . '</label>' .
+			'<br><input type="text" name="' . $key . '_custom" value="' . ($is_custom ? $selected : '') . '" maxlength="60" size="30" placeholder="fa-home" aria-label="' . $this->user->lang('PORTAL_ICON_CUSTOM') . '" data-portal-icon="' . $key . '">';
+	}
+
+	/**
+	* Store the icon of the portal
+	*
+	* @param string $key Key of the setting
+	*/
+	public function store_portal_icon($key)
+	{
+		$icon = $this->request->variable($key, self::PORTAL_ICON);
+		$icon = self::validate_icon(($icon === 'custom') ? $this->request->variable($key . '_custom', '') : $icon);
+
+		if ($icon === '')
+		{
+			trigger_error($this->user->lang('PORTAL_ICON_INVALID') . adm_back_link($this->user->page['page']), E_USER_WARNING);
+		}
+
+		$this->config->set($key, $icon);
+	}
+
+	/**
+	* Get the columns that are needed by get_topic_vars()
+	*
+	* @return string SQL columns, the topics table is t and the forums table is f
+	*/
+	public function get_topic_columns()
+	{
+		return 't.topic_id, t.forum_id, t.topic_title, t.topic_type, t.topic_status, t.topic_views, t.topic_posts_approved, t.topic_time, t.topic_last_post_time, t.poll_start,
+			t.topic_poster, t.topic_first_poster_name, t.topic_first_poster_colour, f.forum_name';
+	}
+
+	/**
+	* Get the template variables of topics, all lists of topics have the same look
+	*
+	* @param array $rows	Database rows of the topics
+	* @param int	$length	Maximum length of the titles, 0 for unlimited
+	*
+	* @return array Template variables with the same keys as the rows
+	*/
+	public function get_topic_vars($rows, $length)
+	{
+		if (empty($rows))
+		{
+			return [];
+		}
+
+		$topic_ids = array_unique(array_map('intval', array_column($rows, 'topic_id')));
+		$unread = ($this->user->data['is_bot']) ? [] : get_unread_topics(false, 'AND ' . $this->db->sql_in_set('t.topic_id', $topic_ids), '', count($topic_ids));
+
+		return array_map(function ($row) use ($length, $unread) {
+			$replies = max(0, $row['topic_posts_approved'] - 1);
+			$is_unread = isset($unread[$row['topic_id']]);
+			$folder = $folder_alt = $topic_type = '';
+			topic_status($row, $replies, $is_unread, $folder, $folder_alt, $topic_type);
+
+			return [
+				'AUTHOR'		=> get_username_string('full', $row['topic_poster'], $row['topic_first_poster_name'], $row['topic_first_poster_colour']),
+				'FORUM_NAME'	=> $row['forum_name'],
+				'FULL_TITLE'	=> censor_text($row['topic_title']),
+				'PAGES'			=> $this->get_topic_pages((int) $row['topic_posts_approved']),
+				'REPLIES'		=> $this->format_number($replies),
+				'REPLIES_LABEL'	=> $this->user->lang('PORTAL_REPLIES_LABEL', $replies),
+				'TIME'			=> $this->user->format_date($row['topic_time']),
+				'TITLE'			=> character_limit($row['topic_title'], (int) $length),
+				'TOPIC_FOLDER'	=> $folder,
+				'FOLDER_ALT'	=> $this->user->lang($folder_alt),
+				'VIEWS'			=> $this->format_number($row['topic_views']),
+				'VIEWS_LABEL'	=> $this->user->lang('PORTAL_VIEWS_LABEL', (int) $row['topic_views']),
+				'S_UNREAD'		=> $is_unread,
+			];
+		}, $rows);
+	}
+
+	/**
+	* Get the pages of a topic, e.g. 1 2 3 ... 12
+	*
+	* @param int $posts Number of posts
+	*
+	* @return array Number and first post of each page, the number 0 stands for pages that are left out.
+	*			Empty if there is only one page
+	*/
+	protected function get_topic_pages($posts)
+	{
+		$per_page = max(1, (int) $this->config['posts_per_page']);
+		$last_page = (int) ceil($posts / $per_page);
+
+		if ($last_page < 2)
+		{
+			return [];
+		}
+
+		$pages = ($last_page <= self::MAX_TOPIC_PAGES) ? range(1, $last_page) : [1, 2, 3, 0, $last_page];
+
+		return array_map(function ($page) use ($per_page) {
+			return [
+				'NUMBER'	=> $page,
+				'START'		=> max(0, $page - 1) * $per_page,
+			];
+		}, $pages);
+	}
+
+	/**
+	* Format a number, e.g. 12.345 in German
+	*
+	* @param int $number Number
+	*
+	* @return string Number with separators
+	*/
+	protected function format_number($number)
+	{
+		return self::get_number($this->user, $number);
+	}
+
+	/**
+	* Format a number in the language of the user
+	*
+	* @param \phpbb\user	$user		phpBB user
+	* @param float			$number		Number
+	* @param int			$decimals	Number of decimals
+	*
+	* @return string Number with separators
+	*/
+	public static function get_number($user, $number, $decimals = 0)
+	{
+		return number_format((float) $number, $decimals, $user->lang('PORTAL_DECIMAL_SEPARATOR'), $user->lang('PORTAL_THOUSANDS_SEPARATOR'));
 	}
 
 	/**

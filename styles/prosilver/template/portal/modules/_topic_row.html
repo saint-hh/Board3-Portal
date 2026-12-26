@@ -1,0 +1,28 @@
+{# Look of all lists of topics, the icons are the ones of the style. The figure is what the list is about: replies, views or nothing #}
+<li class="row {{ row_class }}">
+	<dl class="row-item {{ topic.TOPIC_FOLDER }}">
+		<dt title="{{ topic.FOLDER_ALT }}">
+			<div class="list-inner">
+				<a href="{{ topic.U_TOPIC_NEW ?: topic.U_TOPIC }}" class="topictitle" title="{{ topic.FULL_TITLE }}">{{ topic.TITLE }}</a>
+				{% if topic.PAGES %}
+					<div class="pagination">
+						<span><i class="icon fa-clone fa-fw" aria-hidden="true"></i></span>
+						<ul>
+							{% for page in topic.PAGES %}
+								{% if page.NUMBER %}
+									<li><a class="button" href="{{ topic.U_TOPIC }}{% if page.START %}&amp;start={{ page.START }}{% endif %}">{{ page.NUMBER }}</a></li>
+								{% else %}
+									<li class="ellipsis"><span>{{ lang('ELLIPSIS') }}</span></li>
+								{% endif %}
+							{% endfor %}
+						</ul>
+					</div>
+				{% endif %}
+				<span class="portal-topic-details">{{ topic.AUTHOR }} &raquo; {{ topic.TIME }}<span class="portal-topic-forum"> &bull; {{ topic.FORUM_NAME }}</span></span>
+			</div>
+		</dt>
+		{% if figure %}
+			<dd class="portal-topic-figure"><strong>{{ topic[figure] }}</strong> <span>{{ topic[figure ~ '_LABEL'] }}</span></dd>
+		{% endif %}
+	</dl>
+</li>

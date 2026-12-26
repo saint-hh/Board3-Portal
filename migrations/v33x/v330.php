@@ -62,6 +62,7 @@ class v330 extends migration
 			['config.add', ['board3_login_redirect', 0]],
 			['config.add', ['board3_show_time', 0]],
 			['config.add', ['board3_user_hide', 0]],
+			['config.add', ['board3_portal_icon', 'fa-th-large']],
 
 			// Phones and tablets
 			['config.add', ['board3_app', 1]],
@@ -75,7 +76,7 @@ class v330 extends migration
 			['custom', [[$this, 'add_module_settings']]],
 			['custom', [[$this, 'update_icons']]],
 			['custom', [[$this, 'remove_beta_migrations']]],
-			['config.update', ['board3_portal_version', '3.3.0-b12']],
+			['config.update', ['board3_portal_version', '3.3.0-b13']],
 		];
 	}
 

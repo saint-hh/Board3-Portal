@@ -64,6 +64,7 @@ services:
             - '%core.root_path%'
             - '.%core.php_ext%'
             - '@dispatcher'
+            - '@board3.portal.modules.arrangement'
 
     board3.portal.module_collection:
         class: phpbb\di\service_collection
@@ -151,6 +152,13 @@ services:
         class: board3\portal\portal\modules\database_handler
         arguments:
             - '@dbal.conn'
+
+    board3.portal.modules.arrangement:
+        class: board3\portal\portal\modules\arrangement
+        arguments:
+            - '@cache'
+            - '@dbal.conn'
+            - '@board3.portal.columns'
 
     board3.portal.modules.constraints_handler:
         class: board3\portal\portal\modules\constraints_handler

@@ -9,7 +9,7 @@ function updateModuleMoveIcons() {
 
 	$('table.portal-modules-overview').each(function() {
 
-		var $rows = $(this).find('a[data-ajax="b3p_delete_module"]').closest('tr');
+		var $rows = $(this).find('.portal-module-row').closest('tr');
 
 		$rows.each(function(index) {
 
@@ -24,6 +24,18 @@ function updateModuleMoveIcons() {
 		});
 	});
 }
+
+
+/**
+ * Show the number of modules next to the titles of the columns.
+ */
+function updateModuleCount() {
+	$('.portal-modules-column').each(function() {
+		$(this).find('.portal-column-count').text($(this).find('.portal-module-row').length);
+	});
+}
+
+updateModuleCount();
 
 
 /**
@@ -93,6 +105,12 @@ function moveModule($row, direction) {
 		return;
 	}
 
+	// The first change for phones and tablets also changes the text above
+	if ($row.closest('form').attr('data-reload')) {
+		window.location.reload();
+		return;
+	}
+
 	if (direction === 'up') {
 		$row.insertBefore($otherRow);
 	} else {
@@ -133,6 +151,16 @@ phpbb.addAjaxCallback('row_up', function(res) {
 			updateRowClasses($row, $otherRow);
 			updateModuleMoveIcons();
 		}
+	}
+});
+
+/**
+ * Show the overview with the changes.
+ */
+phpbb.addAjaxCallback('b3p_reload', function(res) {
+
+	if (res && res.success) {
+		window.location.reload();
 	}
 });
 
@@ -189,9 +217,10 @@ phpbb.addAjaxCallback('b3p_delete_module', function(res) {
 		$nextRow = $deletedRow.next();
 
 	$deletedRow.remove();
+	updateModuleCount();
 
 	// Show message if no modules remain
-	if (!$table.find('a[data-ajax="b3p_delete_module"]').length) {
+	if (!$table.find('.portal-module-row').length) {
 
 		$table.append(
 			$('<tr>', { class: 'module-overview-empty' }).append(
@@ -216,6 +245,12 @@ phpbb.addAjaxCallback('b3p_delete_module', function(res) {
 	}
 
 	updateModuleMoveIcons();
+});
+
+// Modules can be dragged to another position as well
+$('.portal-modules-overview').on('portal-moved', function() {
+	updateModuleMoveIcons();
+	updateModuleCount();
 });
 
 })(jQuery);

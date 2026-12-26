@@ -1,0 +1,12 @@
+{{ definition.LR_BLOCK_H_L }}
+	{% if definition.S_BLOCK_ICON %}
+		{% if definition.FA_ENABLED %}
+			<i class="icon b3p-icon fa {{ definition.FA_ICON }}" style="font-size: {{ definition.FA_SIZE }}px;" aria-hidden="true"></i>
+		{% else %}
+			<img src="{{ definition.IMAGE_SRC }}" width="{{ definition.IMAGE_WIDTH }}" height="{{ definition.IMAGE_HEIGHT }}" alt="">
+		{% endif %}
+	{% endif %}
+{{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
+
+{% include '@board3_portal/portal/modules/_quick_access.html' %}
+{{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

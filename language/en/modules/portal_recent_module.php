@@ -52,4 +52,7 @@ $lang = array_merge($lang, [
 	// Version 3.3
 	'PORTAL_RECENT_ICONS'					=> 'Only topics with these topic icons',
 	'PORTAL_RECENT_ICONS_EXP'				=> 'Do not select anything to show all topics.<br>Select/deselect multiple icons by holding <samp>CTRL</samp> and clicking.',
+	'PORTAL_TAB_ANNOUNCEMENTS'	=> 'Announcements',
+	'PORTAL_TAB_HOT'			=> 'Popular',
+	'PORTAL_TAB_TOPICS'			=> 'Topics',
 ]);

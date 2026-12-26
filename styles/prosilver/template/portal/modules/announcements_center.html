@@ -40,7 +40,7 @@
 				</dl>
 				{% endif %}
 				<div class="portal-post-footer">
-					<span>{{ lang('TOPIC_VIEWS') }}{{ lang('COLON') }} {{ center_row.TOPIC_VIEWS }} &nbsp;&bull;&nbsp; <a href="{{ center_row.U_VIEW_COMMENTS }}" title="{{ lang('VIEW_COMMENTS') }}">{{ lang('COMMENTS') }}{{ lang('COLON') }} {{ center_row.REPLIES }}</a> &nbsp;&bull;&nbsp; <a href="{{ center_row.U_POST_COMMENT }}" data-portal-reply="{{ center_row.TITLE|striptags|e('html_attr') }}">{{ lang('POST_REPLY') }}</a></span>
+					<span>{{ lang('TOPIC_VIEWS') }}{{ lang('COLON') }} {{ center_row.TOPIC_VIEWS }} &nbsp;&bull;&nbsp; <a href="{{ center_row.U_VIEW_COMMENTS }}" title="{{ lang('VIEW_COMMENTS') }}">{{ lang('COMMENTS') }}{{ lang('COLON') }} {{ center_row.REPLIES }}</a> &nbsp;&bull;&nbsp; <a href="{{ center_row.U_POST_COMMENT }}" data-portal-reply="{{ center_row.TITLE|striptags|replace({'"': '&quot;'}) }}">{{ lang('POST_REPLY') }}</a></span>
 					{% if center_row.L_READ_FULL %}<span class="portal-read-all-link" data-back="{{ lang('BACK') }}"><a href="{{ center_row.U_READ_FULL }}">{{ center_row.L_READ_FULL }}</a></span>{% endif %}
 				</div>
 				<div class="back2top">

@@ -9,6 +9,8 @@
 
 namespace board3\portal\modules;
 
+use board3\portal\includes\modules_helper;
+
 /**
 * @package module_base
 */
@@ -133,7 +135,7 @@ class module_base implements module_interface
 	*/
 	protected function get_link_icon($link)
 	{
-		if (!empty($link['icon']) && $this->validate_icon($link['icon']) !== '')
+		if (!empty($link['icon']) && modules_helper::validate_icon($link['icon']) !== '')
 		{
 			return $link['icon'];
 		}
@@ -190,7 +192,7 @@ class module_base implements module_interface
 			'#^mcp\.#'									=> 'fa-gavel',
 			'#^adm/#'									=> 'fa-cogs',
 			'#^(?:app\.\w+/)?portal/new#'				=> 'fa-bolt',
-			'#^(?:app\.\w+/)?portal#'					=> 'fa-th-large',
+			'#^(?:app\.\w+/)?portal#'					=> isset($this->config) ? modules_helper::get_portal_icon($this->config) : modules_helper::PORTAL_ICON,
 			'#^(?:app\.\w+/)?feed#'						=> 'fa-rss',
 			'#gallery#'									=> 'fa-picture-o',
 			'#calendar#'								=> 'fa-calendar',
@@ -211,19 +213,20 @@ class module_base implements module_interface
 	}
 
 	/**
-	* Check the name of a Font Awesome icon
+	* Check whether a link opens a page and does not run a script
 	*
-	* @param string $icon Name of the icon, e.g. fa-search
+	* @param string $url URL of the link
 	*
-	* @return string Name of the icon, empty if it is not valid
+	* @return bool True if the link can be used, false if not
 	*/
-	protected function validate_icon($icon)
+	protected function is_valid_link($url)
 	{
-		$icon = strtolower(trim($icon));
-		$icon = preg_replace('#^(?:fa )?(?:fa-)?(?=[a-z0-9])#', 'fa-', $icon);
+		// Browsers ignore spaces and control characters in front of and inside of the scheme
+		$url = preg_replace('#[\x00-\x20]+#', '', html_entity_decode($url, ENT_QUOTES, 'UTF-8'));
 
-		return preg_match('#^fa-[a-z0-9]+(?:-[a-z0-9]+)*$#', $icon) ? $icon : '';
+		return $url !== '' && !preg_match('#^(?:javascript|vbscript|data):#i', $url);
 	}
+
 
 	/**
 	 * {@inheritdoc}

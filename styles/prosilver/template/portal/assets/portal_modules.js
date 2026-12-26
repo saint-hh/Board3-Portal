@@ -21,6 +21,7 @@ var STORAGE_KEY = 'board3_portal_collapsed',
 	// Swipes that start at the edge of the screen belong to the browser, it goes back to the last page
 	SCREEN_EDGE = 24,
 	// Panels start at the top again after 30 minutes
+	TAB_KEY = 'board3_portal_recent_tab',
 	POSITION_TIME = 1800000,
 	RESTORE_TIME = 3000,
 	MIN_SCROLLBAR = 30,
@@ -211,6 +212,7 @@ function updateModule(module, url, focus, formData, fallback) {
 		initCollapse(module);
 		each(module, '.portal-language-select', initLanguageSelect);
 		each(module, '.portal-carousel', initCarousel);
+		each(module, '.portal-recent', initTabs);
 		each(module, IMAGES, initImage);
 
 		// Do not lose the position of keyboard users
@@ -394,6 +396,8 @@ function initCarousel(carousel) {
 		interval = parseInt(carousel.getAttribute('data-interval'), 10) * 1000,
 		reducedMotion = hasReducedMotion(),
 		dots = document.createElement('div'),
+		width = track.clientWidth,
+		active = 0,
 		paused = false;
 
 	if (slides.length < 2) {
@@ -446,8 +450,24 @@ function initCarousel(carousel) {
 		});
 	}
 	carousel.appendChild(dots);
-	track.addEventListener('scroll', updateDots, {passive: true});
-	window.addEventListener('resize', updateDots);
+	track.addEventListener('scroll', function() {
+		// The browser also scrolls if the size changes, the image that has been visible is still the current one then
+		if (track.clientWidth === width) {
+			active = current() || 0;
+			updateDots();
+		}
+	}, {passive: true});
+	// The position is between two images if the size changes, e.g. after turning a tablet
+	window.addEventListener('resize', function() {
+		if (track.clientWidth && track.clientWidth !== width) {
+			width = track.clientWidth;
+			track.scrollTo({
+				left: (document.body.classList.contains('rtl') ? -1 : 1) * active * width,
+				behavior: 'instant'
+			});
+			updateDots();
+		}
+	});
 	updateDots();
 
 	['mouseenter', 'focusin', 'touchstart'].forEach(function(name) {
@@ -477,10 +497,14 @@ function initImage(image) {
 	var isSlide = !!image.closest('.portal-carousel');
 
 	/**
-	 * Images always fill the whole space, this enlarges small ones
+	 * Images always fill the whole space. This enlarges small ones, and only a part of images in portrait mode is visible,
+	 * e.g. of screenshots of phones.
 	 */
-	function isEnlarged() {
-		return Math.max(image.clientWidth / image.naturalWidth, image.clientHeight / image.naturalHeight) > MAX_ENLARGEMENT;
+	function isUnsuitable() {
+		var scale = Math.max(image.clientWidth / image.naturalWidth, image.clientHeight / image.naturalHeight),
+			isPortrait = image.naturalHeight > image.naturalWidth;
+
+		return scale > MAX_ENLARGEMENT || (isPortrait && image.clientHeight / (image.naturalHeight * scale) < 0.5);
 	}
 
 	function check() {
@@ -504,8 +528,8 @@ function initImage(image) {
 			// The module is collapsed or part of a closed column, check again as soon as it is visible
 			return;
 		} else if (isSlide) {
-			image.classList.toggle('portal-image-small', isEnlarged());
-			image.parentNode.style.setProperty('--portal-carousel-image', isEnlarged() ? 'url(' + JSON.stringify(image.currentSrc) + ')' : 'none');
+			image.classList.toggle('portal-image-small', isUnsuitable());
+			image.parentNode.style.setProperty('--portal-carousel-image', isUnsuitable() ? 'url(' + JSON.stringify(image.currentSrc) + ')' : 'none');
 		} else if (image.naturalWidth < image.clientWidth * 0.6) {
 			image.classList.add('portal-image-small');
 		}
@@ -531,6 +555,71 @@ function initLanguageSelect(form) {
 		}
 		window.location.href = url.href;
 	});
+}
+
+/**
+ * Lists that are next to each other on large screens are tabs if there is not enough space
+ *
+ * @param {Element} container Element with the lists
+ */
+function initTabs(container) {
+	// The new topics are the last list on large screens, but they are the most interesting one
+	var lists = Array.prototype.slice.call(container.querySelectorAll('[data-portal-tab]')).reverse(),
+		bar = document.createElement('div'),
+		buttons, selected;
+
+	if (lists.length < 2) {
+		return;
+	}
+
+	function select(index) {
+		lists.forEach(function(list, i) {
+			list.classList.toggle('portal-active', i === index);
+			buttons[i].setAttribute('aria-selected', String(i === index));
+			buttons[i].tabIndex = i === index ? 0 : -1;
+		});
+	}
+
+	bar.className = 'portal-recent-tabs';
+	bar.setAttribute('role', 'tablist');
+	buttons = lists.map(function(list) {
+		var button = document.createElement('button');
+
+		button.type = 'button';
+		button.setAttribute('role', 'tab');
+		button.textContent = list.getAttribute('data-portal-tab');
+		button.addEventListener('click', function() {
+			select(buttons.indexOf(button));
+			try {
+				window.localStorage.setItem(TAB_KEY, button.textContent);
+			} catch (e) {
+				// The first tab is shown on the next page again
+			}
+		});
+		button.addEventListener('keydown', function(event) {
+			var step = {ArrowLeft: -1, ArrowRight: 1}[event.key],
+				next = step && buttons[buttons.indexOf(button) + step * (document.body.classList.contains('rtl') ? -1 : 1)];
+
+			if (next) {
+				next.focus();
+				next.click();
+			}
+		});
+		return button;
+	});
+	buttons.forEach(function(button) {
+		bar.appendChild(button);
+	});
+	container.insertBefore(bar, container.firstChild);
+
+	try {
+		selected = window.localStorage.getItem(TAB_KEY);
+	} catch (e) {
+		selected = null;
+	}
+	select(Math.max(0, buttons.map(function(button) {
+		return button.textContent;
+	}).indexOf(selected)));
 }
 
 /**
@@ -1050,22 +1139,19 @@ function initPanels() {
 	 * Get the panel of a module at the current size of the window
 	 */
 	function getPanel(module, column) {
-		var isRight = module.classList.contains('portal-mobile-right');
-
-		if (module.classList.contains('portal-mobile-hidden')) {
-			return null;
-		}
-		if (isPortal) {
-			if (!matches(PHONE) || !(isRight || module.classList.contains('portal-mobile-left'))) {
-				return null;
-			}
-		} else if (!matches(column.id === 'portal-right' && portalBody.classList.contains('portal-has-left') ? SMALL_DESKTOP : TABLET)) {
-			return null;
-		} else if (!isRight && !module.classList.contains('portal-mobile-left')) {
-			// There is no other place for the module on the pages of the board
+		var list = module.classList,
 			isRight = column.id === 'portal-right';
+
+		if (!matches(TABLET)) {
+			// Only the right column is missing if there is not enough space for both of them next to the content of the board
+			return !isPortal && isRight && matches(SMALL_DESKTOP) && portalBody.classList.contains('portal-has-left') &&
+				!portalBody.classList.contains('portal-left-mobile') && !portalBody.classList.contains('portal-mobile-only') &&
+				!list.contains('portal-desktop-hidden') ? panels[1] : null;
 		}
-		return panels[isRight ? 1 : 0];
+		if (list.contains('portal-mobile-left')) {
+			return panels[0];
+		}
+		return list.contains('portal-mobile-right') ? panels[1] : null;
 	}
 
 	/**
@@ -1115,6 +1201,11 @@ function initPanels() {
 		var position = document.createComment('');
 		module.parentNode.insertBefore(position, module.nextSibling);
 		modules.push({module: module, column: module.parentNode, position: position});
+	});
+
+	// The order on phones and tablets might be another one
+	modules.sort(function(a, b) {
+		return (a.module.style.getPropertyValue('--portal-position') || 0) - (b.module.style.getPropertyValue('--portal-position') || 0);
 	});
 
 	panels = [createPanel('left', !rtl), createPanel('right', rtl)];
@@ -1176,6 +1267,7 @@ setColors();
 initPanels();
 each(document, '.portal-module', initCollapse);
 each(document, '.portal-carousel', initCarousel);
+each(document, '.portal-recent', initTabs);
 each(document, IMAGES, initImage);
 each(document, '.portal-language-select', initLanguageSelect);
 reopenPanel();

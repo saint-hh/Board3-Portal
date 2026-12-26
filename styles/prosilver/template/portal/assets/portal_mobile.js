@@ -282,9 +282,10 @@ function initSheets() {
 /* ---------- bar ---------- */
 
 function setCount(count) {
-	var badge = bar.querySelector('[data-portal-bar="feed"] .portal-count');
-	badge.hidden = !count;
-	badge.textContent = count > 99 ? '99+' : count;
+	each(document, '.portal-bar [data-portal-bar="feed"] .portal-count, [data-portal-unread]', function(badge) {
+		badge.hidden = !count;
+		badge.textContent = count > 99 ? '99+' : count;
+	});
 }
 
 /**
@@ -293,9 +294,12 @@ function setCount(count) {
 function loadCount(force) {
 	var url = root.getAttribute('data-count-url'),
 		key = 'board3_portal_count_' + root.getAttribute('data-user'),
-		cache = read('sessionStorage', key);
+		cache = read('sessionStorage', key),
+		// The tile shows it on all devices, but desktops might not have it
+		tile = document.querySelector('[data-portal-unread]'),
+		isTileUsed = tile && (tile.closest('.portal-quick').offsetParent || window.matchMedia('(max-width: 900px)').matches);
 
-	if (!bar || !url || !isPhone()) {
+	if (!url || (!isTileUsed && (!bar || !isPhone()))) {
 		return;
 	}
 	if (cache) {
@@ -1236,7 +1240,7 @@ function initEditor() {
 			openEditor(link);
 		}
 	});
-	each(root, '[data-portal-new]', function(button) {
+	each(document, '[data-portal-new]', function(button) {
 		button.addEventListener('click', function() {
 			openEditor(null);
 		});
@@ -1339,6 +1343,8 @@ setColors();
 initSheets();
 if (bar) {
 	initBar();
+} else if (root) {
+	loadCount();
 }
 initApp();
 if (feed) {

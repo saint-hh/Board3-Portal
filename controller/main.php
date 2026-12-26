@@ -11,6 +11,9 @@ namespace board3\portal\controller;
 
 class main
 {
+	/** @var int Value of the setting to show the portal on all pages on phones and tablets only */
+	const SHOW_ALL_MOBILE = 2;
+
 	/** @var \board3\portal\portal\columns */
 	protected $portal_columns;
 
@@ -175,6 +178,12 @@ class main
 			return;
 		}
 
+		// Nobody would see the columns
+		if (!empty($columns) && $this->config['board3_show_all_pages'] == self::SHOW_ALL_MOBILE && $this->controller_helper->is_desktop())
+		{
+			return;
+		}
+
 		$this->controller_helper->run_initial_tasks();
 
 		// Set portal active
@@ -225,15 +234,19 @@ class main
 			'bottom'	=> 0,
 		];
 
+		$desktop_columns = [];
+
 		/**
 		* start assigning block vars
 		*/
 		foreach ($this->portal_modules as $row)
 		{
-			if (!($module = $this->controller_helper->get_portal_module($row)))
+			if ($this->controller_helper->is_hidden($row) || !($module = $this->controller_helper->get_portal_module($row)))
 			{
 				continue;
 			}
+
+			$row = ($portal_all && $this->config['board3_mobile_menu']) ? $this->move_to_mobile_side($row) : $row;
 
 			// Load module language file
 			$this->controller_helper->load_module_language($module);
@@ -246,7 +259,9 @@ class main
 			}
 
 			// Modules without any output must not leave an empty column
-			++$this->module_count[$this->portal_columns->number_to_string($row['module_column'])];
+			$column = $this->portal_columns->number_to_string($row['module_column']);
+			++$this->module_count[$column];
+			$desktop_columns[$column] = !empty($desktop_columns[$column]) || !$this->controller_helper->is_mobile_only($row);
 
 			// Custom Blocks that have been defined in the ACP will return an array instead of just the name of the template file
 			$this->controller_helper->assign_module_vars($row, $template_module);
@@ -262,6 +277,15 @@ class main
 
 		// Assign specific vars
 		$this->assign_template_vars();
+
+		// There must not be an empty column on desktops if all of its modules are only shown on phones
+		$is_mobile_only = $portal_all && $this->config['board3_show_all_pages'] == self::SHOW_ALL_MOBILE;
+		$this->template->assign_vars([
+			'S_LEFT_COLUMN_MOBILE'	=> $is_mobile_only || empty($desktop_columns['left']),
+			'S_PORTAL_MOBILE_ONLY'	=> $is_mobile_only,
+			'S_PORTAL_MOBILE_ORDER'	=> $this->controller_helper->has_mobile_order(),
+			'S_RIGHT_COLUMN_MOBILE'	=> $is_mobile_only || empty($desktop_columns['right']),
+		]);
 
 		// Return if columns were specified. Columns are only specified if
 		// portal columns are displayed on pages other than the portal itself.
@@ -307,7 +331,9 @@ class main
 
 		if ($this->is_enabled_side_column($column))
 		{
-			$template_module = $module->get_template_side($row['module_id']);
+			// Modules of the center that are swiped in on small screens might not have a version for the side columns
+			$has_side = $module->get_allowed_columns() & $this->portal_columns->string_to_constant($column);
+			$template_module = $has_side ? $module->get_template_side($row['module_id']) : $module->get_template_center($row['module_id']);
 		}
 		else if (in_array($column, ['top', 'center', 'bottom']))
 		{
@@ -315,6 +341,35 @@ class main
 		}
 
 		return $template_module;
+	}
+
+	/**
+	 * Move modules of the center to the side they are swiped in from on phones and tablets, there is no other place for them
+	 * on the pages of the board
+	 *
+	 * @param array $row Database row of the module
+	 *
+	 * @return array Database row, changed if the module has to be moved
+	 */
+	protected function move_to_mobile_side($row)
+	{
+		$side = $this->controller_helper->get_mobile_side($row);
+
+		if ($side === '' || $this->display_module_allowed($this->portal_columns->string_to_constant($this->portal_columns->number_to_string($row['module_column'])))
+			|| !$this->display_module_allowed($this->portal_columns->string_to_constant($side)) || $this->controller_helper->is_desktop())
+		{
+			return $row;
+		}
+
+		$row['module_column'] = $this->portal_columns->string_to_number($side);
+
+		// Desktops do not have it on these pages
+		if (!$this->controller_helper->is_mobile_only($row))
+		{
+			$row['module_mobile'] += \board3\portal\controller\helper::MOBILE_ONLY;
+		}
+
+		return $row;
 	}
 
 	/**

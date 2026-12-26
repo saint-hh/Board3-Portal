@@ -9,6 +9,7 @@
 
 namespace board3\portal\event;
 
+use board3\portal\includes\modules_helper;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class listener implements EventSubscriberInterface
@@ -279,7 +280,8 @@ class listener implements EventSubscriberInterface
 		}
 
 		$this->template->assign_vars([
-			'U_PORTAL'	=> $portal_link,
+			'PORTAL_ICON'	=> modules_helper::get_portal_icon($this->config),
+			'U_PORTAL'		=> $portal_link,
 		]);
 		$this->add_mobile_functions();
 	}

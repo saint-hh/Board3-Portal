@@ -10,40 +10,41 @@
 	{% endif %}
 	{{ definition.TITLE }}{{ definition.C_BLOCK_H_R }}
 
-	<div class="panel bg1 portal-no-margin">
-		<div class="inner">
-			<div class="portal-recent">
-				{% if portal_recent.S_ANNOUNCEMENTS %}
-					<div class="portal-recent-column">
-						<strong>{{ lang('PORTAL_RECENT_ANN') }}</strong>
-						<ul>
-							{% for latest_announcements in loops.latest_announcements %}{% if latest_announcements.MODULE_ID eq definition.MODULE_ID %}
-								<li><a href="{{ latest_announcements.U_VIEW_TOPIC }}" title="{{ latest_announcements.FULL_TITLE }}"><i class="icon fa-bullhorn fa-fw" aria-hidden="true"></i><span>{{ latest_announcements.TITLE }}</span></a></li>
-							{% endif %}{% endfor %}
-						</ul>
-					</div>
-				{% endif %}
-				{% if portal_recent.S_HOT_TOPICS %}
-					<div class="portal-recent-column">
-						<strong>{{ lang('PORTAL_RECENT_HOT_TOPIC') }}</strong>
-						<ul>
-							{% for latest_hot_topics in loops.latest_hot_topics %}{% if latest_hot_topics.MODULE_ID eq definition.MODULE_ID %}
-								<li><a href="{{ latest_hot_topics.U_VIEW_TOPIC }}" title="{{ latest_hot_topics.FULL_TITLE }}"><i class="icon fa-fire fa-fw" aria-hidden="true"></i><span>{{ latest_hot_topics.TITLE }}</span></a></li>
-							{% endif %}{% endfor %}
-						</ul>
-					</div>
-				{% endif %}
-				{% if portal_recent.S_TOPICS %}
-					<div class="portal-recent-column">
-						<strong>{{ lang('PORTAL_RECENT_TOPIC') }}</strong>
-						<ul>
-							{% for latest_topics in loops.latest_topics %}{% if latest_topics.MODULE_ID eq definition.MODULE_ID %}
-								<li><a href="{{ latest_topics.U_VIEW_TOPIC }}" title="{{ latest_topics.FULL_TITLE }}"><i class="icon fa-comment-o fa-fw" aria-hidden="true"></i><span>{{ latest_topics.TITLE }}</span></a></li>
-							{% endif %}{% endfor %}
-						</ul>
-					</div>
-				{% endif %}
-			</div>
+	<div class="panel bg1 portal-no-margin portal-topic-panel">
+		<div class="portal-recent">
+			{% if portal_recent.S_ANNOUNCEMENTS %}
+				<section class="portal-recent-column" data-portal-tab="{{ lang('PORTAL_TAB_ANNOUNCEMENTS') }}">
+					<strong class="portal-recent-title">{{ lang('PORTAL_RECENT_ANN') }}</strong>
+					<ul class="topiclist topics portal-topic-list">
+						{% set counter = 0 %}
+						{% for topic in loops.latest_announcements %}{% if topic.MODULE_ID eq definition.MODULE_ID %}{% set counter = counter + 1 %}
+							{% include '@board3_portal/portal/modules/_topic_row.html' with {'topic': topic, 'row_class': counter is odd ? 'bg1' : 'bg2'} %}
+						{% endif %}{% endfor %}
+					</ul>
+				</section>
+			{% endif %}
+			{% if portal_recent.S_HOT_TOPICS %}
+				<section class="portal-recent-column" data-portal-tab="{{ lang('PORTAL_TAB_HOT') }}">
+					<strong class="portal-recent-title">{{ lang('PORTAL_RECENT_HOT_TOPIC') }}</strong>
+					<ul class="topiclist topics portal-topic-list">
+						{% set counter = 0 %}
+						{% for topic in loops.latest_hot_topics %}{% if topic.MODULE_ID eq definition.MODULE_ID %}{% set counter = counter + 1 %}
+							{% include '@board3_portal/portal/modules/_topic_row.html' with {'topic': topic, 'figure': 'REPLIES', 'row_class': counter is odd ? 'bg1' : 'bg2'} %}
+						{% endif %}{% endfor %}
+					</ul>
+				</section>
+			{% endif %}
+			{% if portal_recent.S_TOPICS %}
+				<section class="portal-recent-column" data-portal-tab="{{ lang('PORTAL_TAB_TOPICS') }}">
+					<strong class="portal-recent-title">{{ lang('PORTAL_RECENT_TOPIC') }}</strong>
+					<ul class="topiclist topics portal-topic-list">
+						{% set counter = 0 %}
+						{% for topic in loops.latest_topics %}{% if topic.MODULE_ID eq definition.MODULE_ID %}{% set counter = counter + 1 %}
+							{% include '@board3_portal/portal/modules/_topic_row.html' with {'topic': topic, 'row_class': counter is odd ? 'bg1' : 'bg2'} %}
+						{% endif %}{% endfor %}
+					</ul>
+				</section>
+			{% endif %}
 		</div>
 	</div>
 	{{ definition.C_BLOCK_F_L }}{{ definition.C_BLOCK_F_R }}

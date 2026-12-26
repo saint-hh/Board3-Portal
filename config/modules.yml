@@ -391,3 +391,31 @@ services:
             - '%core.php_ext%'
         tags:
             - { name: board3.portal.module }
+
+    board3.portal.module.my_topics:
+        class: board3\portal\modules\my_topics
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@board3.portal.modules_helper'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: board3.portal.module }
+
+    board3.portal.module.quick_access:
+        class: board3\portal\modules\quick_access
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: board3.portal.module }

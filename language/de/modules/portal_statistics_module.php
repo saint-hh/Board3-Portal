@@ -48,4 +48,17 @@ $lang = array_merge($lang, [
 	'POSTS_PER_USER_ZERO'		=> 'Beiträge pro Benutzer: <strong>0</strong>',
 	'POSTS_PER_TOPIC_OTHER'		=> 'Beiträge pro Thema: <strong>%d</strong>',
 	'POSTS_PER_TOPIC_ZERO'		=> 'Beiträge pro Thema: <strong>0</strong>',
+
+	// Version 3.3
+	'PORTAL_STATS_POSTS'		=> 'Beiträge',
+	'PORTAL_STATS_TOPICS'		=> 'Themen',
+	'PORTAL_STATS_USERS'		=> 'Mitglieder',
+	'PORTAL_STATS_ANNOUNCEMENTS'	=> 'Bekanntmachungen',
+	'PORTAL_STATS_STICKIES'		=> 'Wichtig',
+	'PORTAL_STATS_ATTACHMENTS'	=> 'Dateianhänge',
+	'PORTAL_STATS_AVERAGE'		=> 'Im Schnitt',
+	'PORTAL_STATS_PER_DAY'		=> 'pro Tag',
+	'PORTAL_STATS_PER_USER'		=> 'pro Mitglied',
+	'PORTAL_STATS_PER_TOPIC'	=> 'pro Thema',
+	'PORTAL_STATS_NEWEST_USER'	=> 'Neuestes Mitglied',
 ]);

@@ -272,13 +272,13 @@ class calendar extends module_base
 			}
 		}
 
-		// fill table with empty strings
-		while ($mini_cal_count <= self::DAYS_PER_WEEK)
+		// Fill the last week with empty strings, it is already complete if the next day is the first one of a week
+		while ($mini_cal_count != $this->mini_cal_fdow)
 		{
 			$this->template->assign_block_vars('minical.mini_cal_row.mini_cal_days', [
 				'MINI_CAL_DAY'		=> ' ']
 			);
-			$mini_cal_count++;
+			$mini_cal_count = ($mini_cal_count == self::DAYS_PER_WEEK) ? 0 : $mini_cal_count + 1;
 		}
 
 		/*
@@ -393,6 +393,23 @@ class calendar extends module_base
 	}
 
 	/**
+	* Get the last second of an event. An event that ends at midnight does not take place on the next day.
+	*
+	* @param array $event Event data
+	*
+	* @return int Timestamp, 0 if the event does not have an end
+	*/
+	protected function get_last_second($event)
+	{
+		if ($event['all_day'] || !$event['end_time'])
+		{
+			return 0;
+		}
+
+		return max((int) $event['start_time'], (int) $event['end_time'] - 1);
+	}
+
+	/**
 	* Get the days of a month that have events
 	*
 	* @param array	$events	Events
@@ -414,7 +431,7 @@ class calendar extends module_base
 
 			$first = $year * 10000 + $month * 100;
 			$start = (int) $this->user->format_date($event['start_time'], 'Ymd', true);
-			$end = (!$event['all_day'] && $event['end_time']) ? (int) $this->user->format_date($event['end_time'], 'Ymd', true) : $start;
+			$end = $this->get_last_second($event) ? (int) $this->user->format_date($this->get_last_second($event), 'Ymd', true) : $start;
 
 			for ($day = max(1, $start - $first); $day <= min($this->daysMonth, $end - $first); $day++)
 			{
@@ -436,7 +453,7 @@ class calendar extends module_base
 	{
 		$start = $event['start_time'];
 		$end = (!$event['all_day'] && $event['end_time']) ? $event['end_time'] : 0;
-		$same_day = $end && $this->user->format_date($start, 'Ymd', true) === $this->user->format_date($end, 'Ymd', true);
+		$same_day = $end && $this->user->format_date($start, 'Ymd', true) === $this->user->format_date($this->get_last_second($event), 'Ymd', true);
 
 		// Use the time of the date format of the user
 		$time_format = preg_match('/[gGhH]\W?i(?:\W?s)?(?:\s?[aA])?/', $this->user->date_format, $match) ? $match[0] : 'H:i';
@@ -466,6 +483,7 @@ class calendar extends module_base
 	*/
 	protected function is_event_in_month($event, $year, $month)
 	{
+		$event['end_time'] = $this->get_last_second($event);
 		$selected = $year * 100 + $month;
 		$start = (int) $this->user->format_date($event['start_time'], 'Ym', true);
 		$end = (!$event['all_day'] && $event['end_time']) ? (int) $this->user->format_date($event['end_time'], 'Ym', true) : $start;

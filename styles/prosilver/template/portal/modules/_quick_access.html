@@ -1,0 +1,39 @@
+{# Links of the messages, notifications and the new topic are only known by the template #}
+{% for portal_quick_access in loops.portal_quick_access %}
+{% if portal_quick_access.MODULE_ID eq definition.MODULE_ID %}
+<ul class="portal-quick">
+	{% for tile in portal_quick_access.tile %}
+		{% set tile_url = tile.U_TILE %}
+		{% set tile_count = 0 %}
+		{% if tile.NAME == 'messages' and S_DISPLAY_PM %}
+			{% set tile_url = U_PRIVATEMSGS %}
+			{% set tile_count = PRIVATE_MESSAGE_COUNT %}
+		{% elseif tile.NAME == 'notifications' and S_NOTIFICATIONS_DISPLAY %}
+			{% set tile_url = U_VIEW_ALL_NOTIFICATIONS %}
+			{% set tile_count = NOTIFICATIONS_COUNT %}
+		{% endif %}
+		{% if tile_url %}
+			<li>
+				<a href="{{ tile_url }}">
+					<span class="portal-quick-icon"><i class="icon {{ tile.ICON }} fa-fw" aria-hidden="true"></i>
+					{%- if tile.NAME == 'unread' and S_REGISTERED_USER %}<strong class="portal-count" data-portal-unread hidden></strong>
+					{%- elseif tile_count %}<strong class="portal-count">{{ tile_count }}</strong>{% endif %}</span>
+					<span>{{ tile.TITLE }}</span>
+				</a>
+			</li>
+		{% elseif tile.NAME == 'post' and U_PORTAL_FORUMS and not S_IS_BOT %}
+			<li>
+				<button type="button" data-portal-new aria-haspopup="dialog">
+					<span class="portal-quick-icon"><i class="icon {{ tile.ICON }} fa-fw" aria-hidden="true"></i></span>
+					<span>{{ tile.TITLE }}</span>
+				</button>
+			</li>
+		{% endif %}
+	{% endfor %}
+	{% if not S_USER_LOGGED_IN and not S_IS_BOT %}
+		<li><a href="{{ U_LOGIN_LOGOUT }}"><span class="portal-quick-icon"><i class="icon fa-sign-in fa-fw" aria-hidden="true"></i></span><span>{{ lang('LOGIN') }}</span></a></li>
+		{% if S_REGISTER_ENABLED %}<li><a href="{{ U_REGISTER }}"><span class="portal-quick-icon"><i class="icon fa-user-plus fa-fw" aria-hidden="true"></i></span><span>{{ lang('REGISTER') }}</span></a></li>{% endif %}
+	{% endif %}
+</ul>
+{% endif %}
+{% endfor %}

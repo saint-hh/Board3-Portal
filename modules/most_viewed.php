@@ -128,7 +128,7 @@ class most_viewed extends module_base
 		$forum_sql = $this->modules_helper->get_forum_sql(
 			$this->config['board3_most_viewed_forum_' . $module_id],
 			(bool) $this->config['board3_most_viewed_exclude_' . $module_id],
-			'forum_id'
+			't.forum_id'
 		);
 
 		if ($forum_sql === false)
@@ -141,26 +141,32 @@ class most_viewed extends module_base
 		// Start at midnight, otherwise the query would never be cached
 		$start_time = ($days > 0) ? (int) (floor(time() / self::SECONDS_PER_DAY) - $days) * self::SECONDS_PER_DAY : 0;
 
-		$sql = 'SELECT topic_id, forum_id, topic_title, topic_views
-			FROM ' . TOPICS_TABLE . '
+		$sql = 'SELECT ' . $this->modules_helper->get_topic_columns() . '
+			FROM ' . TOPICS_TABLE . ' t, ' . FORUMS_TABLE . ' f
 			WHERE ' . $forum_sql . '
-				AND topic_visibility = ' . ITEM_APPROVED . '
-				AND topic_moved_id = 0
-				AND topic_views > 0
-				AND topic_time >= ' . (int) $start_time . '
-			ORDER BY topic_views DESC, topic_id DESC';
+				AND f.forum_id = t.forum_id
+				AND t.topic_visibility = ' . ITEM_APPROVED . '
+				AND t.topic_moved_id = 0
+				AND t.topic_views > 0
+				AND t.topic_time >= ' . (int) $start_time . '
+			ORDER BY t.topic_views DESC, t.topic_id DESC';
 		$result = $this->db->sql_query_limit($sql, max(1, (int) $this->config['board3_most_viewed_number_' . $module_id]), 0, self::CACHE_TIME);
-		while ($row = $this->db->sql_fetchrow($result))
+		$rows = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		if (!function_exists('topic_status'))
 		{
-			$full_title = censor_text($row['topic_title']);
-			$this->template->assign_block_vars('portal_most_viewed.topic', [
-				'U_TOPIC'		=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (int) $row['forum_id'] . '&amp;t=' . (int) $row['topic_id']),
-				'TITLE'			=> character_limit($row['topic_title'], (int) $this->config['board3_most_viewed_length_' . $module_id]),
-				'FULL_TITLE'	=> $full_title,
-				'VIEWS'			=> (int) $row['topic_views'],
+			include($this->phpbb_root_path . 'includes/functions_display.' . $this->php_ext);
+		}
+
+		$topic_vars = $this->modules_helper->get_topic_vars($rows, $this->config['board3_most_viewed_length_' . $module_id]);
+
+		foreach ($rows as $key => $row)
+		{
+			$this->template->assign_block_vars('portal_most_viewed.topic', $topic_vars[$key] + [
+				'U_TOPIC'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (int) $row['forum_id'] . '&amp;t=' . (int) $row['topic_id']),
 			]);
 		}
-		$this->db->sql_freeresult($result);
 
 		return $template_file;
 	}
@@ -190,7 +196,7 @@ class most_viewed extends module_base
 	{
 		$this->config->set('board3_most_viewed_number_' . $module_id, 5);
 		$this->config->set('board3_most_viewed_days_' . $module_id, 0);
-		$this->config->set('board3_most_viewed_length_' . $module_id, 40);
+		$this->config->set('board3_most_viewed_length_' . $module_id, 0);
 		$this->config->set('board3_most_viewed_forum_' . $module_id, '');
 		$this->config->set('board3_most_viewed_exclude_' . $module_id, 0);
 		return true;

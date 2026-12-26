@@ -8,7 +8,7 @@
 			</span>
 			<span class="portal-card-actions">
 				{% if topic.U_WATCH %}<button type="button" data-portal-watch="{{ topic.U_WATCH }}" aria-pressed="{% if topic.S_WATCHED %}true{% else %}false{% endif %}" aria-label="{{ lang('PORTAL_WATCH') }}" title="{{ lang('PORTAL_WATCH') }}"><i class="icon {% if topic.S_WATCHED %}fa-bell{% else %}fa-bell-o{% endif %} fa-fw" aria-hidden="true"></i></button>{% endif %}
-				<button type="button" data-portal-share="{{ topic.U_SHARE }}" data-title="{{ topic.TITLE|striptags|e('html_attr') }}" aria-label="{{ lang('PORTAL_SHARE') }}" title="{{ lang('PORTAL_SHARE') }}"><i class="icon fa-share-alt fa-fw" aria-hidden="true"></i></button>
+				<button type="button" data-portal-share="{{ topic.U_SHARE }}" data-title="{{ topic.TITLE|striptags|replace({'"': '&quot;'}) }}" aria-label="{{ lang('PORTAL_SHARE') }}" title="{{ lang('PORTAL_SHARE') }}"><i class="icon fa-share-alt fa-fw" aria-hidden="true"></i></button>
 			</span>
 		</header>
 		<a class="portal-card-body" href="{{ topic.U_TOPIC }}">
@@ -18,7 +18,7 @@
 		</a>
 		<footer class="portal-card-footer">
 			<a href="{{ topic.U_TOPIC }}" title="{{ lang('REPLIES') }}"><i class="icon fa-comment-o fa-fw" aria-hidden="true"></i><span class="portal-card-replies">{{ topic.REPLIES }}</span><span class="sr-only"> {{ lang('REPLIES') }}</span></a>
-			{% if topic.U_REPLY %}<a href="{{ topic.U_REPLY }}" data-portal-reply="{{ topic.TITLE|striptags|e('html_attr') }}"><i class="icon fa-reply fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_REPLY') }}</span></a>{% endif %}
+			{% if topic.U_REPLY %}<a href="{{ topic.U_REPLY }}" data-portal-reply="{{ topic.TITLE|striptags|replace({'"': '&quot;'}) }}"><i class="icon fa-reply fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_REPLY') }}</span></a>{% endif %}
 			{% if topic.U_MARK_READ %}<button type="button" class="portal-card-read" data-portal-read="{{ topic.U_MARK_READ }}"><i class="icon fa-check fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_FEED_READ') }}</span></button>{% endif %}
 		</footer>
 	</article>

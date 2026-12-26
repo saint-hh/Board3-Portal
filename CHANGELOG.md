@@ -2,6 +2,38 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour. The exceptions are the new layout and functions for phones and tablets as well as the look of icons, lists of users, the clock and the calendar.
 
+## 3.3.0-b13
+
+### Added
+- Portal on all pages: can be limited to phones and tablets (up to 900 pixels). The columns are swiped in everywhere there, the board does not change on desktops
+- ACP: the overview of the modules has two views, one for desktops and one for phones and tablets. Both have their own columns, order and visibility. Phones and tablets use the arrangement of desktops until something is moved there, and can return to it later. Modules that are added in the view for phones are hidden on desktops
+- ACP: modules can be dragged to another position or column
+- New module "Shortcuts": tiles with large icons and counters, e.g. for unread topics, messages, bookmarks and new topics. The tiles can be selected in the ACP
+- New module "My topics": topics the user has posted in or subscribed to, the ones with the latest posts first. The links lead to the first unread post
+- The icon of the portal in the navigation, the menu and the bar for phones can be selected in the ACP: the new one (default), the previous one or any other Font Awesome icon
+
+### Changed
+- ACP: the position on phones is not part of the settings of each module anymore, it is set in the overview of the modules. Settings of earlier betas are kept
+- Statistics: new design with tiles, icons, the averages in a small table and the avatar of the newest member. Averages have a decimal place, the number of users per day has been removed
+- Carousel: images in portrait mode are shown completely instead of being enlarged to the full width
+- Recent and most viewed topics: same look as the lists of topics of phpBB, with the icon of the topic, the title and one line with details. All of them show the author, the date and the forum. Popular topics highlight the number of replies, most viewed topics the number of views. Topics with several pages have links to them
+- Recent: the lists are tabs if there is not enough space to show them next to each other, e.g. on phones and tablets. The selected tab is remembered
+- Tablets: the side columns are swiped in from the left and right like on phones, they are not shown below the content anymore. This applies to windows with a width of up to 900 pixels, the classic layout is still available in the ACP. The display setting of the modules applies to tablets as well
+- ACP: the overview of the modules is optimised for phones. Each module takes a single line with buttons that are large enough for fingers, and the columns can be closed. The general settings and the settings of the modules have the same look, with large fields, buttons for yes and no, and the button to save always at the bottom of the screen. Nothing changes on desktops
+- Most viewed topics: the length of the titles is unlimited for new modules, titles that are too long for the line are cut off by the browser
+
+### Fixed
+- Carousel: the current image stays in place if the size of the window changes, e.g. after turning a tablet
+- Replies from the cards: special characters in the title of the topic are not escaped twice
+- Calendar: events that end at midnight do not mark the next day anymore
+- Calendar: no additional empty days on the right if the month ends on the last day of a week
+- Calendar: the names of the weekdays are bold, and the number of the current day is readable on all colors of the settings
+- Collapsed modules are transparent right away, without a hover effect. There is no frame around the button after clicking on it, it is still shown for the keyboard
+- Menu and links: icons and texts are on the same line
+- Menu and links: addresses that contain a script (e.g. `javascript:`) are rejected in the ACP
+- ACP: the arrows of the center and right columns point to the correct side with right-to-left languages
+- Lists of users: more space between the users, and the space between avatars and names is the same for all names
+
 ## 3.3.0-b12
 
 ### Changed

@@ -91,3 +91,479 @@ a:has(i.acp-icon):hover {
 	max-width: 116px;
 	min-height: 100px;
 }
+
+/* overview of the modules */
+.portal-view-switch {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0;
+	margin: 12px 0 8px;
+	row-gap: 8px;
+}
+
+.portal-view-switch a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 9px 18px;
+	border: 1px solid #327aa5;
+	color: #327aa5;
+	font-size: 13px;
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.portal-view-switch a:first-child {
+	border-start-start-radius: 5px;
+	border-end-start-radius: 5px;
+}
+
+.portal-view-switch a:nth-child(2) {
+	border-inline-start: 0;
+	border-start-end-radius: 5px;
+	border-end-end-radius: 5px;
+}
+
+.portal-view-switch a:hover {
+	background: #e3f0f7;
+}
+
+.portal-view-switch a.portal-active {
+	background: #327aa5;
+	color: #fff;
+}
+
+.portal-view-switch .portal-view-reset {
+	margin-inline-start: auto;
+	border-color: #999;
+	border-radius: 5px;
+	background: #fff;
+	color: #333;
+}
+
+.portal-view-switch .portal-view-reset:hover {
+	border-color: #bc2a4d;
+	background: #fff;
+	color: #bc2a4d;
+}
+
+.portal-view-switch .icon {
+	color: inherit;
+	font-size: 16px;
+}
+
+.portal-modules-columns > tbody > tr > td {
+	padding: 0;
+	font-size: 100%;
+	line-height: 100%;
+}
+
+.portal-modules-columns .portal-modules-side {
+	width: 20%;
+}
+
+.portal-modules-columns .portal-modules-center {
+	padding: 0 12px;
+}
+
+.portal-mobile-view .portal-modules-side {
+	width: 33%;
+}
+
+/* modules that are hidden in the current view */
+.portal-module-hidden .portal-module-name {
+	opacity: 0.45;
+	text-decoration: line-through;
+}
+
+.portal-action-toggle .icon {
+	color: #555;
+}
+
+.portal-module-hidden .portal-action-toggle .icon {
+	color: #bc2a4d;
+}
+
+/* modules can be dragged, the arrows are still available */
+.portal-modules-overview tr[draggable="true"] {
+	cursor: grab;
+}
+
+.portal-dragged {
+	opacity: 0.4;
+}
+
+.portal-dragging .portal-modules-column:not(.portal-drop-allowed) {
+	opacity: 0.35;
+}
+
+.portal-drop-before > td {
+	box-shadow: inset 0 3px 0 #bc2a4d;
+}
+
+.portal-drop-after > :is(td, th) {
+	box-shadow: inset 0 -3px 0 #bc2a4d;
+}
+
+.portal-module-actions {
+	display: grid;
+	grid-template-columns: repeat(5, min-content);
+	gap: 2px 5px;
+	margin-top: 12px;
+}
+
+.portal-module-actions span {
+	display: flex;
+	align-items: center;
+}
+
+.portal-module-actions .icon {
+	display: block;
+	width: 17px;
+	line-height: 1;
+	text-align: center;
+}
+
+.portal-module-actions-columns {
+	grid-template-areas:
+		"up right edit delete"
+		"left down toggle .";
+}
+
+.portal-module-actions-columns .portal-action-up {
+	grid-area: up;
+}
+
+.portal-module-actions-columns .portal-action-right {
+	grid-area: right;
+}
+
+.portal-module-actions-columns .portal-action-left {
+	grid-area: left;
+}
+
+.portal-module-actions-columns .portal-action-down {
+	grid-area: down;
+}
+
+.portal-module-actions-columns .portal-action-edit {
+	grid-area: edit;
+}
+
+.portal-module-actions-columns .portal-action-toggle {
+	grid-area: toggle;
+}
+
+.portal-module-actions-columns .portal-action-delete {
+	grid-area: delete;
+}
+
+.portal-column-toggle {
+	display: none;
+}
+
+/* phones: same width as in the ACP of phpBB */
+@media (max-width: 700px) {
+	table.portal-modules-columns,
+	table.portal-modules-columns > tbody > tr > td {
+		padding: 0 !important;
+	}
+
+	.portal-modules-column {
+		margin-bottom: 10px;
+	}
+
+	.portal-modules-column th:has(.portal-column-toggle) {
+		padding: 0;
+	}
+
+	.portal-modules-column th > .portal-column-title,
+	.portal-settings legend > .portal-column-title {
+		display: none;
+	}
+
+	.portal-column-toggle {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		box-sizing: border-box;
+		width: 100%;
+		min-height: 44px;
+		padding: 0 12px;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-size: 13px;
+		text-transform: inherit;
+		text-align: start;
+		cursor: pointer;
+	}
+
+	.portal-column-toggle > :first-child {
+		flex: 1;
+	}
+
+	.portal-column-toggle .icon {
+		color: inherit;
+		font-size: 16px;
+		transition: transform 0.2s;
+	}
+
+	.portal-closed .portal-column-toggle .icon {
+		transform: rotate(-90deg);
+	}
+
+	.portal-closed tr:not(:first-child),
+	.portal-closed .quick {
+		display: none !important;
+	}
+
+	.portal-modules-overview td.portal-module-row {
+		display: flex !important;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0 4px;
+		padding: 0 4px 0 8px !important;
+		padding-inline: 8px 4px !important;
+	}
+
+	.portal-module-name {
+		flex: 1 1 90px;
+		padding: 6px 0;
+		font-size: 14px;
+		line-height: 1.3;
+		word-break: normal;
+		overflow-wrap: anywhere;
+	}
+
+	.portal-module-actions {
+		display: flex;
+		gap: 0;
+		margin: 0;
+	}
+
+	/* the arrows of all rows are below each other, directions that are not possible are left out */
+	.portal-module-actions .portal-action-disabled {
+		display: none;
+	}
+
+	.portal-action-left {
+		order: -2;
+	}
+
+	.portal-action-right {
+		order: -1;
+	}
+
+	.portal-module-actions .icon,
+	.portal-row-actions .icon {
+		font-size: 22px;
+	}
+
+	.portal-module-actions .icon {
+		width: 22px;
+	}
+
+	.portal-module-actions a,
+	.portal-module-actions span > .icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 44px;
+	}
+
+	.portal-row-actions {
+		white-space: nowrap;
+	}
+
+	.portal-row-actions a,
+	.portal-row-actions > .icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 38px;
+		height: 44px;
+	}
+
+	.quick .button2,
+	p.submit-buttons input {
+		min-height: 40px;
+		padding: 6px 16px;
+		font-size: 14px;
+	}
+
+	/* settings: same sections as in the overview of the modules */
+	.portal-settings > fieldset {
+		margin: 0 0 10px;
+		padding: 0;
+	}
+
+	.portal-settings > fieldset > legend:has(.portal-column-toggle) {
+		float: left;
+		box-sizing: border-box;
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid #6dacd2;
+		border-bottom: 1px solid #327aa5;
+		background: #70aed3 url("../../images/gradient2b.gif") bottom left repeat-x;
+		color: #fff;
+		text-transform: uppercase;
+	}
+
+	.portal-settings > fieldset > legend + * {
+		clear: both;
+	}
+
+	.portal-settings > .portal-closed > :not(legend, .submit-buttons, fieldset),
+	.portal-settings > .portal-closed > fieldset > :not(.submit-buttons) {
+		display: none !important;
+	}
+
+	.portal-settings > fieldset > dl {
+		margin: 0;
+		padding: 12px 10px;
+		font-size: 14px;
+	}
+
+	.portal-settings > fieldset > dl > dt {
+		padding: 0;
+		line-height: 1.4;
+	}
+
+	.portal-settings dt > br {
+		display: none;
+	}
+
+	.portal-settings dt > label {
+		display: block;
+		font-size: 14px;
+	}
+
+	.portal-settings dt > span {
+		display: block;
+		padding: 2px 0 0;
+		font-size: 12px;
+	}
+
+	.portal-settings dt > span br {
+		display: initial;
+	}
+
+	.portal-settings > fieldset > dl > dd {
+		padding: 8px 0 0 !important;
+		font-size: 14px;
+	}
+
+	/* the browser of the iPhone zooms in if the text is smaller than 16px */
+	.portal-settings :is(input[type="text"], input[type="number"], input[type="url"], select, textarea) {
+		box-sizing: border-box;
+		min-height: 42px;
+		margin: 0;
+		padding: 6px 8px;
+		border: 1px solid #b5bac0;
+		border-radius: 4px;
+		font-size: 16px;
+	}
+
+	.portal-settings :is(input[type="text"], select, textarea) {
+		width: 100%;
+		max-width: 100%;
+	}
+
+	.portal-settings input[type="text"]:has(+ .portal-module-image) {
+		width: calc(100% - 34px);
+	}
+
+	.portal-settings input[type="number"] {
+		width: 100px;
+		max-width: 100px;
+	}
+
+	.portal-settings input[type="checkbox"] {
+		width: 24px;
+		height: 24px;
+		margin: 0;
+	}
+
+	/* yes and no are buttons */
+	.portal-settings dd > label:has(> input[type="radio"]) {
+		position: relative;
+		display: inline-flex;
+		gap: 6px;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		min-width: 76px;
+		min-height: 42px;
+		margin: 0 4px 6px 0;
+		margin-inline: 0 4px;
+		padding: 6px 14px;
+		border: 1px solid #b5bac0;
+		border-radius: 4px;
+		background: #fff;
+		font-size: 14px;
+		white-space: normal;
+		cursor: pointer;
+	}
+
+	.portal-settings dd > label:has(> input[type="radio"]:checked) {
+		border-color: #327aa5;
+		background: #327aa5;
+		color: #fff;
+		font-weight: bold;
+	}
+
+	.portal-settings dd > label:has(> input[type="radio"]:focus-visible) {
+		outline: 2px solid #bc2a4d;
+		outline-offset: 2px;
+	}
+
+	.portal-settings dd > label > input[type="radio"] {
+		position: absolute;
+		opacity: 0;
+	}
+
+	.portal-settings #format-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 5px;
+	}
+
+	.portal-settings #format-buttons .button2 {
+		width: auto !important;
+		min-width: 42px;
+		min-height: 42px;
+		margin: 0;
+		font-size: 14px;
+	}
+
+	/* the settings can be saved from everywhere */
+	.portal-settings:has(p.submit-buttons) {
+		padding-bottom: 66px;
+	}
+
+	.portal-settings p.submit-buttons {
+		position: fixed;
+		z-index: 20;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		margin: 0;
+		padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+		border-top: 1px solid #b5bac0;
+		background: #f3f3f3;
+		box-shadow: 0 -2px 10px rgb(0 0 0 / 12%);
+	}
+}
+
+.portal-check {
+	display: block;
+	float: none;
+	width: auto;
+	padding: 4px 0;
+	font-weight: normal;
+}

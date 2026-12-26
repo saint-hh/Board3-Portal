@@ -45,154 +45,55 @@
 <h1>{{ lang('ACP_PORTAL_MODULES') }}</h1>
 <p>{{ lang('ACP_PORTAL_MODULES_EXP') }}</p>
 
-<form id="acp_portal_modules" method="post" action="{{ B3P_U_ACTION }}" data-ajax="true">
+<p class="portal-view-switch">
+	<a href="{{ U_VIEW_DESKTOP }}"{% if not S_MOBILE_VIEW %} class="portal-active" aria-current="page"{% endif %}><i class="icon fa-desktop fa-fw" aria-hidden="true"></i>{{ lang('PORTAL_VIEW_DESKTOP') }}</a>
+	<a href="{{ U_VIEW_MOBILE }}"{% if S_MOBILE_VIEW %} class="portal-active" aria-current="page"{% endif %}><i class="icon fa-mobile fa-fw" aria-hidden="true"></i>{{ lang('PORTAL_VIEW_MOBILE') }}</a>
+	{% if S_MOBILE_CHANGED %}<a href="{{ U_RESET_MOBILE }}" class="portal-view-reset" data-ajax="b3p_reload" role="button"><i class="icon fa-undo fa-fw" aria-hidden="true"></i>{{ lang('PORTAL_MOBILE_RESET') }}</a>{% endif %}
+</p>
+<p>
+	{{ lang(S_MOBILE_VIEW ? 'PORTAL_VIEW_MOBILE_EXP' : 'PORTAL_VIEW_DESKTOP_EXP') }}
+	{% if S_MOBILE_VIEW %}<strong>{{ lang(S_MOBILE_ORDER ? 'PORTAL_MOBILE_SEPARATE' : 'PORTAL_MOBILE_SAME') }}</strong>{% endif %}
+</p>
+{% if S_MOBILE_CLASSIC %}<div class="errorbox notice"><p>{{ lang('PORTAL_MOBILE_CLASSIC_HINT') }}</p></div>{% endif %}
+
+<form id="acp_portal_modules" method="post" action="{{ B3P_U_ACTION }}" data-ajax="true" data-place-url="{{ U_PLACE }}"{% if S_MOBILE_VIEW %} class="portal-mobile-view"{% endif %}{% if S_MOBILE_VIEW and not S_MOBILE_ORDER %} data-reload="1"{% endif %}>
 	<fieldset class="tabulated">
 		<legend>{{ lang('ACP_PORTAL_MODULES') }}</legend>
 
-		<table class="portal-modules-overview" data-empty-message="{{ lang('NO_MODULES') }}">
-			<tr>
-				<th style="text-align: center;">{{ lang('MODULE_POS_TOP') }}</th>
-			</tr>
-			{% for modules_top in loops.modules_top %}
-				{% if not modules_top.MODULE_ENABLED %}<tr class="row3">{% elseif modules_top.S_ROW_COUNT is even %}<tr class="row1">{% else %}<tr class="row2">{% endif %}
-					<td>
-						{{ modules_top.MODULE_IMAGE }} {{ modules_top.MODULE_NAME }}<br>
-						<br>
-						<span{% if not modules_top.S_FIRST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_UP_DISABLED }}&nbsp;</span>
-						<span{% if modules_top.S_FIRST_ROW %} style="display: none;"{% endif %}><a href="{{ modules_top.U_MOVE_UP }}" data-ajax="b3p_move_module_up">{{ ICON_MOVE_UP }}</a>&nbsp;</span>
-						<span{% if not modules_top.S_LAST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_DOWN_DISABLED }}&nbsp;</span>
-						<span{% if modules_top.S_LAST_ROW %} style="display: none;"{% endif %}><a href="{{ modules_top.U_MOVE_DOWN }}" data-ajax="b3p_move_module_down">{{ ICON_MOVE_DOWN }}</a>&nbsp;</span>
-						<a href="{{ modules_top.U_EDIT }}">{{ ICON_EDIT }}</a> <a href="{{ modules_top.U_DELETE }}" data-ajax="b3p_delete_module">{{ ICON_DELETE }}</a>
-					</td>
-				</tr>
-			{% else %}
-				<tr>
-					<td class="row1" style="text-align: center;">{{ lang('NO_MODULES') }}</td>
-				</tr>
-			{% endfor %}
-		</table>
-		<p class="quick">
-			<input class="button2" name="add[top]" type="submit" value="{{ lang('ADD_MODULE') }}">
-		</p>
-
-		<table style="background-color: transparent; border: none; padding: 0px; margin: 0px;">
+	{% if S_MOBILE_VIEW %}
+		<table class="portal-modules-columns" style="background-color: transparent; border: none; padding: 0px; margin: 0px;">
 			<tr style="vertical-align: top;">
-			<td style="width: 20%; font-size: 100%; line-height: 100%; padding: 0px; margin: 0px;">
-				<table class="portal-modules-overview" data-empty-message="{{ lang('NO_MODULES') }}">
-					<tr>
-						<th>{{ lang('MODULE_POS_LEFT') }}</th>
-					</tr>
-					{% for modules_left in loops.modules_left %}
-						{% if not modules_left.MODULE_ENABLED %}<tr class="row3">{% elseif modules_left.S_ROW_COUNT is even %}<tr class="row1">{% else %}<tr class="row2">{% endif %}
-							<td>
-								{{ modules_left.MODULE_IMAGE }} {{ modules_left.MODULE_NAME }}<br>
-								<br>
-								<span{% if not modules_left.S_FIRST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_UP_DISABLED }}&nbsp;</span>
-								<span{% if modules_left.S_FIRST_ROW %} style="display: none;"{% endif %}><a href="{{ modules_left.U_MOVE_UP }}" data-ajax="b3p_move_module_up">{{ ICON_MOVE_UP }}</a>&nbsp;</span>
-								{% if modules_left.U_MOVE_RIGHT %}<a href="{{ modules_left.U_MOVE_RIGHT }}" data-ajax="b3p_move_module_right">{% if S_CONTENT_DIRECTION eq 'rtl' %}{{ ICON_MOVE_LEFT }}{% else %}{{ ICON_MOVE_RIGHT }}{% endif %}</a>{% else %}{% if S_CONTENT_DIRECTION eq 'rtl' %}{{ ICON_MOVE_LEFT_DISABLED }}{% else %}{{ ICON_MOVE_RIGHT_DISABLED }}{% endif %}{% endif %}&nbsp;
-								<a href="{{ modules_left.U_EDIT }}">{{ ICON_EDIT }}</a> <a href="{{ modules_left.U_DELETE }}" data-ajax="b3p_delete_module">{{ ICON_DELETE }}</a><br>
-								{% if S_CONTENT_DIRECTION eq 'rtl' %}{{ ICON_MOVE_RIGHT_DISABLED }}{% else %}{{ ICON_MOVE_LEFT_DISABLED }}{% endif %}&nbsp;
-								<span{% if not modules_left.S_LAST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_DOWN_DISABLED }}&nbsp;</span>
-								<span{% if modules_left.S_LAST_ROW %} style="display: none;"{% endif %}><a href="{{ modules_left.U_MOVE_DOWN }}" data-ajax="b3p_move_module_down">{{ ICON_MOVE_DOWN }}</a></span>
-							</td>
-						</tr>
-					{% else %}
-						<tr>
-							<td class="row1" style="text-align: center;">{{ lang('NO_MODULES') }}</td>
-						</tr>
-					{% endfor %}
-				</table>
-				<p class="quick">
-					<input class="button2" name="add[left]" type="submit" value="{{ lang('ADD_MODULE') }}">
-				</p>
-			</td>
-			<td style="font-size: 100%; line-height: 100%; padding: 0 12px;">
-				<table class="portal-modules-overview" data-empty-message="{{ lang('NO_MODULES') }}">
-					<tr>
-						<th style="text-align: center;">{{ lang('MODULE_POS_CENTER') }}</th>
-					</tr>
-					{% for modules_center in loops.modules_center %}
-						{% if not modules_center.MODULE_ENABLED %}<tr class="row3">{% elseif modules_center.S_ROW_COUNT is even %}<tr class="row1">{% else %}<tr class="row2">{% endif %}
-							<td>
-								{{ modules_center.MODULE_IMAGE }} {{ modules_center.MODULE_NAME }}<br>
-								<br>
-								<span{% if not modules_center.S_FIRST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_UP_DISABLED }}&nbsp;</span>
-								<span{% if modules_center.S_FIRST_ROW %} style="display: none;"{% endif %}><a href="{{ modules_center.U_MOVE_UP }}" data-ajax="b3p_move_module_up">{{ ICON_MOVE_UP }}</a>&nbsp;</span>
-								{% if modules_center.U_MOVE_RIGHT %}<a href="{{ modules_center.U_MOVE_RIGHT }}" data-ajax="b3p_move_module_right">{{ ICON_MOVE_RIGHT }}</a>{% else %}{{ ICON_MOVE_RIGHT_DISABLED }}{% endif %}&nbsp;
-								<a href="{{ modules_center.U_EDIT }}">{{ ICON_EDIT }}</a> <a href="{{ modules_center.U_DELETE }}" data-ajax="b3p_delete_module">{{ ICON_DELETE }}</a><br>
-								{% if modules_center.U_MOVE_LEFT %}<a href="{{ modules_center.U_MOVE_LEFT }}" data-ajax="b3p_move_module_left">{{ ICON_MOVE_LEFT }}</a>{% else %}{{ ICON_MOVE_LEFT_DISABLED }}{% endif %}&nbsp;
-								<span{% if not modules_center.S_LAST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_DOWN_DISABLED }}&nbsp;</span>
-								<span{% if modules_center.S_LAST_ROW %} style="display: none;"{% endif %}><a href="{{ modules_center.U_MOVE_DOWN }}" data-ajax="b3p_move_module_down">{{ ICON_MOVE_DOWN }}</a></span>
-							</td>
-						</tr>
-					{% else %}
-						<tr>
-							<td class="row1" style="text-align: center;">{{ lang('NO_MODULES') }}</td>
-						</tr>
-					{% endfor %}
-				</table>
-				<p class="quick">
-					<input class="button2" name="add[center]" type="submit" value="{{ lang('ADD_MODULE') }}">
-				</p>
-			</td>
-			<td style="width: 20%; font-size: 100%; line-height: 100%; padding: 0px;">
-				<table class="portal-modules-overview" data-empty-message="{{ lang('NO_MODULES') }}">
-					<tr>
-						<th>{{ lang('MODULE_POS_RIGHT') }}</th>
-					</tr>
-					{% for modules_right in loops.modules_right %}
-						{% if not modules_right.MODULE_ENABLED %}<tr class="row3">{% elseif modules_right.S_ROW_COUNT is even %}<tr class="row1">{% else %}<tr class="row2">{% endif %}
-							<td>
-								{{ modules_right.MODULE_IMAGE }} {{ modules_right.MODULE_NAME }}<br>
-								<br>
-								<span{% if not modules_right.S_FIRST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_UP_DISABLED }}&nbsp;</span>
-								<span{% if modules_right.S_FIRST_ROW %} style="display: none;"{% endif %}><a href="{{ modules_right.U_MOVE_UP }}" data-ajax="b3p_move_module_up">{{ ICON_MOVE_UP }}</a>&nbsp;</span>
-								{% if S_CONTENT_DIRECTION eq 'rtl' %}{{ ICON_MOVE_LEFT_DISABLED }}{% else %}{{ ICON_MOVE_RIGHT_DISABLED }}{% endif %}&nbsp;
-								<a href="{{ modules_right.U_EDIT }}">{{ ICON_EDIT }}</a> <a href="{{ modules_right.U_DELETE }}" data-ajax="b3p_delete_module">{{ ICON_DELETE }}</a><br>
-								{% if modules_right.U_MOVE_LEFT %}<a href="{{ modules_right.U_MOVE_LEFT }}" data-ajax="b3p_move_module_left">{{ ICON_MOVE_LEFT }}</a>{% else %}{{ ICON_MOVE_LEFT_DISABLED }}{% endif %}&nbsp;
-								<span{% if not modules_right.S_LAST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_DOWN_DISABLED }}&nbsp;</span>
-								<span{% if modules_right.S_LAST_ROW %} style="display: none;"{% endif %}><a href="{{ modules_right.U_MOVE_DOWN }}" data-ajax="b3p_move_module_down">{{ ICON_MOVE_DOWN }}</a></span>
-							</td>
-						</tr>
-					{% else %}
-						<tr>
-							<td class="row1" style="text-align: center;">{{ lang('NO_MODULES') }}</td>
-						</tr>
-					{% endfor %}
-				</table>
-				<p class="quick">
-					<input class="button2" name="add[right]" type="submit" value="{{ lang('ADD_MODULE') }}">
-				</p>
-			</td>
+				<td class="portal-modules-side">
+					{% include 'portal/acp_portal_module_column.html' with {'column': 'left', 'column_title': 'PORTAL_MOBILE_LEFT', 'add_column': 'left', 'modules': loops.modules_left, 'S_CENTERED': false, 'S_COLUMNS': true} %}
+				</td>
+				<td class="portal-modules-center">
+					{% include 'portal/acp_portal_module_column.html' with {'column': 'page', 'column_title': 'PORTAL_MOBILE_PAGE', 'add_column': 'center', 'modules': loops.modules_page, 'S_CENTERED': true, 'S_COLUMNS': true} %}
+				</td>
+				<td class="portal-modules-side">
+					{% include 'portal/acp_portal_module_column.html' with {'column': 'right', 'column_title': 'PORTAL_MOBILE_RIGHT', 'add_column': 'right', 'modules': loops.modules_right, 'S_CENTERED': false, 'S_COLUMNS': true} %}
+				</td>
+			</tr>
+		</table>
+	{% else %}
+		{% include 'portal/acp_portal_module_column.html' with {'column': 'top', 'column_title': 'MODULE_POS_TOP', 'add_column': 'top', 'modules': loops.modules_top, 'S_CENTERED': true, 'S_COLUMNS': false} %}
+
+		<table class="portal-modules-columns" style="background-color: transparent; border: none; padding: 0px; margin: 0px;">
+			<tr style="vertical-align: top;">
+				<td class="portal-modules-side">
+					{% include 'portal/acp_portal_module_column.html' with {'column': 'left', 'column_title': 'MODULE_POS_LEFT', 'add_column': 'left', 'modules': loops.modules_left, 'S_CENTERED': false, 'S_COLUMNS': true} %}
+				</td>
+				<td class="portal-modules-center">
+					{% include 'portal/acp_portal_module_column.html' with {'column': 'center', 'column_title': 'MODULE_POS_CENTER', 'add_column': 'center', 'modules': loops.modules_center, 'S_CENTERED': true, 'S_COLUMNS': true} %}
+				</td>
+				<td class="portal-modules-side">
+					{% include 'portal/acp_portal_module_column.html' with {'column': 'right', 'column_title': 'MODULE_POS_RIGHT', 'add_column': 'right', 'modules': loops.modules_right, 'S_CENTERED': false, 'S_COLUMNS': true} %}
+				</td>
 			</tr>
 		</table>
 		<br>
 
-		<table class="portal-modules-overview" data-empty-message="{{ lang('NO_MODULES') }}">
-			<tr>
-				<th style="text-align: center;">{{ lang('MODULE_POS_BOTTOM') }}</th>
-			</tr>
-			{% for modules_bottom in loops.modules_bottom %}
-				{% if not modules_bottom.MODULE_ENABLED %}<tr class="row3">{% elseif modules_bottom.S_ROW_COUNT is even %}<tr class="row1">{% else %}<tr class="row2">{% endif %}
-					<td>
-						{{ modules_bottom.MODULE_IMAGE }} {{ modules_bottom.MODULE_NAME }}<br>
-						<br>
-						<span{% if not modules_bottom.S_FIRST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_UP_DISABLED }}&nbsp;</span>
-						<span{% if modules_bottom.S_FIRST_ROW %} style="display: none;"{% endif %}><a href="{{ modules_bottom.U_MOVE_UP }}" data-ajax="b3p_move_module_up">{{ ICON_MOVE_UP }}</a>&nbsp;</span>
-						<span{% if not modules_bottom.S_LAST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_DOWN_DISABLED }}&nbsp;</span>
-						<span{% if modules_bottom.S_LAST_ROW %} style="display: none;"{% endif %}><a href="{{ modules_bottom.U_MOVE_DOWN }}" data-ajax="b3p_move_module_down">{{ ICON_MOVE_DOWN }}</a>&nbsp;</span>
-						<a href="{{ modules_bottom.U_EDIT }}">{{ ICON_EDIT }}</a> <a href="{{ modules_bottom.U_DELETE }}" data-ajax="b3p_delete_module">{{ ICON_DELETE }}</a>
-					</td>
-				</tr>
-			{% else %}
-				<tr>
-					<td class="row1" style="text-align: center;">{{ lang('NO_MODULES') }}</td>
-				</tr>
-			{% endfor %}
-		</table>
-		<p class="quick">
-			<input class="button2" name="add[bottom]" type="submit" value="{{ lang('ADD_MODULE') }}">
-		</p>
+		{% include 'portal/acp_portal_module_column.html' with {'column': 'bottom', 'column_title': 'MODULE_POS_BOTTOM', 'add_column': 'bottom', 'modules': loops.modules_bottom, 'S_CENTERED': true, 'S_COLUMNS': false} %}
+	{% endif %}
 
 		{{ S_FORM_TOKEN }}
 	</fieldset>
@@ -200,6 +101,8 @@
 
 {% endif %}
 
+{% INCLUDEJS 'portal/collapse.js' %}
 {% INCLUDEJS 'portal/ajax.js' %}
+{% INCLUDEJS 'portal/arrange.js' %}
 {% INCLUDE 'overall_footer.html' %}
 {% endif %}

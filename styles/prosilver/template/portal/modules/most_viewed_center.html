@@ -8,17 +8,19 @@
 	{% endif %}
 {{ definition.TITLE }}{{ definition.C_BLOCK_H_R }}
 
-<div class="panel bg1 portal-no-margin">
-	<div class="inner">
+<div class="panel bg1 portal-no-margin portal-topic-panel">
 {% for portal_most_viewed in loops.portal_most_viewed %}
 {% if portal_most_viewed.MODULE_ID eq definition.MODULE_ID %}
-	{% for topic in portal_most_viewed.topic %}
-		<div class="portal-most-viewed"><a href="{{ topic.U_TOPIC }}" title="{{ topic.FULL_TITLE }}">{{ topic.TITLE }}</a> <span title="{{ lang('VIEWS') }}">{{ topic.VIEWS }}</span></div>
+	{% if portal_most_viewed.topic %}
+	<ul class="topiclist topics portal-topic-list">
+		{% for topic in portal_most_viewed.topic %}
+			{% include '@board3_portal/portal/modules/_topic_row.html' with {'topic': topic, 'figure': 'VIEWS', 'row_class': topic.S_ROW_COUNT is even ? 'bg1' : 'bg2'} %}
+		{% endfor %}
+	</ul>
 	{% else %}
-		<strong>{{ lang('PORTAL_NO_MOST_VIEWED') }}</strong>
-	{% endfor %}
+		<div class="inner"><strong>{{ lang('PORTAL_NO_MOST_VIEWED') }}</strong></div>
+	{% endif %}
 {% endif %}
 {% endfor %}
-	</div>
 </div>
 {{ definition.C_BLOCK_F_L }}{{ definition.C_BLOCK_F_R }}

@@ -9,6 +9,6 @@
 {% DEFINE FA_ICON = ''~ portal_module.FA_ICON ~'' %}
 {% DEFINE FA_SIZE = ''~ portal_module.FA_SIZE ~'' %}
 {% DEFINE FA_ENABLED = ''~ portal_module.FA_ENABLED ~'' %}
-<div class="portal-module{% if portal_module.S_HIDE_TITLE %} portal-module-no-title{% endif %}{{ portal_module.MOBILE_CLASS }}" data-module-id="{{ portal_module.MODULE_ID }}" data-title="{{ portal_module.TITLE|striptags|e('html_attr') }}">
+<div class="portal-module{% if portal_module.S_HIDE_TITLE %} portal-module-no-title{% endif %}{{ portal_module.MOBILE_CLASS }}" data-module-id="{{ portal_module.MODULE_ID }}" {% if portal_module.MOBILE_POSITION is not same as('') %}style="--portal-position: {{ portal_module.MOBILE_POSITION }};" {% endif %}data-title="{{ portal_module.TITLE|striptags|replace({'"': '&quot;'}) }}">
 	{% INCLUDE ''~ definition.TEMPLATE_FILE ~'' %}
 </div>

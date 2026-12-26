@@ -1,0 +1,24 @@
+{{ definition.LR_BLOCK_H_L }}
+	{% if definition.S_BLOCK_ICON %}
+		{% if definition.FA_ENABLED %}
+			<i class="icon b3p-icon fa {{ definition.FA_ICON }}" style="font-size: {{ definition.FA_SIZE }}px;" aria-hidden="true"></i>
+		{% else %}
+			<img src="{{ definition.IMAGE_SRC }}" width="{{ definition.IMAGE_WIDTH }}" height="{{ definition.IMAGE_HEIGHT }}" alt="">
+		{% endif %}
+	{% endif %}
+{{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
+
+{% for portal_my_topics in loops.portal_my_topics %}
+{% if portal_my_topics.MODULE_ID eq definition.MODULE_ID %}
+	{% if portal_my_topics.topic %}
+	<ul class="topiclist topics portal-topic-list portal-topic-list-small portal-my-topics">
+		{% for topic in portal_my_topics.topic %}
+			{% include '@board3_portal/portal/modules/_topic_row.html' with {'topic': topic, 'figure': '', 'row_class': topic.S_ROW_COUNT is even ? 'bg1' : 'bg2'} %}
+		{% endfor %}
+	</ul>
+	{% else %}
+		<strong>{{ lang('PORTAL_NO_MY_TOPICS') }}</strong>
+	{% endif %}
+{% endif %}
+{% endfor %}
+{{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

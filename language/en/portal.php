@@ -39,6 +39,17 @@ $lang = array_merge($lang, [
 	'B3P_WRONG_METHOD_CALL'	=> 'Incorrect call to method %s',
 
 	// Version 3.3
+	'PORTAL_REPLIES_LABEL'	=> [
+		1	=> 'reply',
+		2	=> 'replies',
+	],
+	'PORTAL_VIEWS_LABEL'	=> [
+		1	=> 'view',
+		2	=> 'views',
+	],
+	// Separator of large numbers, e.g. 12,345
+	'PORTAL_DECIMAL_SEPARATOR'		=> '.',
+	'PORTAL_THOUSANDS_SEPARATOR'	=> ',',
 	'PORTAL_COLLAPSE'						=> 'Collapse',
 	'PORTAL_EXPAND'							=> 'Expand',
 	'PORTAL_RELOAD'							=> 'Reload',

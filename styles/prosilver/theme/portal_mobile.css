@@ -21,6 +21,7 @@
 	font-weight: bold;
 	line-height: 18px;
 	text-align: center;
+	white-space: nowrap;
 }
 
 .portal-count[hidden] {

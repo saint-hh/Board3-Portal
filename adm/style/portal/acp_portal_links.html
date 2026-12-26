@@ -14,7 +14,7 @@
 {% endif %}
 
 {% if S_EDIT %}
-	<form id="acp_portal_links" method="post" action="{{ B3P_U_ACTION }}">
+	<form id="acp_portal_links" class="portal-settings" method="post" action="{{ B3P_U_ACTION }}">
 
 	<fieldset>
 		<legend>{{ lang('ACP_PORTAL_LINKS') }}</legend>
@@ -74,7 +74,7 @@
 	</form>
 
 {% else %}
-	<form id="acp_portal_links" method="post" action="{{ B3P_U_ACTION }}">
+	<form id="acp_portal_links" class="portal-settings" method="post" action="{{ B3P_U_ACTION }}">
 	{% if SHOW_MODULE_OPTIONS %}
 	<fieldset>
 		<legend>{{ lang('MODULE_OPTIONS') }}</legend>
@@ -131,18 +131,6 @@
 			<dd>
 				<label><input type="radio" class="radio" name="module_hide_title" value="1" id="module_hide_title"{% if MODULE_HIDE_TITLE %} checked{% endif %}> {{ lang('YES') }}</label>
 				<label><input type="radio" class="radio" name="module_hide_title" value="0"{% if not MODULE_HIDE_TITLE %} checked{% endif %}> {{ lang('NO') }}</label>
-			</dd>
-		</dl>
-		<dl>
-			<dt><label for="module_mobile">{{ lang('MODULE_MOBILE') }}{{ lang('COLON') }}</label><br><span>{{ lang('MODULE_MOBILE_EXP') }}</span></dt>
-			<dd>
-				<select id="module_mobile" name="module_mobile">
-					<option value="0"{% if MODULE_MOBILE == 0 %} selected{% endif %}>{{ lang('MODULE_MOBILE_AUTO') }}</option>
-					<option value="1"{% if MODULE_MOBILE == 1 %} selected{% endif %}>{{ lang('MODULE_MOBILE_PAGE') }}</option>
-					<option value="2"{% if MODULE_MOBILE == 2 %} selected{% endif %}>{{ lang('MODULE_MOBILE_LEFT') }}</option>
-					<option value="4"{% if MODULE_MOBILE == 4 %} selected{% endif %}>{{ lang('MODULE_MOBILE_RIGHT') }}</option>
-					<option value="3"{% if MODULE_MOBILE == 3 %} selected{% endif %}>{{ lang('MODULE_MOBILE_HIDDEN') }}</option>
-				</select>
 			</dd>
 		</dl>
 		{% if loops.permission_setting is defined %}
@@ -207,7 +195,7 @@
 		{% if links.S_ROW_COUNT is even %}<tr class="row1">{% else %}<tr class="row2">{% endif %}
 		<td style="text-align: center;"{% if link.S_LINK_IS_CAT %} class="row3" colspan="2"{% endif %}><i class="icon {{ links.LINK_ICON }} fa-fw" aria-hidden="true"></i> {{ links.LINK_TITLE }}</td>
 		{% if not links.S_LINK_IS_CAT %}<td style="text-align: center;">{{ links.LINK_URL }}</td>{% endif %}
-		<td style="text-align: center;">
+		<td class="portal-row-actions" style="text-align: center;">
 			{% if links.S_FIRST_ROW %}{{ ICON_MOVE_UP_DISABLED }}{% else %}<a href="{{ links.U_MOVE_UP }}">{{ ICON_MOVE_UP }}</a>{% endif %}&nbsp;
 			{% if links.S_LAST_ROW %}{{ ICON_MOVE_DOWN_DISABLED }}{% else %}<a href="{{ links.U_MOVE_DOWN }}">{{ ICON_MOVE_DOWN }}</a>{% endif %}&nbsp;
 			<a href="{{ links.U_EDIT }}">{{ ICON_EDIT }}</a> <a href="{{ links.U_DELETE }}">{{ ICON_DELETE }}</a>
@@ -232,4 +220,5 @@
 {% endif %}
 
 {% INCLUDECSS 'portal/b3p_admin.css' %}
+{% INCLUDEJS 'portal/collapse.js' %}
 {% INCLUDE 'overall_footer.html' %}

@@ -108,11 +108,7 @@ class recent extends module_base
 	*/
 	public function get_template_center($module_id)
 	{
-		$columns = [
-			'latest_announcements'	=> false,
-			'latest_hot_topics'		=> false,
-			'latest_topics'			=> false,
-		];
+		$topics = [];
 
 		//
 		// Exclude forums
@@ -122,41 +118,28 @@ class recent extends module_base
 		{
 			$exclude_forums = explode(',', $this->config['board3_recent_forum_' . $module_id]);
 
-			$sql_where = ' AND ' . $this->db->sql_in_set('forum_id', array_map('intval', $exclude_forums), ($this->config['board3_recent_exclude_forums_' . $module_id]) ? true : false);
+			$sql_where = ' AND ' . $this->db->sql_in_set('t.forum_id', array_map('intval', $exclude_forums), ($this->config['board3_recent_exclude_forums_' . $module_id]) ? true : false);
 		}
 
 		// Only show topics with certain icons
 		$icon_sql = '';
 		if (!empty($this->config['board3_recent_icons_' . $module_id]))
 		{
-			$icon_sql = ' AND ' . $this->db->sql_in_set('icon_id', array_map('intval', explode(',', $this->config['board3_recent_icons_' . $module_id])));
+			$icon_sql = ' AND ' . $this->db->sql_in_set('t.icon_id', array_map('intval', explode(',', $this->config['board3_recent_icons_' . $module_id])));
 		}
 
 		// Get a list of forums the user cannot read
 		$forum_ary = $this->modules_helper->get_disallowed_forums(true);
 
-		// Determine first forum the user is able to read (must not be a category)
-		$sql = 'SELECT forum_id
-			FROM ' . FORUMS_TABLE . '
-			WHERE forum_type = ' . FORUM_POST;
-
-		$forum_sql = '';
-		if (sizeof($forum_ary))
-		{
-			$sql .= ' AND ' . $this->db->sql_in_set('forum_id', $forum_ary, true);
-			$forum_sql = ' AND ' . $this->db->sql_in_set('t.forum_id', $forum_ary, true);
-		}
-
-		$result = $this->db->sql_query_limit($sql, 1, 0, 600);
-		$g_forum_id = (int) $this->db->sql_fetchfield('forum_id');
-		$this->db->sql_freeresult($result);
+		$forum_sql = sizeof($forum_ary) ? ' AND ' . $this->db->sql_in_set('t.forum_id', $forum_ary, true) : '';
 
 		//
 		// Recent announcements
 		//
-		$sql = 'SELECT topic_title, forum_id, topic_id
-			FROM ' . TOPICS_TABLE . ' t
-			WHERE topic_status <> ' . FORUM_LINK . '
+		$sql = 'SELECT ' . $this->modules_helper->get_topic_columns() . '
+			FROM ' . TOPICS_TABLE . ' t, ' . FORUMS_TABLE . ' f
+			WHERE f.forum_id = t.forum_id
+				AND topic_status <> ' . FORUM_LINK . '
 				AND topic_visibility = ' . ITEM_APPROVED . '
 				AND (topic_type = ' . POST_ANNOUNCE . ' OR topic_type = ' . POST_GLOBAL . ')
 				AND topic_moved_id = 0
@@ -164,56 +147,32 @@ class recent extends module_base
 			ORDER BY topic_time DESC';
 		$result = $this->db->sql_query_limit($sql, $this->config['board3_max_topics_' . $module_id], 0 , 30);
 
-		while (($row = $this->db->sql_fetchrow($result)) && ($row['topic_title']))
-		{
-			// auto auth
-			if (($this->auth->acl_get('f_read', $row['forum_id'])) || ($row['forum_id'] == '0'))
-			{
-				$columns['latest_announcements'] = true;
-				$this->template->assign_block_vars('latest_announcements', [
-					'MODULE_ID'		=> $module_id,
-					'TITLE'			=> character_limit($row['topic_title'], $this->config['board3_recent_title_limit_' . $module_id]),
-					'FULL_TITLE'	=> censor_text($row['topic_title']),
-					'U_VIEW_TOPIC'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (($row['forum_id'] == 0) ? $g_forum_id : $row['forum_id']) . '&amp;t=' . $row['topic_id'])
-				]);
-			}
-		}
+		$topics['latest_announcements'] = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 
 		//
 		// Recent hot topics
 		//
-		$sql = 'SELECT topic_title, forum_id, topic_id
-			FROM ' . TOPICS_TABLE . ' t
-			WHERE topic_visibility = ' . ITEM_APPROVED . '
+		$sql = 'SELECT ' . $this->modules_helper->get_topic_columns() . '
+			FROM ' . TOPICS_TABLE . ' t, ' . FORUMS_TABLE . ' f
+			WHERE f.forum_id = t.forum_id
+				AND topic_visibility = ' . ITEM_APPROVED . '
 				AND topic_posts_approved >' . (int) $this->config['hot_threshold'] . '
 				AND topic_moved_id = 0
 				' . $this->db->sql_escape($sql_where) . $this->db->sql_escape($forum_sql) . $icon_sql . '
 			ORDER BY topic_time DESC';
 		$result = $this->db->sql_query_limit($sql, $this->config['board3_max_topics_' . $module_id], 0, 30);
 
-		while (($row = $this->db->sql_fetchrow($result)) && ($row['topic_title']))
-		{
-			// auto auth
-			if (($this->auth->acl_get('f_read', $row['forum_id'])) || ($row['forum_id'] == '0'))
-			{
-				$columns['latest_hot_topics'] = true;
-				$this->template->assign_block_vars('latest_hot_topics', [
-					'MODULE_ID'		=> $module_id,
-					'TITLE'			=> character_limit($row['topic_title'], $this->config['board3_recent_title_limit_' . $module_id]),
-					'FULL_TITLE'	=> censor_text($row['topic_title']),
-					'U_VIEW_TOPIC'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (($row['forum_id'] == 0) ? $g_forum_id : $row['forum_id']) . '&amp;t=' . $row['topic_id'])
-				]);
-			}
-		}
+		$topics['latest_hot_topics'] = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 
 		//
 		// Recent topic (only show normal topic)
 		//
-		$sql = 'SELECT topic_title, forum_id, topic_id
-			FROM ' . TOPICS_TABLE . ' t
-			WHERE topic_status <> ' . ITEM_MOVED . '
+		$sql = 'SELECT ' . $this->modules_helper->get_topic_columns() . '
+			FROM ' . TOPICS_TABLE . ' t, ' . FORUMS_TABLE . ' f
+			WHERE f.forum_id = t.forum_id
+				AND topic_status <> ' . ITEM_MOVED . '
 				AND topic_visibility = ' . ITEM_APPROVED . '
 				AND topic_type = ' . POST_NORMAL . '
 				AND topic_moved_id = 0
@@ -221,27 +180,46 @@ class recent extends module_base
 			ORDER BY topic_time DESC';
 		$result = $this->db->sql_query_limit($sql, $this->config['board3_max_topics_' . $module_id], 0, 30);
 
-		while (($row = $this->db->sql_fetchrow($result)) && ($row['topic_title']))
-		{
-			// auto auth
-			if (($this->auth->acl_get('f_read', $row['forum_id'])) || ($row['forum_id'] == '0'))
-			{
-				$columns['latest_topics'] = true;
-				$this->template->assign_block_vars('latest_topics', [
-					'MODULE_ID'		=> $module_id,
-					'TITLE'			=> character_limit($row['topic_title'], $this->config['board3_recent_title_limit_' . $module_id]),
-					'FULL_TITLE'	=> censor_text($row['topic_title']),
-					'U_VIEW_TOPIC'	=> append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . $row['forum_id'] . '&amp;t=' . $row['topic_id'])
-				]);
-			}
-		}
+		$topics['latest_topics'] = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 
+		if (!function_exists('topic_status'))
+		{
+			include($this->phpbb_root_path . 'includes/functions_display.' . $this->php_ext);
+		}
+
+		// Get the details of all topics at once
+		$rows = [];
+		foreach ($topics as $block => $block_rows)
+		{
+			foreach ($block_rows as $row)
+			{
+				if ($this->auth->acl_get('f_read', $row['forum_id']))
+				{
+					$rows[] = $row + ['block' => $block];
+				}
+			}
+		}
+
+		$topic_vars = $this->modules_helper->get_topic_vars($rows, $this->config['board3_recent_title_limit_' . $module_id]);
+
+		foreach ($rows as $key => $row)
+		{
+			$u_topic = append_sid("{$this->phpbb_root_path}viewtopic.{$this->php_ext}", 'f=' . (int) $row['forum_id'] . '&amp;t=' . (int) $row['topic_id']);
+
+			$this->template->assign_block_vars($row['block'], $topic_vars[$key] + [
+				'MODULE_ID'		=> $module_id,
+				'U_TOPIC'		=> $u_topic,
+				'U_VIEW_TOPIC'	=> $u_topic,
+			]);
+		}
+
+		$blocks = array_column($rows, 'block');
 		$this->template->assign_block_vars('portal_recent', [
 			'MODULE_ID'			=> $module_id,
-			'S_ANNOUNCEMENTS'	=> $columns['latest_announcements'],
-			'S_HOT_TOPICS'		=> $columns['latest_hot_topics'],
-			'S_TOPICS'			=> $columns['latest_topics'],
+			'S_ANNOUNCEMENTS'	=> in_array('latest_announcements', $blocks),
+			'S_HOT_TOPICS'		=> in_array('latest_hot_topics', $blocks),
+			'S_TOPICS'			=> in_array('latest_topics', $blocks),
 		]);
 
 		return 'recent_center.html';

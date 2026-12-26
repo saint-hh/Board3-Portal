@@ -18,7 +18,7 @@
 	overflow-wrap: anywhere;
 }
 
-.portal-touch .portal-side :is(.gensmall, .genmed, .portal-gensmall, .portal-recent, p, dl, dt, dd, td, li, label) {
+.portal-touch .portal-side :is(.gensmall, .genmed, .portal-gensmall, p, dl, dt, dd, td, li, label) {
 	font-size: inherit;
 	line-height: inherit;
 }
@@ -57,7 +57,8 @@
 }
 
 /* lists */
-.portal-touch .portal-side :is(.portal-row, .portal-most-viewed) {
+.portal-touch .portal-side .portal-row {
+	margin-top: 0;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -71,7 +72,7 @@
 	padding: 4px 0 1px;
 }
 
-.portal-touch .portal-side :is(.portal-row:not(.portal-heading) + .portal-row, .portal-most-viewed + .portal-most-viewed, .portal-navigation li + li) {
+.portal-touch .portal-side :is(.portal-row:not(.portal-heading) + .portal-row, .portal-navigation li + li) {
 	border-top: var(--portal-line);
 }
 
@@ -86,8 +87,7 @@
 }
 
 .portal-touch .portal-row > :is(.portal-user-annotation, .portal-data-span),
-.portal-touch .portal-row > strong:last-child,
-.portal-touch .portal-most-viewed span {
+.portal-touch .portal-row > strong:last-child {
 	flex: none;
 	max-width: 65%;
 	font-variant-numeric: tabular-nums;
@@ -574,4 +574,22 @@
 		color: var(--portal-link-color);
 		text-decoration: none;
 	}
+}
+
+/* lists of topics */
+.portal-touch .portal-side ul.portal-topic-list-small.topiclist dt .list-inner {
+	padding: 7px 0 4px;
+}
+
+.portal-touch .portal-side ul.portal-topic-list-small.topiclist dd.portal-topic-figure {
+	padding-bottom: 8px;
+}
+
+.portal-touch .portal-side .portal-topic-list .topictitle {
+	font-size: 14px;
+	line-height: 1.35;
+}
+
+.portal-touch .portal-side .portal-topic-figure {
+	font-size: 13px;
 }

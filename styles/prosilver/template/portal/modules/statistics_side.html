@@ -8,20 +8,33 @@
 	{% endif %}
 {{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
 
-	<div class="portal-heading"><strong>{{ lang('ST_TOP') }}</strong></div>
-	<div class="portal-row">{{ B3_TOTAL_POSTS }}</div>
-	<div class="portal-row">{{ B3_TOTAL_TOPICS }}</div>
-	<div class="portal-row">{{ lang('ST_TOP_ANNS') }} <strong>{{ B3_ANNOUNCE_COUNT }}</strong></div>
-	<div class="portal-row">{{ lang('ST_TOP_STICKYS') }} <strong>{{ B3_STICKY_COUNT }}</strong></div>
-	<div class="portal-row">{{ lang('ST_TOT_ATTACH') }} <strong>{{ B3_TOTAL_ATTACH }}</strong></div>
-	<hr class="dashed">
-	<div class="portal-row">{{ B3_TOPICS_PER_DAY }}</div>
-	<div class="portal-row">{{ B3_POSTS_PER_DAY }}</div>
-	<div class="portal-row">{{ B3_USERS_PER_DAY }}</div>
-	<div class="portal-row">{{ B3_TOPICS_PER_USER }}</div>
-	<div class="portal-row">{{ B3_POSTS_PER_USER }}</div>
-	<div class="portal-row">{{ B3_POSTS_PER_TOPIC }}</div>
-	<hr class="dashed">
-	<div class="portal-row">{{ B3_TOTAL_USERS }}</div>
-	<div class="portal-row">{{ B3_NEWEST_USER }}</div>
+{% for stats in loops.portal_statistics %}
+{% if stats.MODULE_ID eq definition.MODULE_ID %}
+	<div class="portal-stats{% if stats.S_LONG_NUMBERS %} portal-stats-long{% endif %}">
+		<div class="portal-stats-tiles">
+			<div><i class="icon fa-comments fa-fw" aria-hidden="true"></i><strong>{{ stats.POSTS }}</strong> <span>{{ lang('PORTAL_STATS_POSTS') }}</span></div>
+			<div><i class="icon fa-file-text-o fa-fw" aria-hidden="true"></i><strong>{{ stats.TOPICS }}</strong> <span>{{ lang('PORTAL_STATS_TOPICS') }}</span></div>
+			<div><i class="icon fa-users fa-fw" aria-hidden="true"></i><strong>{{ stats.USERS }}</strong> <span>{{ lang('PORTAL_STATS_USERS') }}</span></div>
+		</div>
+		<div class="portal-stats-details">
+			<span><i class="icon fa-bullhorn fa-fw" aria-hidden="true"></i><strong>{{ stats.ANNOUNCEMENTS }}</strong> {{ lang('PORTAL_STATS_ANNOUNCEMENTS') }}</span>
+			<span><i class="icon fa-thumb-tack fa-fw" aria-hidden="true"></i><strong>{{ stats.STICKIES }}</strong> {{ lang('PORTAL_STATS_STICKIES') }}</span>
+			{% if stats.ATTACHMENTS %}<span><i class="icon fa-paperclip fa-fw" aria-hidden="true"></i><strong>{{ stats.ATTACHMENTS }}</strong> {{ lang('PORTAL_STATS_ATTACHMENTS') }}</span>{% endif %}
+		</div>
+		<table class="portal-stats-average not-responsive">
+			<thead>
+				<tr><th scope="col">{{ lang('PORTAL_STATS_AVERAGE') }}</th><th scope="col">{{ lang('PORTAL_STATS_POSTS') }}</th><th scope="col">{{ lang('PORTAL_STATS_TOPICS') }}</th></tr>
+			</thead>
+			<tbody>
+				<tr><th scope="row">{{ lang('PORTAL_STATS_PER_DAY') }}</th><td>{{ stats.POSTS_PER_DAY }}</td><td>{{ stats.TOPICS_PER_DAY }}</td></tr>
+				<tr><th scope="row">{{ lang('PORTAL_STATS_PER_USER') }}</th><td>{{ stats.POSTS_PER_USER }}</td><td>{{ stats.TOPICS_PER_USER }}</td></tr>
+				<tr><th scope="row">{{ lang('PORTAL_STATS_PER_TOPIC') }}</th><td>{{ stats.POSTS_PER_TOPIC }}</td><td></td></tr>
+			</tbody>
+		</table>
+		{% if stats.NEWEST_USER %}
+			<div class="portal-stats-newest">{% include '@board3_portal/portal/_user_avatar.html' with {'list_user': stats} %}<span>{{ lang('PORTAL_STATS_NEWEST_USER') }}<br>{{ stats.NEWEST_USER }}</span></div>
+		{% endif %}
+	</div>
+{% endif %}
+{% endfor %}
 {{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}
