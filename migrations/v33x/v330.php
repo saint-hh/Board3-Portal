@@ -76,8 +76,7 @@ class v330 extends migration
 
 			['custom', [[$this, 'add_module_settings']]],
 			['custom', [[$this, 'update_icons']]],
-			['custom', [[$this, 'remove_beta_migrations']]],
-			['config.update', ['board3_portal_version', '3.3.0-b14']],
+			['config.update', ['board3_portal_version', '3.3.0']],
 		];
 	}
 
@@ -101,21 +100,6 @@ class v330 extends migration
 				$this->config->delete($name);
 			}
 		}
-	}
-
-	/**
-	 * The betas had a migration for every version. Their files do not exist anymore, so phpBB is not able to remove them from
-	 * the database when the data of the extension is deleted. All of their changes are part of this migration.
-	 */
-	public function remove_beta_migrations(): void
-	{
-		$names = array_map(function ($name) {
-			return '\\board3\\portal\\migrations\\v330' . $name;
-		}, ['', '_b1', '_b2', '_b3', '_b4', '_b5', '_b6', '_b7', '_b8', '_b8_mobile', '_b9', '_b9_mobile', '_b10', '_b10_mobile']);
-
-		$sql = 'DELETE FROM ' . $this->table_prefix . 'migrations
-			WHERE ' . $this->db->sql_in_set('migration_name', $names);
-		$this->db->sql_query($sql);
 	}
 
 	/**

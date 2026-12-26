@@ -577,6 +577,64 @@ ul.portal-topic-list-small.topiclist dd.portal-topic-figure {
 	}
 }
 
+/* classic: simple lists of links, phones and tablets still have the tabs with all details */
+@media (min-width: 901px) {
+	.portal-recent.portal-recent-classic {
+		padding-bottom: 5px;
+	}
+
+	.portal-recent-classic ul.portal-topic-list.topiclist,
+	.portal-recent-classic ul.portal-topic-list.topiclist li.row {
+		border: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	.portal-recent.portal-recent-classic ul.portal-topic-list.topiclist li.row :is(dl, dt) {
+		min-height: 0;
+		background-image: none;
+	}
+
+	.portal-recent.portal-recent-classic ul.portal-topic-list.topiclist dt .list-inner {
+		display: block;
+		position: relative;
+		padding: 0 5px;
+		padding-inline: 22px 5px;
+	}
+
+	.portal-recent-classic .list-inner::before {
+		content: "\f0e5";
+		position: absolute;
+		top: 2px;
+		width: 14px;
+		margin-inline-start: -18px;
+		font: 12px/1.5 FontAwesome;
+		text-align: center;
+	}
+
+	.portal-recent-classic .portal-recent-announcements .list-inner::before {
+		content: "\f0a1";
+	}
+
+	.portal-recent-classic .portal-recent-hot .list-inner::before {
+		content: "\f06d";
+	}
+
+	.portal-recent.portal-recent-classic .portal-topic-list .topictitle {
+		display: block;
+		padding: 2px 0;
+		font-family: inherit;
+		font-size: 1em;
+		line-height: 1.4;
+		white-space: normal;
+	}
+
+	.portal-recent-classic .portal-topic-list :is(.portal-topic-details, .pagination),
+	.portal-recent.portal-recent-classic ul.portal-topic-list.topiclist dd.portal-topic-figure {
+		display: none;
+	}
+}
+
 /* side columns */
 ul.portal-topic-list-small.topiclist li.row {
 	border: 0;
@@ -1235,7 +1293,8 @@ p.portal-side-poll-subtext {
 	}
 }
 
-.icon_portal_search {
+/* prosilver has values for input.search, a class on its own would not be enough */
+input.icon_portal_search {
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23777' stroke-width='2.2'%3E%3Ccircle cx='6.5' cy='6.5' r='4.6'/%3E%3Cpath d='M10 10l5 5'/%3E%3C/svg%3E") !important;
 	background-size: 12px;
 	background-position: 3px center;

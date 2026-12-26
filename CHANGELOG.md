@@ -2,6 +2,19 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour. The exceptions are the new layout and functions for phones and tablets as well as the look of icons, lists of users, the clock and the calendar.
 
+## 3.3.0-b15
+
+### Added
+- Recent: the style on desktops can be selected in the ACP, modern (lists of topics, default) or classic (simple lists of the titles)
+
+### Changed
+- Redirect of the root directory to the portal: runs before the session is started again, like in version 2.4.0. This needs fewer database queries and there is no session ID in the address. It only runs later if users are allowed to hide the portal, because their setting is needed then
+- Migration of 3.3.0: saves the version number of the release instead of the one of the beta. The entries of the betas before 3.3.0-b12 are not removed from the migrations table anymore
+- ACP: the explanation of the setting that replaces the navigation mentions that it applies to all pages of the board
+
+### Fixed
+- Search: the icon in the text field is in the right position on desktops
+
 ## 3.3.0-b14
 
 ### Added

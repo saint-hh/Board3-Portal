@@ -52,6 +52,10 @@ $lang = array_merge($lang, [
 	// Version 3.3
 	'PORTAL_RECENT_ICONS'					=> 'Only topics with these topic icons',
 	'PORTAL_RECENT_ICONS_EXP'				=> 'Do not select anything to show all topics.<br>Select/deselect multiple icons by holding <samp>CTRL</samp> and clicking.',
+	'PORTAL_RECENT_STYLE'				=> 'Style on desktops',
+	'PORTAL_RECENT_STYLE_EXP'			=> 'Modern: topics with icon, author and date like in the lists of topics of phpBB. Classic: simple lists of the titles. Phones and tablets always use the modern style.',
+	'PORTAL_RECENT_MODERN'				=> 'Modern',
+	'PORTAL_RECENT_CLASSIC'				=> 'Classic',
 	'PORTAL_TAB_ANNOUNCEMENTS'	=> 'Announcements',
 	'PORTAL_TAB_HOT'			=> 'Popular',
 	'PORTAL_TAB_TOPICS'			=> 'Topics',

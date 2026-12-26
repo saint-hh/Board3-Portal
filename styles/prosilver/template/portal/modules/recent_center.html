@@ -11,9 +11,9 @@
 	{{ definition.TITLE }}{{ definition.C_BLOCK_H_R }}
 
 	<div class="panel bg1 portal-no-margin portal-topic-panel">
-		<div class="portal-recent">
+		<div class="portal-recent{% if portal_recent.S_CLASSIC %} portal-recent-classic{% endif %}">
 			{% if portal_recent.S_ANNOUNCEMENTS %}
-				<section class="portal-recent-column" data-portal-tab="{{ lang('PORTAL_TAB_ANNOUNCEMENTS') }}">
+				<section class="portal-recent-column portal-recent-announcements" data-portal-tab="{{ lang('PORTAL_TAB_ANNOUNCEMENTS') }}">
 					<strong class="portal-recent-title">{{ lang('PORTAL_RECENT_ANN') }}</strong>
 					<ul class="topiclist topics portal-topic-list">
 						{% set counter = 0 %}
@@ -24,7 +24,7 @@
 				</section>
 			{% endif %}
 			{% if portal_recent.S_HOT_TOPICS %}
-				<section class="portal-recent-column" data-portal-tab="{{ lang('PORTAL_TAB_HOT') }}">
+				<section class="portal-recent-column portal-recent-hot" data-portal-tab="{{ lang('PORTAL_TAB_HOT') }}">
 					<strong class="portal-recent-title">{{ lang('PORTAL_RECENT_HOT_TOPIC') }}</strong>
 					<ul class="topiclist topics portal-topic-list">
 						{% set counter = 0 %}
@@ -35,7 +35,7 @@
 				</section>
 			{% endif %}
 			{% if portal_recent.S_TOPICS %}
-				<section class="portal-recent-column" data-portal-tab="{{ lang('PORTAL_TAB_TOPICS') }}">
+				<section class="portal-recent-column portal-recent-topics" data-portal-tab="{{ lang('PORTAL_TAB_TOPICS') }}">
 					<strong class="portal-recent-title">{{ lang('PORTAL_RECENT_TOPIC') }}</strong>
 					<ul class="topiclist topics portal-topic-list">
 						{% set counter = 0 %}

@@ -52,6 +52,10 @@ $lang = array_merge($lang, [
 	// Version 3.3
 	'PORTAL_RECENT_ICONS'					=> 'Nur Themen mit diesen Themen-Symbolen',
 	'PORTAL_RECENT_ICONS_EXP'				=> 'Nichts auswählen, um alle Themen anzuzeigen.<br>Wählen Sie mehrere Symbole aus/ab, indem Sie beim Klicken die <samp>Strg</samp>-Taste drücken.',
+	'PORTAL_RECENT_STYLE'				=> 'Darstellung am PC',
+	'PORTAL_RECENT_STYLE_EXP'			=> 'Modern: Themen mit Symbol, Autor und Datum wie in den Themenlisten von phpBB. Klassisch: einfache Listen mit den Titeln. Handys und Tablets zeigen immer die moderne Darstellung.',
+	'PORTAL_RECENT_MODERN'				=> 'Modern',
+	'PORTAL_RECENT_CLASSIC'				=> 'Klassisch',
 	'PORTAL_TAB_ANNOUNCEMENTS'	=> 'Bekanntmachungen',
 	'PORTAL_TAB_HOT'			=> 'Beliebt',
 	'PORTAL_TAB_TOPICS'			=> 'Themen',

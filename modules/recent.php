@@ -14,6 +14,12 @@ namespace board3\portal\modules;
 */
 class recent extends module_base
 {
+	/** @var int Lists of topics with icon, author and date. Boards without the setting use it as well. */
+	const STYLE_MODERN = 0;
+
+	/** @var int Simple lists of links on desktops */
+	const STYLE_CLASSIC = 1;
+
 	/**
 	* Allowed columns: Just sum up your options (Exp: left + right = 10)
 	* top		1
@@ -217,6 +223,7 @@ class recent extends module_base
 		$blocks = array_column($rows, 'block');
 		$this->template->assign_block_vars('portal_recent', [
 			'MODULE_ID'			=> $module_id,
+			'S_CLASSIC'			=> (int) $this->config['board3_recent_style_' . $module_id] === self::STYLE_CLASSIC,
 			'S_ANNOUNCEMENTS'	=> in_array('latest_announcements', $blocks),
 			'S_HOT_TOPICS'		=> in_array('latest_hot_topics', $blocks),
 			'S_TOPICS'			=> in_array('latest_topics', $blocks),
@@ -234,6 +241,10 @@ class recent extends module_base
 			'title'	=> 'ACP_PORTAL_RECENT_SETTINGS',
 			'vars'	=> [
 				'legend1'							=> 'ACP_PORTAL_RECENT_SETTINGS',
+				'board3_recent_style_' . $module_id				=> ['lang' => 'PORTAL_RECENT_STYLE',		'validate' => 'int:0:1',	'type' => 'select',			'explain' => true, 'function' => 'build_select', 'params' => [[
+					self::STYLE_MODERN	=> 'PORTAL_RECENT_MODERN',
+					self::STYLE_CLASSIC	=> 'PORTAL_RECENT_CLASSIC',
+				], '{CONFIG_VALUE}']],
 				'board3_max_topics_' . $module_id				=> ['lang' => 'PORTAL_MAX_TOPIC',			'validate' => 'int',		'type' => 'number:0:999',		'explain' => true],
 				'board3_recent_title_limit_' . $module_id		=> ['lang' => 'PORTAL_RECENT_TITLE_LIMIT',	'validate' => 'int',		'type' => 'number:0:999',		'explain' => true],
 				'board3_recent_forum_' . $module_id				=> ['lang' => 'PORTAL_RECENT_FORUM',		'validate' => 'string',		'type' => 'custom',			'explain' => true, 'method' => ['board3.portal.modules_helper', 'generate_forum_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_forums']],
@@ -253,6 +264,7 @@ class recent extends module_base
 		$this->config->set('board3_recent_forum_' . $module_id, '');
 		$this->config->set('board3_recent_exclude_forums_' . $module_id, 1);
 		$this->config->set('board3_recent_icons_' . $module_id, '');
+		$this->config->set('board3_recent_style_' . $module_id, self::STYLE_MODERN);
 		return true;
 	}
 
@@ -267,6 +279,7 @@ class recent extends module_base
 			'board3_recent_forum_' . $module_id,
 			'board3_recent_exclude_forums_' . $module_id,
 			'board3_recent_icons_' . $module_id,
+			'board3_recent_style_' . $module_id,
 		];
 		$sql = 'DELETE FROM ' . CONFIG_TABLE . '
 			WHERE ' . $db->sql_in_set('config_name', $del_config);

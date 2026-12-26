@@ -115,7 +115,9 @@ class listener implements EventSubscriberInterface
 	public static function getSubscribedEvents()
 	{
 		return [
-			'core.user_setup_after'					=> [['change_language'], ['check_redirect']],
+			'core.session_ip_after'					=> 'check_redirect',
+			'core.user_setup'						=> 'check_redirect_user',
+			'core.user_setup_after'					=> 'change_language',
 			'core.viewonline_overwrite_location'	=> 'viewonline_page',
 			'core.page_header'						=> 'add_portal_link',
 			'core.permissions'						=> 'load_permissions',
@@ -168,14 +170,38 @@ class listener implements EventSubscriberInterface
 	/**
 	 * Redirect root to Portal if redirection is enabled
 	 *
-	 * Must not run before the user setup has finished: redirect() needs the
-	 * language files and other extensions may need the user data.
+	 * This runs before the session is started, visitors without cookies do not get
+	 * a second session and the page causes as little load as possible.
 	 */
 	public function check_redirect()
 	{
-		if ($this->config['board3_root_redirect'] && !$this->user_hides_portal() && $this->request->server('REQUEST_URI', '') == (rtrim($this->config['script_path'], '/') . '/'))
+		if (!$this->config['board3_user_hide'])
 		{
-			// The session ID prevents a second session for visitors without cookies, e.g. bots
+			$this->redirect_root();
+		}
+	}
+
+	/**
+	 * Redirect root to Portal if users are allowed to hide the portal
+	 *
+	 * The setting of the user is needed in this case, it is not available earlier.
+	 */
+	public function check_redirect_user()
+	{
+		if ($this->config['board3_user_hide'] && !$this->user_hides_portal())
+		{
+			$this->redirect_root();
+		}
+	}
+
+	/**
+	 * Redirect to the portal if the root directory of the board has been requested
+	 */
+	protected function redirect_root()
+	{
+		if ($this->config['board3_root_redirect'] && $this->request->server('REQUEST_URI', '') == (rtrim($this->config['script_path'], '/') . '/'))
+		{
+			// If there is a session already, its ID prevents a second one for visitors without cookies, e.g. bots
 			redirect(append_sid($this->root_path . ($this->config['enable_mod_rewrite'] ? '' : "app.{$this->php_ext}/") . 'portal', false, false));
 		}
 	}
