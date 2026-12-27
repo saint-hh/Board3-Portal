@@ -30,8 +30,9 @@ class v330 extends migration
 				],
 				$this->table_prefix . 'users' => [
 					'user_b3p_hide'			=> ['BOOL', 0],
-					// IDs of the forums that are not shown on the page with new posts
-					'user_b3p_feed_hide'	=> ['TEXT', ''],
+					// IDs of the forums that are not shown on the page with new posts.
+					// This has to be NULL, MySQL does not support defaults for text columns
+					'user_b3p_feed_hide'	=> ['TEXT', null],
 				],
 			],
 		];

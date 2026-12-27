@@ -2,6 +2,11 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour. The exceptions are the new layout and functions for phones and tablets as well as the look of icons, lists of users, the clock and the calendar.
 
+## 3.3.0-b17
+
+### Fixed
+- New users could not register on boards with MySQL or MariaDB (since 3.3.0-b10), the error was "Field 'user_b3p_feed_hide' doesn't have a default value". The database of these boards is repaired as soon as the portal is enabled again, all settings are kept
+
 ## 3.3.0-b16
 
 ### Added
