@@ -1,0 +1,9 @@
+{# Search field without any selection. search: values of forum_search::get_vars(), PLACEHOLDER is optional #}
+{% for search in searches ?? loops.portal_search_form %}
+{% set placeholder = search.PLACEHOLDER ?: lang('SEARCH_MINI') %}
+<form class="portal-search-form" method="get" action="{{ search.U_SEARCH }}" role="search">
+	<input type="search" name="keywords" maxlength="128" class="inputbox search icon_portal_search" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" title="{{ lang('SEARCH_KEYWORDS') }}" required>
+	{{ search.S_HIDDEN_FIELDS }}
+	<input type="submit" value="{{ lang('GO') }}" class="button2">
+</form>
+{% endfor %}

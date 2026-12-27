@@ -1,43 +1,3 @@
-<script>
-function qsearch_onSubmit()
-{
-	qs_enginename = document.getElementById('qsearch_select').value;
-	qs_keywords = encodeURIComponent(document.getElementById('searchfield').value);
-	switch( qs_enginename )
-	{
-	case 'site':
-		break;
-	case 'author':
-		qs_search_url = '{{ U_SEARCH|escape('js') }}'.replace(/&amp;/g, '&');
-		window.open(qs_search_url + ((qs_search_url.indexOf('?') === -1) ? '?' : '&') + 'author=' + qs_keywords, '_self', '');
-		return false;
-	case 'wikipedia':
-		window.open('http://en.wikipedia.org/wiki/' + qs_keywords, '_wikipedia', '');
-		return false;
-	case 'google':
-		window.open('http://www.google.com/search?q=' + qs_keywords, '_google', '');
-		return false;
-	case 'yahoo':
-		window.open('http://search.yahoo.com/search?p=' + qs_keywords, '_yahoo', '');
-		return false;
-	case 'bing':
-		window.open('http://www.bing.com/search?q=' + qs_keywords, '_bing', '');
-		return false;
-	case 'lycos':
-		window.open('http://lycos.com/search?kw=' + qs_keywords, '_lycos', '');
-		return false;
-	default:
-		if( (i = qsearch_findEngine(qs_enginename)) >= 0 )
-		{
-			window.open(qsearch_engines[i].url + qs_keywords, '_blank', '');
-			return false;
-		}
-		break;
-	}
-	return true;
-}
-</script>
-
 {{ definition.LR_BLOCK_H_L }}
 	{% if definition.S_BLOCK_ICON %}
 		{% if definition.FA_ENABLED %}
@@ -48,42 +8,5 @@ function qsearch_onSubmit()
 	{% endif %}
 {{ definition.TITLE }}{{ definition.LR_BLOCK_H_R }}
 
-<form id="qsearch_form" method="post" action="{{ U_SEARCH }}" onsubmit="return qsearch_onSubmit();">
-	<p>
-		<input type="text"
-			tabindex="6"
-			name="keywords"
-			id="searchfield"
-			maxlength="40"
-			title="{{ lang('SEARCH_KEYWORDS') }}"
-			class="inputbox search icon_portal_search"
-			value="{% if SEARCH_WORDS%}{{ SEARCH_WORDS }}{% else %}{{ lang('SEARCH_MINI') }}{% endif %}"
-			onclick="if(this.value=='{{ lang('SEARCH_MINI')|escape('js') }}')this.value='';"
-			onblur="if(this.value=='')this.value='{{ lang('SEARCH_MINI')|escape('js') }}';">
-	</p>
-
-	<p>
-		<select name="portal-search" id="qsearch_select" tabindex="7">
-			{%- if S_DISPLAY_SEARCH -%}
-				<optgroup label="{{ lang('PORTAL_SEARCH_SITE') }}">
-					<option value="site">{{ lang('PORTAL_SEARCH_POSTS') }}</option>
-					<option value="author">{{ lang('PORTAL_SEARCH_AUTHOR') }}</option>
-				</optgroup>
-			{%- endif -%}
-			<optgroup label="{{ lang('PORTAL_SEARCH_ENGINE') }}">
-				<option value="wikipedia">{{ lang('PORTAL_WIKIPEDIA') }}</option>
-				<option value="google">{{ lang('PORTAL_GOOGLE') }}</option>
-				<option value="yahoo">{{ lang('PORTAL_YAHOO') }}</option>
-				<option value="bing">{{ lang('PORTAL_BING') }}</option>
-				<option value="lycos">{{ lang('PORTAL_LYCOS') }}</option>
-			</optgroup>
-		</select>
-		<input type="hidden" name="search_fields" value="all">
-		<input type="hidden" name="show_results" value="topics">
-		<input type="submit" value="{{ lang('PORTAL_SEARCH_GO') }}" class="button2" tabindex="8">
-	</p>
-</form>
-	{%- if S_DISPLAY_SEARCH -%}
-		<a class="portal-search" href="{{ U_SEARCH }}">{{ lang('PORTAL_SEARCH_ADV') }}</a>
-	{%- endif -%}
+{% INCLUDE 'portal/modules/_search.html' %}
 {{ definition.LR_BLOCK_F_L }}{{ definition.LR_BLOCK_F_R }}

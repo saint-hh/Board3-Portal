@@ -2,6 +2,26 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour. The exceptions are the new layout and functions for phones and tablets as well as the look of icons, lists of users, the clock and the calendar.
 
+## 3.3.0-b16
+
+### Added
+- Search: the module can be limited to forums, for example to search a FAQ only. It has an introduction, links to the forums and its own text in the empty field. It can be added several times and to all columns, the external search engines can be hidden
+- Placeholders in the welcome message and custom blocks: `{SEARCH:2}` for a search field, `{FORUM:2}` for a link to a forum and `{TOPICS:2:5}` for the latest topics. The permissions of the user apply. They can be inserted with buttons in the ACP, the preview shows a simplified version
+- ACP: modules can be exported to a file with all of their settings and imported again, also on another board. Forums are found by their names. Imported modules are disabled until they have been checked
+- ACP: the whole portal can be backed up to a file and restored again. This includes the general settings and all modules with their arrangement and settings. The state before the restoration is saved, so it is possible to undo it
+- Example extension for developers with a module and a replaced template, it is a separate download
+
+### Changed
+- Search: works without JavaScript on the board itself, the external search engines use secure addresses and Wikipedia the language of the user
+- The dependencies of the modules search, custom block and welcome message have changed. Extensions that use their classes have to be adapted
+- Styles: the form of the search module has the class `portal-search-form` instead of the ID `qsearch_form`, the content of the template `search_side.html` is in `_search.html`
+
+### Removed
+- Search: Lycos
+
+### Fixed
+- ACP: the first click after writing a custom block or the welcome message was lost because the size of the text box changed
+
 ## 3.3.0-b15
 
 ### Added

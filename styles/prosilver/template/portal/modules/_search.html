@@ -1,0 +1,43 @@
+{# Content of the search module, the templates for the center and the side columns share it #}
+{% for portal_search in loops.portal_search %}
+{% if portal_search.MODULE_ID eq definition.MODULE_ID %}
+	{% if portal_search.TEXT %}<p class="portal-search-text">{{ portal_search.TEXT }}</p>{% endif %}
+	{% if portal_search.forum %}
+		<p class="portal-search-forums">{% for forum in portal_search.forum %}{% if not loop.first %}, {% endif %}<a href="{{ forum.U_FORUM }}">{{ forum.NAME }}</a>{% endfor %}</p>
+	{% endif %}
+
+	{% if portal_search.ENGINES or portal_search.S_AUTHOR %}
+		{% set placeholder = portal_search.PLACEHOLDER ?: lang('SEARCH_MINI') %}
+		<form class="portal-search-form portal-search-select" method="get" action="{{ portal_search.U_SEARCH ?: portal_search.ENGINES|first.U_ENGINE }}" role="search" data-portal-search>
+			<p>
+				<input type="search" name="keywords" maxlength="128" class="inputbox search icon_portal_search" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" title="{{ lang('SEARCH_KEYWORDS') }}" required>
+			</p>
+			<p>
+				<select name="portal-search" aria-label="{{ lang('PORTAL_SEARCH_SITE') }}">
+					{% if portal_search.S_AVAILABLE %}
+						<optgroup label="{{ lang('PORTAL_SEARCH_SITE') }}">
+							<option value="site">{{ lang('PORTAL_SEARCH_POSTS') }}</option>
+							<option value="author">{{ lang('PORTAL_SEARCH_AUTHOR') }}</option>
+						</optgroup>
+					{% endif %}
+					{% if portal_search.ENGINES %}
+						<optgroup label="{{ lang('PORTAL_SEARCH_ENGINE') }}">
+							{% for engine in portal_search.ENGINES %}
+								<option value="engine" data-url="{{ engine.U_ENGINE }}">{{ lang(engine.NAME) }}</option>
+							{% endfor %}
+						</optgroup>
+					{% endif %}
+				</select>
+				{{ portal_search.S_HIDDEN_FIELDS }}
+				<input type="submit" value="{{ lang('GO') }}" class="button2">
+			</p>
+		</form>
+	{% else %}
+		{% include '@board3_portal/portal/modules/_search_form.html' with {'searches': [portal_search]} %}
+	{% endif %}
+
+	{% if portal_search.S_AVAILABLE and not portal_search.S_FORUMS %}
+		<a class="portal-search" href="{{ portal_search.U_SEARCH }}">{{ lang('PORTAL_SEARCH_ADV') }}</a>
+	{% endif %}
+{% endif %}
+{% endfor %}

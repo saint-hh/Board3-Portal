@@ -493,6 +493,22 @@ class portal_module
 				{
 					$this->reset_mobile($id, $mode);
 				}
+				else if ($action == 'export')
+				{
+					$this->export_module($form_key, $portal_modules);
+				}
+				else if ($action == 'import')
+				{
+					$this->import_module($form_key);
+				}
+				else if ($action == 'backup')
+				{
+					$this->backup_portal($form_key);
+				}
+				else if (($action == 'restore' || $action == 'undo_restore') && !$this->request->is_set_post('cancel'))
+				{
+					$this->restore_portal($id, $mode, $action, $form_key);
+				}
 
 				$add_list = $this->request->variable('add', ['' => '']);
 				$add_module = key($add_list);
@@ -509,72 +525,7 @@ class portal_module
 							break;
 						}
 
-						// Do not add modules that shouldn't be added
-						if (!$this->modules_constraints->can_add_module($this->c_class, $add_column))
-						{
-							trigger_error($this->language->lang('UNABLE_TO_ADD_MODULE') . adm_back_link($this->u_action), E_USER_WARNING);
-						}
-
-						// Do not install if module already exists in the
-						// column and it can't be added more than once
-						if (!$this->c_class->can_multi_include() && !$this->modules_constraints->can_move_module($this->portal_columns->number_to_string($add_column), $module_classname))
-						{
-							trigger_error($this->language->lang('MODULE_ADD_ONCE') . adm_back_link($this->u_action), E_USER_WARNING);
-						}
-
-						$sql = 'SELECT module_order
-							FROM ' . PORTAL_MODULES_TABLE . '
-							WHERE module_column = ' . (int) $add_column . '
-							ORDER BY module_order DESC';
-						$result = $this->db->sql_query_limit($sql, 1);
-						$module_order = 1 + (int) $this->db->sql_fetchfield('module_order');
-						$this->db->sql_freeresult($result);
-
-						$sql_ary = [
-							'module_classname'		=> $module_classname,
-							'module_column'			=> $add_column,
-							'module_order'			=> $module_order,
-							'module_name'			=> $this->c_class->get_name(),
-							'module_image_src'		=> $this->c_class->get_image(),
-							'module_group_ids'		=> '',
-							'module_image_height'	=> 16,
-							'module_image_width'	=> 16,
-							'module_status'			=> self::B3_MODULE_ENABLED,
-							'module_fa_icon'		=> $this->c_class->fa_icon ?? '',
-							'module_group_mode'		=> \board3\portal\controller\helper::GROUP_MODE_ANY,
-							// Modules that are added to phones do not change the view of desktops
-							'module_mobile'			=> $is_mobile ? \board3\portal\controller\helper::MOBILE_ONLY : \board3\portal\controller\helper::MOBILE_AUTO,
-						];
-						$sql = 'INSERT INTO ' . PORTAL_MODULES_TABLE . ' ' . $this->db->sql_build_array('INSERT', $sql_ary);
-						$this->db->sql_query($sql);
-
-						$module_id = $this->db->sql_nextid();
-
-						$error = $this->c_class->install($module_id);
-
-						$this->cache->purge(); // make sure we don't get errors after re-adding a module
-
-						// if something went wrong, handle the errors accordingly and undo the above query
-						if (!empty($error) && $error != true)
-						{
-							if (is_array($error))
-							{
-								$error_output = '';
-								foreach ($error as $cur_error)
-								{
-									$error_output .= $cur_error . '<br>';
-								}
-							}
-							else
-							{
-								$error_output = $error;
-							}
-
-							$sql = 'DELETE FROM ' . PORTAL_MODULES_TABLE . ' WHERE module_id = ' . (int) $module_id;
-							$this->db->sql_query($sql);
-
-							trigger_error($error_output . adm_back_link($this->u_action));
-						}
+						$module_id = $this->add_module($module_classname, $add_column, $is_mobile);
 
 						meta_refresh(3, $this->modules_manager->get_module_link('config', $module_id));
 
@@ -683,6 +634,9 @@ class portal_module
 						}
 					}
 
+					$backup = $this->phpbb_container->get('board3.portal.modules.backup');
+					$previous_backup = $is_mobile ? null : $backup->parse($backup->get_previous());
+
 					$this->template->assign_vars([
 						'ICON_MOVE_LEFT'			=> '<i class="icon portal-acp-icon acp-icon portal-acp-icon-move-left fa-arrow-circle-left fa-fw" title="' . $this->language->lang('MOVE_LEFT') . '"></i>',
 						'ICON_MOVE_LEFT_DISABLED'	=> '<i class="icon portal-acp-icon acp-icon portal-acp-icon-disabled fa-arrow-circle-left fa-fw" title="' . $this->language->lang('MOVE_LEFT') . '"></i>',
@@ -695,6 +649,12 @@ class portal_module
 						'S_MOBILE_CLASSIC'			=> $is_mobile && !$this->config['board3_mobile_menu'],
 						'U_VIEW_DESKTOP'			=> $u_desktop,
 						'U_VIEW_MOBILE'				=> $u_desktop . '&amp;view=' . self::VIEW_MOBILE,
+						'U_EXPORT'					=> $u_desktop . '&amp;action=export',
+						'U_IMPORT'					=> $u_desktop . '&amp;action=import',
+						'U_BACKUP'					=> $u_desktop . '&amp;action=backup',
+						'U_RESTORE'					=> $u_desktop . '&amp;action=restore',
+						'U_UNDO_RESTORE'			=> $u_desktop . '&amp;action=undo_restore',
+						'PREVIOUS_BACKUP_DATE'		=> $previous_backup ? $this->user->format_date($previous_backup['created']) : '',
 						'U_PLACE'					=> $this->get_arrange_link('place', 0),
 						'U_RESET_MOBILE'			=> $this->u_action . '&amp;action=reset_mobile',
 					]);
@@ -708,6 +668,297 @@ class portal_module
 				trigger_error($this->language->lang('NO_MODE') . adm_back_link($this->u_action), E_USER_WARNING);
 			break;
 		}
+	}
+
+	/**
+	* Add a module to the portal
+	*
+	* @param string	$module_classname	Class of the module
+	* @param int	$add_column			Number of the column
+	* @param bool	$is_mobile			True if the module is only shown on phones and tablets
+	* @param array	$columns			Other values for the database than the default ones
+	*
+	* @return int Module ID
+	*/
+	protected function add_module($module_classname, $add_column, $is_mobile, $columns = [])
+	{
+		// Do not add modules that shouldn't be added
+		if (!$this->modules_constraints->can_add_module($this->c_class, $add_column))
+		{
+			trigger_error($this->language->lang('UNABLE_TO_ADD_MODULE') . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+
+		// Do not install if module already exists in the
+		// column and it can't be added more than once
+		if (!$this->c_class->can_multi_include() && !$this->modules_constraints->can_move_module($this->portal_columns->number_to_string($add_column), $module_classname))
+		{
+			trigger_error($this->language->lang('MODULE_ADD_ONCE') . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+
+		$sql = 'SELECT module_order
+			FROM ' . PORTAL_MODULES_TABLE . '
+			WHERE module_column = ' . (int) $add_column . '
+			ORDER BY module_order DESC';
+		$result = $this->db->sql_query_limit($sql, 1);
+		$module_order = 1 + (int) $this->db->sql_fetchfield('module_order');
+		$this->db->sql_freeresult($result);
+
+		$sql_ary = array_merge([
+			'module_classname'		=> $module_classname,
+			'module_column'			=> $add_column,
+			'module_order'			=> $module_order,
+			'module_name'			=> $this->c_class->get_name(),
+			'module_image_src'		=> $this->c_class->get_image(),
+			'module_group_ids'		=> '',
+			'module_image_height'	=> 16,
+			'module_image_width'	=> 16,
+			'module_status'			=> self::B3_MODULE_ENABLED,
+			'module_fa_icon'		=> $this->c_class->fa_icon ?? '',
+			'module_group_mode'		=> \board3\portal\controller\helper::GROUP_MODE_ANY,
+			// Modules that are added to phones do not change the view of desktops
+			'module_mobile'			=> $is_mobile ? \board3\portal\controller\helper::MOBILE_ONLY : \board3\portal\controller\helper::MOBILE_AUTO,
+		], $columns);
+		$sql = 'INSERT INTO ' . PORTAL_MODULES_TABLE . ' ' . $this->db->sql_build_array('INSERT', $sql_ary);
+		$this->db->sql_query($sql);
+
+		$module_id = (int) $this->db->sql_nextid();
+
+		$error = $this->c_class->install($module_id);
+
+		$this->cache->purge(); // make sure we don't get errors after re-adding a module
+
+		// if something went wrong, handle the errors accordingly and undo the above query
+		if (!empty($error) && $error !== true)
+		{
+			$sql = 'DELETE FROM ' . PORTAL_MODULES_TABLE . ' WHERE module_id = ' . (int) $module_id;
+			$this->db->sql_query($sql);
+
+			trigger_error(implode('<br>', (array) $error) . adm_back_link($this->u_action));
+		}
+
+		return $module_id;
+	}
+
+	/**
+	* Check the form token of the export and the import
+	*
+	* @param string $form_key Name of the form
+	*/
+	protected function check_transfer_form($form_key)
+	{
+		if (!check_form_key($form_key))
+		{
+			trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+	}
+
+	/**
+	* Download the settings of a module
+	*
+	* @param string	$form_key		Name of the form
+	* @param array	$portal_modules	Database rows of all modules
+	*/
+	protected function export_module($form_key, $portal_modules)
+	{
+		$this->check_transfer_form($form_key);
+
+		$module_id = $this->request->variable('export_module', 0);
+		$row = array_column($portal_modules, null, 'module_id')[$module_id] ?? null;
+
+		if ($row === null || !$this->portal_helper->get_module($row['module_classname']))
+		{
+			trigger_error($this->language->lang('MODULE_NOT_EXISTS') . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+
+		$filename = preg_replace('#^.*\\\\|[^a-z0-9_]+#i', '', $row['module_classname']);
+
+		$this->send_file($this->phpbb_container->get('board3.portal.modules.transfer')->export($row), 'portal_' . $filename . '_' . $module_id . '.json');
+	}
+
+	/**
+	* Send a file with settings to the browser
+	*
+	* @param array	$data		Content of the file
+	* @param string	$filename	Name of the file
+	*/
+	protected function send_file($data, $filename)
+	{
+		$response = new \Symfony\Component\HttpFoundation\JsonResponse($data);
+		$response->setEncodingOptions(JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+		$response->headers->set('Content-Disposition', 'attachment; filename="' . $filename . '"');
+		$response->headers->set('X-Content-Type-Options', 'nosniff');
+		$response->send();
+
+		garbage_collection();
+		exit_handler();
+	}
+
+	/**
+	* Get the content of an uploaded file
+	*
+	* @param string	$name		Name of the field
+	* @param int	$max_size	Maximum size in bytes
+	*
+	* @return string Content of the file
+	*/
+	protected function get_upload($name, $max_size)
+	{
+		$file = $this->request->file($name);
+
+		if (empty($file['tmp_name']) || $file['tmp_name'] === 'none' || !is_uploaded_file($file['tmp_name']) || $file['size'] > $max_size)
+		{
+			trigger_error($this->language->lang('PORTAL_IMPORT_NO_FILE') . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+
+		return (string) file_get_contents($file['tmp_name']);
+	}
+
+	/**
+	* Download a backup of the portal
+	*
+	* @param string $form_key Name of the form
+	*/
+	protected function backup_portal($form_key)
+	{
+		$this->check_transfer_form($form_key);
+		$this->send_file($this->phpbb_container->get('board3.portal.modules.backup')->create(), 'portal_backup_' . $this->user->format_date(time(), 'Y-m-d_H-i', true) . '.json');
+	}
+
+	/**
+	* Restore the portal from a file or from the state before it has been restored
+	*
+	* @param int|string	$id			ID of the ACP module
+	* @param string		$mode		Mode of the ACP module
+	* @param string		$action		Action, restore or undo_restore
+	* @param string		$form_key	Name of the form
+	*/
+	protected function restore_portal($id, $mode, $action, $form_key)
+	{
+		/** @var \board3\portal\portal\modules\backup $backup */
+		$backup = $this->phpbb_container->get('board3.portal.modules.backup');
+		$is_confirmed = $this->request->is_set_post('confirm');
+
+		if (!$is_confirmed)
+		{
+			$this->check_transfer_form($form_key);
+		}
+
+		if ($action === 'undo_restore')
+		{
+			$content = $backup->get_previous();
+		}
+		else if ($is_confirmed)
+		{
+			// The file has been encoded because the request class changes special characters
+			$content = (string) base64_decode($this->request->variable('backup_data', ''));
+		}
+		else
+		{
+			$content = $this->get_upload('restore_file', $backup::MAX_FILESIZE);
+		}
+
+		$data = $backup->parse($content);
+		if ($data === null)
+		{
+			trigger_error($this->language->lang('PORTAL_RESTORE_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+		if ($backup->is_newer($data))
+		{
+			trigger_error($this->language->lang('PORTAL_RESTORE_NEWER', utf8_htmlspecialchars($data['version'])) . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+
+		$unavailable = $backup->get_unavailable($data);
+		$date = $this->user->format_date($data['created']);
+
+		if (confirm_box(true))
+		{
+			try
+			{
+				$check = $backup->restore($data);
+			}
+			catch (\RuntimeException $exception)
+			{
+				trigger_error($this->language->lang('PORTAL_RESTORE_FAILED') . '<br><br>' . $exception->getMessage() . adm_back_link($this->u_action), E_USER_WARNING);
+			}
+
+			$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_RESTORED', false, [$date]);
+
+			trigger_error($this->language->lang('PORTAL_RESTORE_SUCCESS')
+				. $this->get_module_list('PORTAL_RESTORE_UNAVAILABLE', $unavailable)
+				. $this->get_module_list('PORTAL_RESTORE_DISABLED', $check['disabled'])
+				. $this->get_module_list('PORTAL_RESTORE_FORUMS', $check['forums'])
+				. adm_back_link($this->u_action));
+		}
+
+		$transfer = $this->phpbb_container->get('board3.portal.modules.transfer');
+		$message = $this->language->lang('PORTAL_RESTORE_CONFIRM', $date, utf8_htmlspecialchars($data['version']), count($data['modules']) - count($unavailable))
+			. ($transfer->is_same_board($data) ? '' : '<br><br>' . $this->language->lang('PORTAL_RESTORE_OTHER_BOARD'))
+			. $this->get_module_list('PORTAL_RESTORE_UNAVAILABLE', $unavailable);
+
+		confirm_box(false, $message, build_hidden_fields([
+			'i'				=> $id,
+			'mode'			=> $mode,
+			'action'		=> $action,
+			'backup_data'	=> ($action === 'restore') ? base64_encode($content) : '',
+		]));
+	}
+
+	/**
+	* Get a list of modules for a message
+	*
+	* @param string	$lang_key	Language key of the introduction
+	* @param array	$names		Names of the modules
+	*
+	* @return string HTML code, empty if there are no modules
+	*/
+	protected function get_module_list($lang_key, $names)
+	{
+		$names = array_map(function ($name) {
+			return utf8_htmlspecialchars($this->language->lang($name));
+		}, $names);
+
+		return $names ? '<br><br>' . $this->language->lang($lang_key, implode($this->language->lang('COMMA_SEPARATOR'), $names)) : '';
+	}
+
+	/**
+	* Add a module with the settings of a file
+	*
+	* @param string $form_key Name of the form
+	*/
+	protected function import_module($form_key)
+	{
+		$this->check_transfer_form($form_key);
+
+		/** @var \board3\portal\portal\modules\transfer $transfer */
+		$transfer = $this->phpbb_container->get('board3.portal.modules.transfer');
+		$column = $this->portal_columns->string_to_number($this->request->variable('import_column', ''));
+
+		$data = $transfer->parse($this->get_upload('import_file', $transfer::MAX_FILESIZE));
+		if ($data === null)
+		{
+			trigger_error($this->language->lang('PORTAL_IMPORT_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+
+		$module_classname = $data['module']['module_classname'];
+		if (!($this->c_class = $this->portal_helper->get_module($module_classname)))
+		{
+			trigger_error($this->language->lang('PORTAL_IMPORT_UNKNOWN', utf8_htmlspecialchars($module_classname)) . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+
+		$module_id = $this->add_module($module_classname, $column, false, $transfer->get_columns($data));
+		$notices = $transfer->import($data, $module_id);
+		$this->cache->purge();
+
+		$this->board3_controller_helper->load_module_language($this->c_class);
+		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_PORTAL_MODULE_IMPORTED', false, [$this->language->lang($this->c_class->get_name())]);
+
+		$message = $this->language->lang('PORTAL_IMPORT_SUCCESS');
+		foreach ($notices as $notice)
+		{
+			$message .= '<br><br>' . $this->language->lang($notice);
+		}
+
+		trigger_error($message . '<br><br><a href="' . $this->modules_manager->get_module_link('config', $module_id) . '">' . $this->language->lang('PORTAL_IMPORT_EDIT') . '</a>' . adm_back_link($this->u_action));
 	}
 
 	/**

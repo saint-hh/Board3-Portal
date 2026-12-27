@@ -241,8 +241,9 @@ function change_palette()
 				<label for="welcome_message">{{ lang('ACP_PORTAL_WELCOME_MESSAGE') }}{{ lang('COLON') }}</label><br>
 				<span>{{ lang('ACP_PORTAL_WELCOME_MESSAGE_EXP') }}</span>
 			</dt>
-			<dd><textarea name="welcome_message" id="welcome_message" cols="6" rows="12">{{ WELCOME_MESSAGE }}</textarea></dd>
+			<dd><textarea name="welcome_message" id="welcome_message" cols="6" rows="12" class="no-auto-resize">{{ WELCOME_MESSAGE }}</textarea></dd>
 		</dl>
+		{% include 'portal/acp_portal_placeholders.html' with {'textarea': 'welcome_message'} %}
 		{% if S_AUTH %}
 			{% for auth_tpl in loops.auth_tpl %}
 				{{ auth_tpl.TPL }}

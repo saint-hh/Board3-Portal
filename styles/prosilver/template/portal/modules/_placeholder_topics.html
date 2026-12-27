@@ -1,0 +1,6 @@
+{# List of topics inside of a text, see portal/placeholders.php #}
+<ul class="topiclist topics portal-topic-list portal-placeholder-topics{% if loops.portal_placeholder_topics|first.S_SMALL %} portal-topic-list-small{% endif %}">
+	{% for topic in loops.portal_placeholder_topics %}
+		{% include '@board3_portal/portal/modules/_topic_row.html' with {'topic': topic, 'figure': 'REPLIES', 'row_class': topic.S_ROW_COUNT is even ? 'bg1' : 'bg2'} %}
+	{% endfor %}
+</ul>

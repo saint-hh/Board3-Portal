@@ -394,6 +394,42 @@ class arrangement
 	}
 
 	/**
+	 * Get the order on phones and tablets for a backup
+	 *
+	 * @return array Module IDs by the names of the columns, empty if they do not have their own order
+	 */
+	public function get_order()
+	{
+		return $this->get_lists();
+	}
+
+	/**
+	 * Restore the order on phones and tablets
+	 *
+	 * @param mixed $lists Module IDs of the backup by the names of the columns
+	 * @param array $ids   Current module IDs with the ones of the backup as keys
+	 */
+	public function set_order($lists, $ids)
+	{
+		$order = [];
+
+		foreach (is_array($lists) && $lists ? self::MOBILE_COLUMNS : [] as $column)
+		{
+			$order[$column] = [];
+
+			foreach ((array) ($lists[$column] ?? []) as $module_id)
+			{
+				if (is_int($module_id) && isset($ids[$module_id]))
+				{
+					$order[$column][] = $ids[$module_id];
+				}
+			}
+		}
+
+		$this->store_lists($order);
+	}
+
+	/**
 	 * Load the lists of the mobile columns
 	 *
 	 * @return array Module IDs by the names of the columns, empty if phones and tablets do not have their own order

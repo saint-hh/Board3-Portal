@@ -233,8 +233,9 @@ function change_palette()
 				<label for="custom_code">{{ lang('ACP_PORTAL_CUSTOM_CODE') }}{{ lang('COLON') }}</label><br>
 				<span>{{ lang('ACP_PORTAL_CUSTOM_CODE_EXP') }}</span>
 			</dt>
-			<dd><textarea name="custom_code" id="custom_code" cols="6" rows="12">{{ CUSTOM_CODE }}</textarea></dd>
+			<dd><textarea name="custom_code" id="custom_code" cols="6" rows="12" class="no-auto-resize">{{ CUSTOM_CODE }}</textarea></dd>
 		</dl>
+		{% include 'portal/acp_portal_placeholders.html' with {'textarea': 'custom_code'} %}
 		<dl class="portal-yes-no">
 			<dt>
 				<label for="custom_use_bbcode">{{ lang('ACP_PORTAL_CUSTOM_BBCODE') }}</label><br>

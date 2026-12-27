@@ -79,6 +79,7 @@ services:
             - '@user'
             - '@log'
             - '@board3.portal.modules_helper'
+            - '@board3.portal.placeholders'
         tags:
             - { name: board3.portal.module }
 
@@ -247,9 +248,10 @@ services:
     board3.portal.module.search:
         class: board3\portal\modules\search
         arguments:
+            - '@config'
+            - '@board3.portal.forum_search'
             - '@template'
-            - '%core.php_ext%'
-            - '%core.root_path%'
+            - '@user'
         tags:
             - { name: board3.portal.module }
 
@@ -311,6 +313,7 @@ services:
             - '%core.root_path%'
             - '%core.php_ext%'
             - '@board3.portal.modules_helper'
+            - '@board3.portal.placeholders'
         tags:
             - { name: board3.portal.module }
 

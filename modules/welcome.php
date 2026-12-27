@@ -73,6 +73,9 @@ class welcome extends module_base
 	/** @var \board3\portal\includes\modules_helper */
 	protected $modules_helper;
 
+	/** @var \board3\portal\portal\placeholders */
+	protected $placeholders;
+
 	/**
 	* Construct a welcome object
 	*
@@ -84,6 +87,7 @@ class welcome extends module_base
 	* @param string $phpbb_root_path phpBB root path
 	* @param string $phpEx php file extension
 	* @param \board3\portal\includes\modules_helper $modules_helper Portal modules helper
+	* @param \board3\portal\portal\placeholders $placeholders Placeholders in texts
 	*/
 	public function __construct(
 		$config,
@@ -93,6 +97,7 @@ class welcome extends module_base
 		$phpbb_root_path,
 		$phpEx,
 		$modules_helper,
+		$placeholders,
 	)
 	{
 		$this->config			= $config;
@@ -102,6 +107,7 @@ class welcome extends module_base
 		$this->phpbb_root_path	= $phpbb_root_path;
 		$this->php_ext			= $phpEx;
 		$this->modules_helper	= $modules_helper;
+		$this->placeholders		= $placeholders;
 	}
 
 	/**
@@ -118,7 +124,7 @@ class welcome extends module_base
 		$text = generate_text_for_display($portal_config['board3_welcome_message_' . $module_id], $uid, $bitfield, $bbcode_options);
 
 		$this->template->assign_vars([
-			'PORTAL_WELCOME_MSG'	=> $this->modules_helper->replace_username($text),
+			'PORTAL_WELCOME_MSG'	=> $this->placeholders->replace($text),
 		]);
 
 		return 'welcome_center.html';
@@ -229,7 +235,7 @@ class welcome extends module_base
 				$text = generate_text_for_display($text, $uid, $bitfield, $options);
 
 				$this->template->assign_vars([
-					'PREVIEW_TEXT'		=> $text,
+					'PREVIEW_TEXT'		=> $this->placeholders->preview($text),
 					'S_PREVIEW'			=> true,
 				]);
 
@@ -252,6 +258,7 @@ class welcome extends module_base
 					'S_BBCODE_QUOTE'		=> true,
 					'S_BBCODE_ALLOWED'		=> true,
 					'MAX_FONT_SIZE'			=> (int) $this->config['max_post_font_size'],
+					'S_FORUM_OPTIONS'		=> make_forum_select(false, false, true),
 				]);
 
 				if (!function_exists('display_forums'))

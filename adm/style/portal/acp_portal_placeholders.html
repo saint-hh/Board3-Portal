@@ -1,0 +1,17 @@
+{# Inserts placeholders into a text box. textarea: ID of the text box #}
+<dl>
+	<dt>
+		<label for="portal_placeholder_forum">{{ lang('PORTAL_PLACEHOLDERS') }}{{ lang('COLON') }}</label><br>
+		<span>{{ lang('PORTAL_PLACEHOLDERS_EXP') }}</span>
+	</dt>
+	<dd class="portal-placeholders" data-textarea="{{ textarea }}">
+		<select id="portal_placeholder_forum">{{ S_FORUM_OPTIONS }}</select>
+		<span class="portal-placeholder-buttons">
+			<input type="button" class="button2" data-placeholder="{SEARCH:%d}" value="{{ lang('PORTAL_PLACEHOLDER_SEARCH') }}">
+			<input type="button" class="button2" data-placeholder="{FORUM:%d}" value="{{ lang('PORTAL_PLACEHOLDER_FORUM') }}">
+			<input type="button" class="button2" data-placeholder="{TOPICS:%d:5}" value="{{ lang('PORTAL_PLACEHOLDER_TOPICS') }}">
+			<input type="button" class="button2" data-placeholder="{USERNAME}" value="{{ lang('PORTAL_PLACEHOLDER_USERNAME') }}">
+		</span>
+	</dd>
+</dl>
+{% INCLUDEJS 'portal/placeholders.js' %}

@@ -82,6 +82,9 @@ class custom extends module_base
 	/** @var \board3\portal\includes\modules_helper */
 	protected $modules_helper;
 
+	/** @var \board3\portal\portal\placeholders */
+	protected $placeholders;
+
 	/**
 	* Construct a custom module object
 	*
@@ -94,8 +97,9 @@ class custom extends module_base
 	* @param \phpbb\user $user phpBB user object
 	* @param \phpbb\log\log $log phpBB log
 	* @param \board3\portal\includes\modules_helper $modules_helper Portal modules helper
+	* @param \board3\portal\portal\placeholders $placeholders Placeholders in texts
 	*/
-	public function __construct($config, $template, $db, $request, $phpbb_root_path, $phpEx, $user, $log, $modules_helper)
+	public function __construct($config, $template, $db, $request, $phpbb_root_path, $phpEx, $user, $log, $modules_helper, $placeholders)
 	{
 		$this->config = $config;
 		$this->template = $template;
@@ -106,6 +110,7 @@ class custom extends module_base
 		$this->user = $user;
 		$this->log = $log;
 		$this->modules_helper = $modules_helper;
+		$this->placeholders = $placeholders;
 	}
 
 	/**
@@ -295,7 +300,7 @@ class custom extends module_base
 				}
 
 				$this->template->assign_vars([
-					'PREVIEW_TEXT'		=> $text,
+					'PREVIEW_TEXT'		=> $this->placeholders->preview($text),
 					'S_PREVIEW'			=> true,
 				]);
 
@@ -332,6 +337,7 @@ class custom extends module_base
 					'S_BBCODE_QUOTE'		=> true,
 					'S_BBCODE_ALLOWED'		=> true,
 					'MAX_FONT_SIZE'			=> (int) $this->config['max_post_font_size'],
+					'S_FORUM_OPTIONS'		=> make_forum_select(false, false, true),
 				]);
 
 				$groups_ary = (isset($temp_permissions)) ? $temp_permissions : ((isset($this->config['board3_custom_' . $module_id . '_permission'])) ? explode(',', $this->config['board3_custom_' . $module_id . '_permission']) : []);
@@ -414,7 +420,7 @@ class custom extends module_base
 			return [
 				'template'	=> 'custom_' . $type . '.html',
 				'title'		=> $title,
-				'code'		=> $this->modules_helper->replace_username($assign_code),
+				'code'		=> $this->placeholders->replace($assign_code, $type === 'side'),
 				'image_src'	=> ((!empty($this->config['board3_custom_' . $module_id . '_image_src'])) ? $this->config['board3_custom_' . $module_id . '_image_src'] : $this->image_src),
 			];
 		}

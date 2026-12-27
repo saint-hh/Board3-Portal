@@ -56,6 +56,23 @@ class ext extends \phpbb\extension\base
 		return (count($error_message) > 1) ? $error_message : true;
 	}
 
+	/**
+	* Delete the data of the extension, this includes the backup that is kept after restoring the portal
+	*
+	* @param mixed $old_state State of the previous step
+	*
+	* @return mixed State of this step
+	*/
+	public function purge_step($old_state)
+	{
+		if ($old_state === false)
+		{
+			$this->container->get('config_text')->delete('board3_portal_backup');
+		}
+
+		return parent::purge_step($old_state);
+	}
+
 	private function get_adm_back_link()
 	{
 		return adm_back_link(append_sid('index.' . $this->container->getParameter('core.php_ext'), 'i=acp_extensions&amp;mode=main'));

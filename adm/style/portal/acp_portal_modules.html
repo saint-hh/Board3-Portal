@@ -99,6 +99,87 @@
 	</fieldset>
 </form>
 
+{% if not S_MOBILE_VIEW %}
+	<form id="acp_portal_export" class="portal-settings" method="post" action="{{ U_EXPORT }}">
+		<fieldset>
+			<legend>{{ lang('PORTAL_EXPORT') }}</legend>
+			<p>{{ lang('PORTAL_EXPORT_EXP') }}</p>
+			<dl>
+				<dt><label for="export_module">{{ lang('PORTAL_EXPORT_MODULE') }}{{ lang('COLON') }}</label></dt>
+				<dd>
+					<select id="export_module" name="export_module">
+						{% for column in ['TOP', 'LEFT', 'CENTER', 'RIGHT', 'BOTTOM'] %}
+							{% if attribute(loops, 'modules_' ~ column|lower) %}
+								<optgroup label="{{ lang('MODULE_POS_' ~ column) }}">
+									{% for module in attribute(loops, 'modules_' ~ column|lower) %}
+										<option value="{{ module.MODULE_ID }}">{{ module.MODULE_NAME }}</option>
+									{% endfor %}
+								</optgroup>
+							{% endif %}
+						{% endfor %}
+					</select>
+					<input class="button2" type="submit" name="export" value="{{ lang('PORTAL_EXPORT_BUTTON') }}">
+				</dd>
+			</dl>
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+	<form id="acp_portal_import" class="portal-settings" method="post" action="{{ U_IMPORT }}" enctype="multipart/form-data">
+		<fieldset>
+			<legend>{{ lang('PORTAL_IMPORT') }}</legend>
+			<p>{{ lang('PORTAL_IMPORT_EXP') }}</p>
+			<dl>
+				<dt><label for="import_file">{{ lang('PORTAL_IMPORT_FILE') }}{{ lang('COLON') }}</label></dt>
+				<dd><input type="file" id="import_file" name="import_file" accept=".json,application/json" required></dd>
+			</dl>
+			<dl>
+				<dt><label for="import_column">{{ lang('PORTAL_IMPORT_COLUMN') }}{{ lang('COLON') }}</label></dt>
+				<dd>
+					<select id="import_column" name="import_column">
+						{% for column in ['TOP', 'LEFT', 'CENTER', 'RIGHT', 'BOTTOM'] %}
+							<option value="{{ column|lower }}"{% if column eq 'CENTER' %} selected{% endif %}>{{ lang('MODULE_POS_' ~ column) }}</option>
+						{% endfor %}
+					</select>
+					<input class="button2" type="submit" name="import" value="{{ lang('PORTAL_IMPORT_BUTTON') }}">
+				</dd>
+			</dl>
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+	<form id="acp_portal_backup" class="portal-settings" method="post" action="{{ U_BACKUP }}">
+		<fieldset>
+			<legend>{{ lang('PORTAL_BACKUP') }}</legend>
+			<p>{{ lang('PORTAL_BACKUP_EXP') }}</p>
+			<p><input class="button2" type="submit" name="backup" value="{{ lang('PORTAL_BACKUP_BUTTON') }}"></p>
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+	<form id="acp_portal_restore" class="portal-settings" method="post" action="{{ U_RESTORE }}" enctype="multipart/form-data">
+		<fieldset>
+			<legend>{{ lang('PORTAL_RESTORE') }}</legend>
+			<p>{{ lang('PORTAL_RESTORE_EXP') }}</p>
+			<dl>
+				<dt><label for="restore_file">{{ lang('PORTAL_IMPORT_FILE') }}{{ lang('COLON') }}</label></dt>
+				<dd>
+					<input type="file" id="restore_file" name="restore_file" accept=".json,application/json" required>
+					<input class="button2" type="submit" name="restore" value="{{ lang('PORTAL_RESTORE_BUTTON') }}">
+				</dd>
+			</dl>
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+	{% if PREVIOUS_BACKUP_DATE %}
+	<form id="acp_portal_undo_restore" class="portal-settings" method="post" action="{{ U_UNDO_RESTORE }}">
+		<fieldset>
+			<legend>{{ lang('PORTAL_UNDO_RESTORE') }}</legend>
+			<p>{{ lang('PORTAL_UNDO_RESTORE_EXP', PREVIOUS_BACKUP_DATE) }}</p>
+			<p><input class="button2" type="submit" name="undo_restore" value="{{ lang('PORTAL_UNDO_RESTORE_BUTTON') }}"></p>
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+	{% endif %}
+{% endif %}
+
 {% endif %}
 
 {% INCLUDEJS 'portal/collapse.js' %}

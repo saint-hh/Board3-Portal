@@ -364,9 +364,36 @@ function handleClick(event) {
 }
 
 /**
+ * The selection of the search module: posts, authors or an external search engine
+ */
+function submitSearch(form, event) {
+	var keywords = form.querySelector('[name=keywords], [name=author]'),
+		select = form.querySelector('select'),
+		url = select.options[select.selectedIndex].getAttribute('data-url');
+
+	if (url) {
+		event.preventDefault();
+		window.open(url + encodeURIComponent(keywords.value), '_blank', 'noopener');
+		return;
+	}
+
+	// The selection is not needed in the address, it has to work again after going back
+	keywords.name = (select.value === 'author') ? 'author' : 'keywords';
+	select.disabled = true;
+	window.setTimeout(function() {
+		select.disabled = false;
+	}, 0);
+}
+
+/**
  * Vote without loading the page again
  */
 function handleSubmit(event) {
+	if (event.target.hasAttribute('data-portal-search')) {
+		submitSearch(event.target, event);
+		return;
+	}
+
 	var form = event.target,
 		module = form.closest('.portal-module');
 

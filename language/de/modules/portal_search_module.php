@@ -33,7 +33,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 $lang = array_merge($lang, [
 	'PORTAL_SEARCH'			=> 'Suche',
-	'PORTAL_SEARCH_GO'		=> 'Los',
 	'PORTAL_SEARCH_SITE'	=> 'Foren',
 	'PORTAL_SEARCH_POSTS'	=> 'Beiträge',
 	'PORTAL_SEARCH_AUTHOR'	=> 'Autor',
@@ -43,6 +42,20 @@ $lang = array_merge($lang, [
 	'PORTAL_GOOGLE'			=> 'Google',
 	'PORTAL_YAHOO'			=> 'Yahoo',
 	'PORTAL_BING'			=> 'Bing',
-	'PORTAL_LYCOS'			=> 'Lycos',
 	'PORTAL_SEARCH_ADV'		=> 'Erweiterte Suche',
+
+	// ACP
+	'ACP_PORTAL_SEARCH'				=> 'Suche',
+	'PORTAL_SEARCH_FORUMS'			=> 'Foren',
+	'PORTAL_SEARCH_FORUMS_EXP'		=> 'Nur in diesen Foren suchen. Ohne Auswahl wird das ganze Board durchsucht. Mehrere Foren wählst du aus, indem du beim Klicken die <samp>Strg</samp>-Taste drückst. Foren, die ein Benutzer nicht lesen oder durchsuchen darf, werden ausgelassen. Bleibt keins übrig, erscheint das Modul nicht.',
+	'PORTAL_SEARCH_SUBFORUMS'		=> 'Unterforen durchsuchen',
+	'PORTAL_SEARCH_SUBFORUMS_EXP'	=> 'Bezieht die Unterforen der ausgewählten Foren mit ein.',
+	'PORTAL_SEARCH_LINK'				=> 'Link zu den Foren',
+	'PORTAL_SEARCH_LINK_EXP'			=> 'Zeigt die Namen der ausgewählten Foren als Link über dem Suchfeld.',
+	'PORTAL_SEARCH_PLACEHOLDER'		=> 'Text im leeren Suchfeld',
+	'PORTAL_SEARCH_PLACEHOLDER_EXP'	=> 'Zum Beispiel „FAQ durchsuchen…“. Ohne Eingabe steht dort „Suche…“.',
+	'PORTAL_SEARCH_TEXT'				=> 'Einleitung',
+	'PORTAL_SEARCH_TEXT_EXP'			=> 'Text über dem Suchfeld, höchstens 255 Zeichen.',
+	'PORTAL_SEARCH_HIDE_ENGINES'		=> 'Externe Suchmaschinen ausblenden',
+	'PORTAL_SEARCH_HIDE_ENGINES_EXP'	=> 'Blendet Wikipedia, Google, Yahoo und Bing aus. Sind Foren ausgewählt, erscheinen sie nie.',
 ]);

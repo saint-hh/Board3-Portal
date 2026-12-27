@@ -89,6 +89,27 @@ services:
             - '%tables.styles%'
             - '@user'
 
+    board3.portal.forum_search:
+        class: board3\portal\portal\forum_search
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@board3.portal.modules_helper'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    board3.portal.placeholders:
+        class: board3\portal\portal\placeholders
+        arguments:
+            - '@dbal.conn'
+            - '@board3.portal.forum_search'
+            - '@board3.portal.modules_helper'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
     board3.portal.columns:
         class: board3\portal\portal\columns
 
@@ -159,6 +180,27 @@ services:
             - '@cache'
             - '@dbal.conn'
             - '@board3.portal.columns'
+
+    board3.portal.modules.transfer:
+        class: board3\portal\portal\modules\transfer
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@board3.portal.helper'
+            - '@language'
+
+    board3.portal.modules.backup:
+        class: board3\portal\portal\modules\backup
+        arguments:
+            - '@board3.portal.modules.arrangement'
+            - '@cache'
+            - '@config'
+            - '@config_text'
+            - '@dbal.conn'
+            - '@ext.manager'
+            - '@board3.portal.columns'
+            - '@board3.portal.helper'
+            - '@board3.portal.modules.transfer'
 
     board3.portal.modules.constraints_handler:
         class: board3\portal\portal\modules\constraints_handler

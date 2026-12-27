@@ -581,6 +581,31 @@ a:has(i.acp-icon):hover {
 		font-size: 14px;
 	}
 
+	.portal-settings dd > .button2,
+	.portal-settings p > .button2,
+	.portal-placeholder-buttons .button2 {
+		min-height: 36px;
+		margin: 6px 0 0;
+		padding: 4px 12px;
+		font-size: 14px;
+	}
+
+	.portal-placeholder-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 6px;
+	}
+
+	.portal-settings input[type="file"] {
+		box-sizing: border-box;
+		width: 100%;
+	}
+
+	.portal-settings > fieldset > p:not(.submit-buttons) {
+		margin: 0;
+		padding: 8px 10px 0;
+	}
+
 	/* the settings can be saved from everywhere */
 	.portal-settings:has(p.submit-buttons) {
 		padding-bottom: 58px;

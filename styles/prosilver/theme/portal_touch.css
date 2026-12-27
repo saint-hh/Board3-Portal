@@ -256,13 +256,14 @@
 }
 
 /* the selection and the button share one line */
-.portal-touch #qsearch_form p:has(select) {
+.portal-touch .portal-search-form:not(.portal-search-select),
+.portal-touch .portal-search-select p:has(select) {
 	display: flex;
 	gap: 8px;
 	margin-top: 8px;
 }
 
-.portal-touch .portal-side #qsearch_form .button2 {
+.portal-touch .portal-side .portal-search-form .button2 {
 	flex: none;
 	width: auto !important;
 	padding: 0 20px;

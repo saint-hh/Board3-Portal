@@ -33,7 +33,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 $lang = array_merge($lang, [
 	'PORTAL_SEARCH'			=> 'Search',
-	'PORTAL_SEARCH_GO'		=> 'Go',
 	'PORTAL_SEARCH_SITE'	=> 'Forums',
 	'PORTAL_SEARCH_POSTS'	=> 'Posts',
 	'PORTAL_SEARCH_AUTHOR'	=> 'Author',
@@ -42,7 +41,21 @@ $lang = array_merge($lang, [
 	'PORTAL_GOOGLE'			=> 'Google',
 	'PORTAL_YAHOO'			=> 'Yahoo',
 	'PORTAL_BING'			=> 'Bing',
-	'PORTAL_LYCOS'			=> 'Lycos',
 	'PORTAL_SEARCH_ENGINE'	=> 'Search engines',
 	'PORTAL_SEARCH_ADV'		=> 'Advanced search',
+
+	// ACP
+	'ACP_PORTAL_SEARCH'				=> 'Search',
+	'PORTAL_SEARCH_FORUMS'			=> 'Forums',
+	'PORTAL_SEARCH_FORUMS_EXP'		=> 'Only search in these forums. The whole board is searched if nothing is selected. Select multiple forums by holding <samp>CTRL</samp> and clicking. Forums a user is not allowed to read or search are left out. The module is not shown if there is none left.',
+	'PORTAL_SEARCH_SUBFORUMS'		=> 'Search subforums',
+	'PORTAL_SEARCH_SUBFORUMS_EXP'	=> 'Includes the subforums of the selected forums.',
+	'PORTAL_SEARCH_LINK'				=> 'Link to the forums',
+	'PORTAL_SEARCH_LINK_EXP'			=> 'Shows the names of the selected forums as links above the search field.',
+	'PORTAL_SEARCH_PLACEHOLDER'		=> 'Text in the empty search field',
+	'PORTAL_SEARCH_PLACEHOLDER_EXP'	=> 'For example “Search the FAQ…”. The text is “Search…” if this is empty.',
+	'PORTAL_SEARCH_TEXT'				=> 'Introduction',
+	'PORTAL_SEARCH_TEXT_EXP'			=> 'Text above the search field, up to 255 characters.',
+	'PORTAL_SEARCH_HIDE_ENGINES'		=> 'Hide external search engines',
+	'PORTAL_SEARCH_HIDE_ENGINES_EXP'	=> 'Hides Wikipedia, Google, Yahoo and Bing. They are never shown if forums are selected.',
 ]);
