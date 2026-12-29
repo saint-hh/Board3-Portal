@@ -1,0 +1,17 @@
+services:
+    # Part 1: a module of your own. The tag adds it to the list in the ACP.
+    board3.portalexample.module.example:
+        class: board3\portalexample\modules\example
+        arguments:
+            - '@config'
+            - '@template'
+        tags:
+            - { name: board3.portal.module }
+
+    # Part 2: your own template for an existing module
+    board3.portalexample.listener:
+        class: board3\portalexample\event\listener
+        arguments:
+            - '@language'
+        tags:
+            - { name: event.listener }

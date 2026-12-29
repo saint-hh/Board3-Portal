@@ -1,0 +1,8 @@
+{% for portal_example in loops.portal_example %}
+{% if portal_example.MODULE_ID eq definition.MODULE_ID %}
+	<p>{{ portal_example.TEXT }}</p>
+	{% if portal_example.POSTS is not same as(false) %}
+		<p>{{ lang('PORTAL_EXAMPLE_NUMBER', portal_example.POSTS) }}</p>
+	{% endif %}
+{% endif %}
+{% endfor %}

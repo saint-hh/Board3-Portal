@@ -1,0 +1,24 @@
+{# Copy of portal/modules/welcome_center.html. Change it as you like, the original stays untouched. #}
+{{ definition.C_BLOCK_H_L }}
+	{% if definition.S_BLOCK_ICON %}
+		{% if definition.FA_ENABLED %}
+			<i class="icon b3p-icon fa {{ definition.FA_ICON }}" style="font-size: {{ definition.FA_SIZE }}px;" aria-hidden="true"></i>
+		{% else %}
+			<img src="{{ definition.IMAGE_SRC }}" width="{{ definition.IMAGE_WIDTH }}" height="{{ definition.IMAGE_HEIGHT }}" alt="">
+		{% endif %}
+	{% endif %}
+{{ definition.TITLE }}{{ definition.C_BLOCK_H_R }}
+
+	<div class="panel bg1 portal-no-margin">
+		<div class="inner">
+			<div class="postbody portal-module-postbody">
+				<div class="content portal-module-content">
+					{{ PORTAL_WELCOME_MSG }}
+
+					{# This line is new #}
+					<p><em>{{ lang('PORTAL_EXAMPLE_REPLACED') }}</em></p>
+				</div>
+			</div>
+		</div>
+	</div>
+{{ definition.C_BLOCK_F_L }}{{ definition.C_BLOCK_F_R }}

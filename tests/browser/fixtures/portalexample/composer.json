@@ -1,0 +1,26 @@
+{
+	"name": "board3/portalexample",
+	"type": "phpbb-extension",
+	"description": "Example for developers: adds a module to Board3 Portal and replaces the template of an existing one.",
+	"homepage": "https://www.board3.de",
+	"version": "1.0.0",
+	"time": "2026-12-26",
+	"license": "GPL-2.0-only",
+	"authors": [
+		{
+			"name": "Board3 Group",
+			"homepage": "https://www.board3.de",
+			"role": "Developer"
+		}
+	],
+	"require": {
+		"php": ">=8.0.0",
+		"composer/installers": "~1.0"
+	},
+	"extra": {
+		"display-name": "Board3 Portal Example",
+		"soft-require": {
+			"phpbb/phpbb": ">=3.3.8,<3.4.0@dev"
+		}
+	}
+}
