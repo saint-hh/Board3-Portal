@@ -325,11 +325,13 @@ class calendar extends module_base
 				// check if this is an external link
 				$is_external = $event_url && $event_url[0] !== '/' && strpos($event_url, generate_board_url()) !== 0;
 
+				$date_format = $cur_event['whole_days'] ? $this->get_day_format() : false;
+
 				$this->template->assign_block_vars('minical.' . $block, $this->get_event_date($cur_event) + [
 					'EVENT_URL'				=> $event_url,
 					'EVENT_TITLE'			=> $cur_event['title'],
-					'START_TIME'			=> $this->user->format_date($cur_event['start_time']),
-					'END_TIME'				=> (!$cur_event['all_day'] && $cur_event['end_time']) ? $this->user->format_date($cur_event['end_time']) : '',
+					'START_TIME'			=> $this->user->format_date($cur_event['start_time'], $date_format, $cur_event['whole_days']),
+					'END_TIME'				=> (!$cur_event['all_day'] && $cur_event['end_time']) ? $this->user->format_date($cur_event['end_time'], $date_format, $cur_event['whole_days']) : '',
 					'EVENT_DESC'			=> (isset($cur_event['desc']) && $cur_event['desc'] != '') ? $cur_event['desc'] : '',
 					'ALL_DAY'				=> ($cur_event['all_day']) ? true : false,
 					'MODULE_ID'				=> $module_id,
@@ -351,7 +353,7 @@ class calendar extends module_base
 	*/
 	protected function get_color($config_name, $default = '')
 	{
-		$color = trim($this->config[$config_name]);
+		$color = trim($this->config[$config_name], " \n\r\t\v\x00");
 
 		return ($color !== $default && preg_match('/^(?:#[0-9a-f]{3,8}|[a-z]+)$/i', $color)) ? $color : '';
 	}
@@ -382,6 +384,7 @@ class calendar extends module_base
 		{
 			$event['start_time'] = (int) $event['start_time'];
 			$event['end_time'] = (int) $event['end_time'];
+			$event = $this->set_whole_days($event);
 		}
 		unset($event);
 
@@ -390,6 +393,57 @@ class calendar extends module_base
 		});
 
 		return $events;
+	}
+
+	/**
+	* Check whether a time is midnight in the time zone of the user or of the board
+	*
+	* @param int $time Timestamp
+	*
+	* @return bool True if it is midnight
+	*/
+	protected function is_midnight($time)
+	{
+		if ($this->user->format_date($time, 'H:i', true) === '00:00')
+		{
+			return true;
+		}
+
+		$datetime = new \DateTime('@' . (int) $time);
+		$datetime->setTimezone(new \DateTimeZone($this->config['board_timezone']));
+
+		return $datetime->format('H:i') === '00:00';
+	}
+
+	/**
+	* The last day belongs to an event if it has been entered without the time
+	*
+	* @param array $event Event data
+	*
+	* @return array Event data, the end is the last second of the last day in this case
+	*/
+	protected function set_whole_days($event)
+	{
+		$event['whole_days'] = !$event['all_day'] && $event['end_time'] && $this->is_midnight((int) $event['start_time']) && $this->is_midnight((int) $event['end_time']);
+
+		if ($event['whole_days'])
+		{
+			$event['end_time'] = $this->user->create_datetime('@' . (int) $event['end_time'])->setTimezone($this->user->timezone)->modify('+1 day')->getTimestamp() - 1;
+		}
+
+		return $event;
+	}
+
+	/**
+	* Get the date format for events that have been entered without the time
+	*
+	* @return string Date format of the user without the time
+	*/
+	protected function get_day_format()
+	{
+		$format = preg_replace('/[\s,]*[gGhH]\W?i(?:\W?s)?(?:\s?[aA])?/', '', str_replace('|', '', $this->user->date_format));
+
+		return $format !== '' ? $format : 'd.m.Y';
 	}
 
 	/**
@@ -459,7 +513,11 @@ class calendar extends module_base
 		$time_format = preg_match('/[gGhH]\W?i(?:\W?s)?(?:\s?[aA])?/', $this->user->date_format, $match) ? $match[0] : 'H:i';
 		$time = $this->user->format_date($start, $time_format, true);
 
-		if ($same_day && $end > $start)
+		if (!empty($event['whole_days']))
+		{
+			$time = $this->user->lang('EVENT_ALL_DAY');
+		}
+		else if ($same_day && $end > $start)
 		{
 			$time .= ' &ndash; ' . $this->user->format_date($end, $time_format, true);
 		}
@@ -608,7 +666,14 @@ class calendar extends module_base
 					trigger_error($this->user->lang['ACP_PORTAL_CALENDAR_END_INCORRECT']. adm_back_link($u_action), E_USER_WARNING);
 				}
 
-				if (($end_time) <= time() && !(($start_time + self::TIME_DAY) >= time() && $event_all_day))
+				// The last day belongs to the event if there is no time
+				if ($end_time && !$this->has_time($event_end_date) && !$this->is_midnight((int) $start_time))
+				{
+					$end_time = $this->date_to_time($event_end_date . ' 23:59');
+				}
+				$last_second = $end_time ? $this->set_whole_days(['start_time' => $start_time, 'end_time' => $end_time, 'all_day' => false])['end_time'] : 0;
+
+				if ($last_second <= time() && !(($start_time + self::TIME_DAY) >= time() && $event_all_day))
 				{
 					trigger_error($this->user->lang['ACP_PORTAL_CALENDAR_EVENT_PAST']. adm_back_link($u_action), E_USER_WARNING);
 				}
@@ -723,13 +788,14 @@ class calendar extends module_base
 				}
 
 				$event_all_day = (isset($events[$link_id]['all_day']) && $events[$link_id]['all_day'] == true) ? true : false;
-				$date_format = ('Y-m-d h:i a');
+				$whole_days = $action != 'add' && $this->set_whole_days($events[$link_id])['whole_days'];
+				$date_format = $whole_days ? 'Y-m-d' : 'Y-m-d h:i a';
 
 				$this->template->assign_vars([
 					'EVENT_TITLE'		=> (isset($events[$link_id]['title']) && $action != 'add') ? $events[$link_id]['title'] : '',
 					'EVENT_DESC'		=> (isset($events[$link_id]['desc']) && $action != 'add') ? $events[$link_id]['desc'] : '',
-					'EVENT_START_DATE'	=> ($action != 'add') ? $this->user->format_date($events[$link_id]['start_time'], $date_format) : '',
-					'EVENT_END_DATE'	=> ($action != 'add' && !$event_all_day) ? $this->user->format_date($events[$link_id]['end_time'], $date_format) : '',
+					'EVENT_START_DATE'	=> ($action != 'add') ? $this->user->format_date($events[$link_id]['start_time'], $date_format, true) : '',
+					'EVENT_END_DATE'	=> ($action != 'add' && !$event_all_day) ? $this->user->format_date($events[$link_id]['end_time'], $date_format, true) : '',
 					'EVENT_ALL_DAY'		=> (isset($events[$link_id]['all_day']) && $events[$link_id]['all_day'] == true) ? true : false,
 					'EVENT_URL'			=> (isset($events[$link_id]['url']) && $action != 'add') ? $this->validate_url($events[$link_id]['url']) : '',
 
@@ -762,12 +828,14 @@ class calendar extends module_base
 		for ($i = 0; $i < sizeof($events); $i++)
 		{
 			$event_all_day = ($events[$i]['all_day'] == true) ? true : false;
+			$whole_days = $this->set_whole_days($events[$i])['whole_days'];
+			$date_format = $whole_days ? $this->get_day_format() : false;
 
 			$this->template->assign_block_vars('events', [
 				'EVENT_TITLE'	=> ($action != 'add') ? ((isset($this->user->lang[$events[$i]['title']])) ? $this->user->lang[$events[$i]['title']] : $events[$i]['title']) : '',
 				'EVENT_DESC'	=> ($action != 'add') ? $events[$i]['desc'] : '',
-				'EVENT_START'	=> ($action != 'add') ? $this->user->format_date($events[$i]['start_time']) : '',
-				'EVENT_END'		=> ($action != 'add' && !$event_all_day) ? $this->user->format_date($events[$i]['end_time']) : '',
+				'EVENT_START'	=> ($action != 'add') ? $this->user->format_date($events[$i]['start_time'], $date_format, $whole_days) : '',
+				'EVENT_END'		=> ($action != 'add' && !$event_all_day) ? $this->user->format_date($events[$i]['end_time'], $date_format, $whole_days) : '',
 				'EVENT_URL'		=> ($action != 'add' && isset($events[$i]['url']) && !empty($events[$i]['url'])) ? $this->validate_url($events[$i]['url']) : '',
 				'EVENT_URL_RAW'	=> ($action != 'add' && isset($events[$i]['url']) && !empty($events[$i]['url'])) ? $events[$i]['url'] : '',
 				'U_EDIT'		=> $u_action . '&amp;action=edit&amp;id=' . $i,
@@ -885,6 +953,18 @@ class calendar extends module_base
 		}
 
 		return $url;
+	}
+
+	/**
+	* Check whether a date contains the time
+	*
+	* @param string $date Date that has been entered
+	*
+	* @return bool True if there is a time, false if not
+	*/
+	protected function has_time($date)
+	{
+		return (bool) preg_match('/\d:\d|\d\s*[ap]\.?m\b/i', $date);
 	}
 
 	/**

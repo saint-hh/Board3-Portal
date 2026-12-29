@@ -10,9 +10,9 @@
 {% if announcements.MODULE_ID eq definition.MODULE_ID %}
 {% for center_row in announcements.center_row %}
 		{% if center_row.S_NO_TOPICS %}
-		<div class="post b3p-post bg2">
-			<div class="inner">
-				<span><strong>{{ lang('NO_ANNOUNCEMENTS') }}</strong></span>
+		<div class="panel bg1 portal-no-margin">
+			<div class="inner portal-empty">
+				<strong>{{ lang('NO_ANNOUNCEMENTS') }}</strong>
 		{% else %}
 		<div class="post {% if center_row.S_ROW_COUNT is odd %}bg1{% else %}bg2{% endif %} portal-no-margin">
 			<div class="inner">

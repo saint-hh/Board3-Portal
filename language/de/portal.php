@@ -75,6 +75,7 @@ $lang = array_merge($lang, [
 	'PORTAL_FEED_STARTED'					=> 'hat ein Thema erstellt',
 	'PORTAL_FEED_READ'						=> 'Gelesen',
 	'PORTAL_BAR_FORUMS'						=> 'Foren',
+	'PORTAL_BAR_BACK'						=> 'Zurück',
 	'PORTAL_BAR_MESSAGES'					=> 'Meldungen',
 	'PORTAL_BAR_ME'							=> 'Ich',
 	'PORTAL_BAR_MORE'						=> 'Mehr',

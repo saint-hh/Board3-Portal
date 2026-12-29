@@ -2,6 +2,41 @@
 
 All new settings are disabled after an update, the portal keeps its behaviour. The exceptions are the new layout and functions for phones and tablets as well as the look of icons, lists of users, the clock and the calendar.
 
+## 3.3.0-b18
+
+### Added
+- Tablets: the bar at the bottom and the small header are also shown on tablets, in portrait and landscape mode. They can be limited to phones in the ACP. Computers are not affected, including laptops with a touchscreen
+- Bar for phones and tablets: a button in forums and topics goes back to the previous page. Pages of the same topic and forms are skipped, the position is kept
+- Header for phones and tablets: shows the title of the forum or topic with the page above it. The title is not repeated below if it fits, the rules of the forum are collapsed
+- Button for writing: also available in topics (reply) and forums (new topic in this forum)
+- Unread topics open at the first new post in the lists of the portal. Phones and tablets do the same in the lists of the board, this can be disabled in the ACP
+- New posts: number of unread topics next to the tab
+- Random images: the images are able to change automatically, this is disabled by default
+- ACP: modules with errors are listed in the overview and can be deleted
+
+### Changed
+- Errors in modules of other extensions do not affect the portal or the board anymore. The module is left out and the error is added to the error log once a day
+- The forums that are hidden on the page with new posts are saved in the new table `portal_feed_hide` instead of the column `user_b3p_feed_hide` of the users table. The migration of 3.3.0 has been changed, boards with an earlier beta have to be adapted
+- Tablets in landscape mode: the columns are swiped in on the pages of the board, just like in portrait mode. They are also available if the portal is only shown on phones and tablets
+- Phones: short dates in lists
+- New posts: the bar opens the last tab again, the selected tab is always completely visible and the position in the list is kept after reading a topic
+- The number of unread topics is updated after reading a topic and after returning to the board
+- Random modules: the button to load them again stays at the same place on the screen
+- Columns on phones and tablets stay open if the language or the style is changed or the page is loaded again
+- News and announcements: attachments are enabled or disabled, the maximum number is a separate field
+- ACP: export, import, backup and restore can be collapsed. Clearer explanations, headings on phones without capital letters
+
+### Fixed
+- Messages of phpBB were partly behind the header on phones
+- Calendar: the last day belongs to an event if it is entered without the time
+- Long titles of modules in the center are cut off instead of overlapping the columns next to them
+- Modules without content have the same look
+- ACP: long names of modules in the selection for the export made the overview of the modules wider than the screen
+- ACP: name of the button for the placeholder of the username, missing graphic
+
+### Removed
+- Repair of the database of 3.3.0-b17
+
 ## 3.3.0-b17
 
 ### Fixed
@@ -14,7 +49,6 @@ All new settings are disabled after an update, the portal keeps its behaviour. T
 - Placeholders in the welcome message and custom blocks: `{SEARCH:2}` for a search field, `{FORUM:2}` for a link to a forum and `{TOPICS:2:5}` for the latest topics. The permissions of the user apply. They can be inserted with buttons in the ACP, the preview shows a simplified version
 - ACP: modules can be exported to a file with all of their settings and imported again, also on another board. Forums are found by their names. Imported modules are disabled until they have been checked
 - ACP: the whole portal can be backed up to a file and restored again. This includes the general settings and all modules with their arrangement and settings. The state before the restoration is saved, so it is possible to undo it
-- Example extension for developers with a module and a replaced template, it is a separate download
 
 ### Changed
 - Search: works without JavaScript on the board itself, the external search engines use secure addresses and Wikipedia the language of the user

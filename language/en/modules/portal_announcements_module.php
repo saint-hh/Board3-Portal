@@ -76,6 +76,6 @@ $lang = array_merge($lang, [
 	'PORTAL_ANNOUNCEMENTS_GLOBAL_EXP'		=> 'Announcements of a single forum are not shown then.',
 	'PORTAL_ANNOUNCEMENTS_THUMBS'			=> 'Show thumbnails',
 	'PORTAL_ANNOUNCEMENTS_THUMBS_EXP'		=> 'Shows the first image of the post (attachment or [img]) next to the text. Not available for the compact block style.',
-	'PORTAL_ANNOUNCEMENTS_ATTACHMENTS'		=> 'Number of attachments',
-	'PORTAL_ANNOUNCEMENTS_ATTACHMENTS_EXP'	=> 'Maximum number of attachments below a post. -1 means unlimited, 0 hides them. Attachments that are placed inside of the text are not affected.',
+	'PORTAL_ANNOUNCEMENTS_ATTACHMENTS'		=> 'Show attachments',
+	'PORTAL_ANNOUNCEMENTS_ATTACHMENTS_EXP'	=> 'Shows the attachments below the posts, but not more than the number in the field. 0 means all. Attachments that are placed inside of the text are not affected.',
 ]);

@@ -17,6 +17,9 @@ class helper
 	*/
 	protected $modules;
 
+	/** @var \Throwable[] Exceptions of modules that could not be loaded, the keys are the names of the services */
+	protected $broken_modules = [];
+
 	/**
 	* Constructor
 	* NOTE: The parameters of this method must match in order and type with
@@ -38,8 +41,19 @@ class helper
 	*/
 	protected function register_modules($modules)
 	{
-		foreach ($modules as $current_module)
+		foreach (array_keys($modules->getArrayCopy()) as $service)
 		{
+			// Errors of a module, e.g. code for another PHP version, must not affect the board
+			try
+			{
+				$current_module = $modules->offsetGet($service);
+			}
+			catch (\Throwable $exception)
+			{
+				$this->broken_modules[$service] = $exception;
+				continue;
+			}
+
 			$class_name = '\\' . get_class($current_module);
 			if (!isset($this->modules[$class_name]))
 			{
@@ -75,5 +89,15 @@ class helper
 	public function get_all_modules()
 	{
 		return $this->modules;
+	}
+
+	/**
+	* Get the modules that could not be loaded
+	*
+	* @return \Throwable[] Exceptions, the keys are the names of the services
+	*/
+	public function get_broken_modules()
+	{
+		return $this->broken_modules;
 	}
 }

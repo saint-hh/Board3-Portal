@@ -1,0 +1,19 @@
+{# The bar and the header depend on the device, not only on the width: portal-tablet = tablet, portal-app = shows the bar and the header #}
+<script>
+(function(root, tablets) {
+	var device = window.navigator,
+		phone = window.matchMedia('(max-width: 700px)'),
+		// iPads look like Macs, but Macs do not have a touchscreen. Computers with a touchscreen are no tablets.
+		tablet = device.maxTouchPoints > 0 && !/Windows|CrOS/.test(device.userAgent) &&
+			(/Android|iPad|iPhone|Macintosh|Silk/.test(device.userAgent) || window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+
+	function update() {
+		root.classList.toggle('portal-tablet', tablet && !phone.matches);
+		root.classList.toggle('portal-app', phone.matches || (tablet && tablets));
+	}
+	update();
+	if (phone.addEventListener) {
+		phone.addEventListener('change', update);
+	}
+})(document.documentElement, {{ S_PORTAL_TABLET ? 'true' : 'false' }});
+</script>

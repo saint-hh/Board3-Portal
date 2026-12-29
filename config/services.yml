@@ -3,6 +3,7 @@ imports:
 
 parameters:
     board3.portal.config.table: '%core.table_prefix%portal_config'
+    board3.portal.feed_hide.table: '%core.table_prefix%portal_feed_hide'
     board3.portal.modules.table: '%core.table_prefix%portal_modules'
 services:
     board3.portal.main:
@@ -21,6 +22,7 @@ services:
             - '%board3.portal.modules.table%'
             - '@dispatcher'
             - '@request'
+            - '@board3.portal.modules.guard'
 
     board3.portal.feed:
         class: board3\portal\controller\feed
@@ -36,6 +38,7 @@ services:
             - '@request'
             - '@template'
             - '@user'
+            - '%board3.portal.feed_hide.table%'
             - '%core.root_path%'
             - '%core.php_ext%'
 
@@ -152,6 +155,7 @@ services:
             - '@user'
             - '@dbal.conn'
             - '@board3.portal.app'
+            - '%board3.portal.feed_hide.table%'
         tags:
             - { name: event.listener }
 
@@ -168,6 +172,18 @@ services:
             - '@request'
             - '@user'
             - '@language'
+            - '@config'
+            - '@board3.portal.modules.guard'
+
+    board3.portal.modules.guard:
+        class: board3\portal\portal\modules\guard
+        arguments:
+            - '@cache.driver'
+            - '@dbal.conn'
+            - '@log'
+            - '@template.twig.environment'
+            - '@user'
+            - '%core.root_path%'
 
     board3.portal.modules.database_handler:
         class: board3\portal\portal\modules\database_handler

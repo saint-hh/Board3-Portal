@@ -25,6 +25,9 @@ class portal_module
 	/** @var \board3\portal\portal\modules\manager */
 	protected $modules_manager;
 
+	/** @var \board3\portal\portal\modules\guard */
+	protected $guard;
+
 	/** @var \board3\portal\portal\modules\constraints_handler */
 	protected $modules_constraints;
 
@@ -45,7 +48,7 @@ class portal_module
 
 	public function __construct()
 	{
-		global $db, $user, $language, $cache, $request, $template, $table_prefix;
+		global $db, $user, $language, $cache, $request, $template;
 		global $config, $phpbb_root_path, $phpbb_admin_path, $phpbb_container, $phpEx, $phpbb_log;
 
 		$user->add_lang_ext('board3/portal', ['portal', 'portal_acp']);
@@ -69,6 +72,7 @@ class portal_module
 		$this->portal_columns			= $this->phpbb_container->get('board3.portal.columns');
 		$this->modules_manager			= $this->phpbb_container->get('board3.portal.modules.manager');
 		$this->arrangement				= $this->phpbb_container->get('board3.portal.modules.arrangement');
+		$this->guard					= $this->phpbb_container->get('board3.portal.modules.guard');
 		$this->modules_constraints		= $this->phpbb_container->get('board3.portal.modules.constraints_handler');
 		$this->board3_controller_helper	= $this->phpbb_container->get('board3.portal.controller_helper');
 
@@ -84,7 +88,34 @@ class portal_module
 		}
 	}
 
+	/**
+	* Run the ACP module. Errors of a portal module are shown as a message instead of a blank page.
+	*
+	* @param int|string	$id		ID of the ACP module
+	* @param string		$mode	Mode of the ACP module
+	*/
 	public function main($id, $mode)
+	{
+		try
+		{
+			$this->run($id, $mode);
+		}
+		catch (\Throwable $exception)
+		{
+			$message = $this->guard->get_message($exception);
+			$this->guard->report($this->c_class ? '\\' . get_class($this->c_class) : __CLASS__, $message);
+
+			trigger_error($this->language->lang('PORTAL_MODULE_FAILED') . '<br><br>' . utf8_htmlspecialchars($message) . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+	}
+
+	/**
+	* Show and save the settings
+	*
+	* @param int|string	$id		ID of the ACP module
+	* @param string		$mode	Mode of the ACP module
+	*/
+	protected function run($id, $mode)
 	{
 		$submit = ($this->request->is_set_post('submit')) ? true : false;
 
@@ -139,6 +170,8 @@ class portal_module
 						'board3_mobile_menu'		=> ['lang' => 'PORTAL_MOBILE_LAYOUT',		'validate' => 'int',	'type' => 'custom',	'method' => ['board3.portal.modules_helper', 'display_mobile_layout'],	'submit' => ['board3.portal.modules_helper', 'store_mobile_layout'],	'explain' => true],
 						'board3_mobile_bar'			=> ['lang' => 'PORTAL_MOBILE_BAR',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_mobile_nav'			=> ['lang' => 'PORTAL_MOBILE_NAV',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_mobile_tablet'		=> ['lang' => 'PORTAL_MOBILE_TABLET',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
+						'board3_mobile_unread'		=> ['lang' => 'PORTAL_MOBILE_UNREAD',		'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_mobile_post'		=> ['lang' => 'PORTAL_MOBILE_POST',			'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_viewer'				=> ['lang' => 'PORTAL_VIEWER',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 						'board3_resume'				=> ['lang' => 'PORTAL_RESUME',				'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
@@ -165,7 +198,7 @@ class portal_module
 
 						if (!($this->c_class = $this->portal_helper->get_module($module_data['module_classname'])))
 						{
-							break;
+							trigger_error($this->language->lang('PORTAL_MODULE_UNAVAILABLE_EXP') . adm_back_link($this->u_action), E_USER_WARNING);
 						}
 
 						// Load module language
@@ -522,7 +555,7 @@ class portal_module
 
 						if (!($this->c_class = $this->portal_helper->get_module($module_classname)))
 						{
-							break;
+							trigger_error($this->language->lang('CLASS_NOT_FOUND') . adm_back_link($this->u_action), E_USER_WARNING);
 						}
 
 						$module_id = $this->add_module($module_classname, $add_column, $is_mobile);
@@ -537,8 +570,19 @@ class portal_module
 					$modules_list = $this->portal_helper->get_all_modules();
 
 					// Find new modules
-					foreach ($modules_list as $module_class => $module)
+					foreach ((array) $modules_list as $module_class => $module)
 					{
+						// Modules with errors can't be added
+						$module_name = $this->guard->run(function () use ($module) {
+							$this->board3_controller_helper->load_module_language($module);
+
+							return $this->language->lang($module->get_name());
+						}, $module_class);
+						if ($module_name === null)
+						{
+							continue;
+						}
+
 						// Module can't be added to this column
 						if (!$this->modules_constraints->can_add_module($module, $add_column))
 						{
@@ -554,12 +598,9 @@ class portal_module
 
 						if ($module->get_allowed_columns() & $this->portal_columns->string_to_constant($add_module))
 						{
-							// Load module language
-							$this->board3_controller_helper->load_module_language($module);
-
 							$fileinfo[] = [
 								'module'	=> $module_class,
-								'name'		=> $this->language->lang($module->get_name()),
+								'name'		=> $module_name,
 							];
 						}
 					}
@@ -611,13 +652,13 @@ class portal_module
 					{
 						foreach ($column_modules as $row)
 						{
-							if (!($this->c_class = $this->portal_helper->get_module($row['module_classname'])))
-							{
-								continue;
-							}
+							// Modules that are not available or that do not work can only be deleted
+							$this->c_class = $this->portal_helper->get_module($row['module_classname']);
+							$actions = $this->c_class ? $this->guard->run(function () use ($row, $is_mobile, $mobile_column) {
+								$this->board3_controller_helper->load_module_language($this->c_class);
 
-							// Load module language
-							$this->board3_controller_helper->load_module_language($this->c_class);
+								return $is_mobile ? $this->get_mobile_actions($row['module_id'], $mobile_column) : $this->get_desktop_actions($row);
+							}, $row['module_classname']) : null;
 
 							$column = $is_mobile ? $mobile_column : $this->portal_columns->number_to_string($row['module_column']);
 
@@ -628,11 +669,23 @@ class portal_module
 								'MODULE_ENABLED'	=> (bool) $row['module_status'],
 								'S_HIDDEN'			=> $this->arrangement->is_hidden($row, $is_mobile),
 
-								'U_EDIT'			=> $this->modules_manager->get_module_link('config', $row['module_id']),
+								'S_UNAVAILABLE'		=> $actions === null,
+
+								'U_EDIT'			=> ($actions === null) ? '' : $this->modules_manager->get_module_link('config', $row['module_id']),
 								'U_TOGGLE'			=> $this->get_arrange_link($this->arrangement->is_hidden($row, $is_mobile) ? 'show' : 'hide', $row['module_id']),
-							] + ($is_mobile ? $this->get_mobile_actions($row['module_id'], $mobile_column) : $this->get_desktop_actions($row)));
+							] + ($actions ?? $this->get_unavailable_actions($row, $is_mobile, $mobile_column)));
 						}
 					}
+
+					$this->c_class = null;
+					foreach ($this->portal_helper->get_broken_modules() as $service => $exception)
+					{
+						$this->template->assign_block_vars('broken_modules', [
+							'SERVICE'	=> $service,
+							'MESSAGE'	=> $this->guard->get_message($exception),
+						]);
+					}
+					$this->board3_controller_helper->report_broken_modules($this->guard);
 
 					$backup = $this->phpbb_container->get('board3.portal.modules.backup');
 					$previous_backup = $is_mobile ? null : $backup->parse($backup->get_previous());
@@ -1071,6 +1124,44 @@ class portal_module
 	}
 
 	/**
+	* Get the template variables with the actions of a module that is not available or that does not work
+	*
+	* @param array	$row		Database row of the module
+	* @param bool	$is_mobile	True for phones and tablets, false for desktops
+	* @param string	$column		Name of the column on phones and tablets
+	*
+	* @return array Template variables
+	*/
+	protected function get_unavailable_actions($row, $is_mobile, $column)
+	{
+		if ($is_mobile)
+		{
+			return $this->get_mobile_actions($row['module_id'], $column);
+		}
+
+		return [
+			'COLUMNS'		=> $this->portal_columns->number_to_string($row['module_column']),
+			'U_DELETE'		=> $this->get_delete_link($row),
+			'U_MOVE_UP'		=> $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_up',
+			'U_MOVE_DOWN'	=> $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_down',
+			'U_MOVE_RIGHT'	=> '',
+			'U_MOVE_LEFT'	=> '',
+		];
+	}
+
+	/**
+	* Get the link that deletes a module
+	*
+	* @param array $row Database row of the module
+	*
+	* @return string Link
+	*/
+	protected function get_delete_link($row)
+	{
+		return $this->modules_manager->get_module_link('modules', $row['module_id']) . '&amp;action=delete&amp;module_classname=' . $row['module_classname'];
+	}
+
+	/**
 	* Get the template variables with the actions of a module on phones and tablets
 	*
 	* @param int	$module_id	Module ID
@@ -1165,7 +1256,7 @@ class portal_module
 
 		return [
 			'COLUMNS'		=> implode(',', $this->get_possible_columns($row)),
-			'U_DELETE'		=> $this->modules_manager->get_module_link('modules', $row['module_id']) . '&amp;action=delete&amp;module_classname=' . $row['module_classname'],
+			'U_DELETE'		=> $this->get_delete_link($row),
 			'U_MOVE_UP'		=> $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_up',
 			'U_MOVE_DOWN'	=> $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_down',
 			'U_MOVE_RIGHT'	=> ($move_right) ? $this->u_action . '&amp;module_id=' . $row['module_id'] . '&amp;action=move_right' : '',

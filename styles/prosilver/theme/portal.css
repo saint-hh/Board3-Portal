@@ -775,7 +775,7 @@ p.portal-side-poll-subtext {
 
 /* modules and columns that are only shown on phones and tablets */
 @media (min-width: 901px) {
-	.portal-desktop-hidden,
+	.portal-desktop-hidden:not(.portal-panel *),
 	.portal-left-mobile > #portal-left,
 	.portal-right-mobile > #portal-right {
 		display: none !important;
@@ -1065,6 +1065,34 @@ p.portal-side-poll-subtext {
 	text-align: right;
 }
 
+/* names of modules that are too long, they must not cover the other titles of the list */
+.portal-module li.header dt .portal-block-title {
+	overflow: hidden;
+	padding: 0;
+	text-overflow: ellipsis;
+}
+
+@media (max-width: 700px) {
+	.portal-module li.header dt .portal-block-title {
+		padding-inline-end: 24px;
+	}
+}
+
+/* text in modules without any content */
+.portal-module .portal-empty {
+	color: inherit;
+	font-size: 11px;
+	line-height: 1.4;
+}
+
+.portal-topic-panel .portal-empty {
+	padding: 5px 10px;
+}
+
+.portal-random-images .portal-empty {
+	flex: 1;
+}
+
 /* lists of topics and forums */
 @media (min-width: 701px) {
 	.portal-module ul.topiclist dt {
@@ -1073,6 +1101,10 @@ p.portal-side-poll-subtext {
 
 	.portal-module ul.topiclist dt .list-inner {
 		margin-right: 60%;
+	}
+
+	.portal-module ul.topiclist li.header dt .portal-block-title-wide {
+		margin-right: 27%;
 	}
 
 	.rtl .portal-module ul.topiclist dt {

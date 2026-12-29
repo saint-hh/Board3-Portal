@@ -57,6 +57,9 @@ class listener implements EventSubscriberInterface
 	/** @var \board3\portal\controller\app */
 	protected $app;
 
+	/** @var string Table with the forums users do not want to see between the new posts */
+	protected $feed_hide_table;
+
 	/** @var string phpBB web root path */
 	protected $root_path;
 
@@ -75,6 +78,7 @@ class listener implements EventSubscriberInterface
 	* @param \phpbb\user				$user				User object
 	* @param \phpbb\db\driver\driver_interface	$db		Database driver
 	* @param \board3\portal\controller\app	$app			Data of the web app
+	* @param string								$feed_hide_table Table with the forums users do not want to see
 	*/
 	public function __construct(
 		\board3\portal\controller\main $board3_controller,
@@ -89,6 +93,7 @@ class listener implements EventSubscriberInterface
 		\phpbb\user $user,
 		\phpbb\db\driver\driver_interface $db,
 		\board3\portal\controller\app $app,
+		$feed_hide_table
 	)
 	{
 		$this->board3_controller	= $board3_controller;
@@ -103,6 +108,7 @@ class listener implements EventSubscriberInterface
 		$this->user					= $user;
 		$this->db					= $db;
 		$this->app					= $app;
+		$this->feed_hide_table		= $feed_hide_table;
 
 		$this->root_path			= $this->path_helper->get_web_root_path();
 	}
@@ -120,6 +126,9 @@ class listener implements EventSubscriberInterface
 			'core.user_setup_after'					=> 'change_language',
 			'core.viewonline_overwrite_location'	=> 'viewonline_page',
 			'core.page_header'						=> 'add_portal_link',
+			'core.delete_user_after'				=> 'delete_user_data',
+			'core.delete_forum_content_before_query' => 'delete_forum_data',
+			'core.acp_manage_forums_move_content'	=> 'delete_moved_forum_data',
 			'core.permissions'						=> 'load_permissions',
 			'core.login_box_redirect'				=> 'login_redirect',
 			'core.functions.redirect'				=> 'logout_redirect',
@@ -165,6 +174,46 @@ class listener implements EventSubscriberInterface
 
 		// Load the page again with the new language and without the parameters
 		redirect(build_url(['language', 'portal_language_hash']));
+	}
+
+	/**
+	 * Delete the hidden forums of users that have been deleted
+	 *
+	 * @param \phpbb\event\data $event Event data
+	 */
+	public function delete_user_data($event)
+	{
+		if (!empty($event['user_ids']))
+		{
+			$sql = 'DELETE FROM ' . $this->feed_hide_table . '
+				WHERE ' . $this->db->sql_in_set('user_id', array_map('intval', (array) $event['user_ids']));
+			$this->db->sql_query($sql);
+		}
+	}
+
+	/**
+	 * Do not keep a deleted forum in the list of hidden forums
+	 *
+	 * @param \phpbb\event\data $event Event data
+	 */
+	public function delete_forum_data($event)
+	{
+		$event['table_ary'] = array_merge($event['table_ary'], [$this->feed_hide_table]);
+	}
+
+	/**
+	 * phpBB only moves the content of a forum if it is going to be deleted
+	 *
+	 * @param \phpbb\event\data $event Event data
+	 */
+	public function delete_moved_forum_data($event)
+	{
+		if (empty($event['errors']))
+		{
+			$sql = 'DELETE FROM ' . $this->feed_hide_table . '
+				WHERE forum_id = ' . (int) $event['from_id'];
+			$this->db->sql_query($sql);
+		}
 	}
 
 	/**
@@ -329,7 +378,10 @@ class listener implements EventSubscriberInterface
 			'S_PORTAL_BAR'			=> (bool) $this->config['board3_mobile_bar'],
 			'S_PORTAL_NAV'			=> $this->config['board3_mobile_bar'] && $this->config['board3_mobile_nav'],
 			'S_PORTAL_ROOT'			=> $is_portal || ($this->user->page['page_name'] ?? '') === 'index.' . $this->php_ext,
+			'S_PORTAL_PEN'			=> $this->config['board3_mobile_post'] && $this->user->data['is_registered'],
 			'S_PORTAL_RESUME'		=> (bool) $this->config['board3_resume'],
+			'S_PORTAL_TABLET'		=> (bool) $this->config['board3_mobile_tablet'],
+			'S_PORTAL_UNREAD'		=> (bool) $this->config['board3_mobile_unread'],
 			'S_PORTAL_VIEWER'		=> (bool) $this->config['board3_viewer'],
 			'S_PORTAL_VIEWTOPIC'	=> ($this->user->page['page_name'] ?? '') === 'viewtopic.' . $this->php_ext,
 			'PORTAL_USER_ID'		=> (int) $this->user->data['user_id'],

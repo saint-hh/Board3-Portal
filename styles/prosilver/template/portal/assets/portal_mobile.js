@@ -15,9 +15,16 @@ var root = document.getElementById('portal-mobile'),
 	bar = root && root.querySelector('.portal-bar'),
 	header = document.getElementById('portal-header'),
 	PHONE = '(max-width: 700px)',
+	HISTORY_KEY = 'board3_portal_history',
+	FEED_KEY = 'board3_portal_feed_' + (root ? root.getAttribute('data-user') : ''),
+	FEED_POSITION_KEY = 'board3_portal_feed_position',
+	// Topics that are loaded again after going back to the list
+	MAX_FEED_PAGES = 6,
 	SWIPE_DISTANCE = 80,
 	// Unread topics are only counted again after this time (milliseconds)
 	COUNT_TIME = 60000,
+	// Switching between apps should not cause too many requests
+	RETURN_TIME = 10000,
 	PULL_DISTANCE = 70,
 	// Uploads of photos need more time on slow connections
 	REQUEST_TIME = 90000,
@@ -43,6 +50,22 @@ function lang(key) {
 
 function isPhone() {
 	return !!window.matchMedia && window.matchMedia(PHONE).matches;
+}
+
+/**
+ * Phones, and tablets unless they have been left out in the ACP
+ */
+function isMobile() {
+	return document.documentElement.classList.contains('portal-app');
+}
+
+/**
+ * Has the page been loaded again after going back?
+ */
+function isReturning() {
+	var entry = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0];
+
+	return !!entry && entry.type === 'back_forward';
 }
 
 function hasReducedMotion() {
@@ -368,15 +391,15 @@ function loadCount(force) {
 		key = 'board3_portal_count_' + root.getAttribute('data-user'),
 		cache = read('sessionStorage', key),
 		// The tile shows it on all devices, but desktops might not have it
-		tile = document.querySelector('[data-portal-unread]'),
+		tile = document.querySelector('.portal-quick [data-portal-unread]'),
 		isTileUsed = tile && (tile.closest('.portal-quick').offsetParent || window.matchMedia('(max-width: 900px)').matches);
 
-	if (!url || (!isTileUsed && (!bar || !isPhone()))) {
+	if (!url || (!isTileUsed && !feed && (!bar || !isMobile()))) {
 		return;
 	}
 	if (cache) {
 		setCount(cache.count);
-		if (!force && Date.now() - cache.time < COUNT_TIME) {
+		if (Date.now() - cache.time < (force === undefined ? COUNT_TIME : force)) {
 			return;
 		}
 	}
@@ -403,8 +426,15 @@ function initBar() {
 		var name = link.getAttribute('data-portal-bar'),
 			linkPath = link.pathname.replace(/\/$/, ''),
 			// Forums and topics belong to the forums
-			active = link.classList.contains('portal-active') || linkPath === path || (name === 'index' && /\/(viewforum|viewtopic|posting)\.\w+$/.test(path));
+			active = link.classList.contains('portal-active') || linkPath === path || (name === 'index' && /\/posting\.\w+$/.test(path));
 
+		if (name === 'back') {
+			link.addEventListener('click', goBack);
+			return;
+		}
+		if (name === 'feed') {
+			initFeedLink(link);
+		}
 		if (name === 'login') {
 			active = /\/ucp\.\w+$/.test(path);
 		}
@@ -446,12 +476,201 @@ function initBar() {
 		}
 	});
 
-	loadCount();
+}
+
+/**
+ * Keep the number of unread topics up to date without asking the server all the time
+ */
+function initCount() {
+	// The topic of this page has just been read
+	loadCount(root.hasAttribute('data-topic') ? 0 : undefined);
 	// Pages that are restored by the browser after going back show old numbers
 	window.addEventListener('pageshow', function(event) {
 		if (event.persisted) {
-			loadCount(true);
+			loadCount(0);
 		}
+	});
+	document.addEventListener('visibilitychange', function() {
+		if (document.visibilityState === 'visible') {
+			loadCount(RETURN_TIME);
+		}
+	});
+}
+
+/* ---------- back button ---------- */
+
+/**
+ * Name of a page, the pages of a topic or forum have the same one
+ */
+function getPageName() {
+	var path = window.location.pathname,
+		params = new URLSearchParams(window.location.search);
+
+	if (root.hasAttribute('data-topic')) {
+		return 't' + root.getAttribute('data-topic');
+	}
+	if (root.hasAttribute('data-forum')) {
+		return 'f' + root.getAttribute('data-forum');
+	}
+	// Nobody wants to get back to a form that has been sent
+	if (/\/posting\.\w+$/.test(path) || (/\/ucp\.\w+$/.test(path) && /^(login|logout|register|confirm)$/.test(params.get('mode')))) {
+		return '';
+	}
+	params.delete('sid');
+	return path + '?' + params.toString();
+}
+
+/**
+ * Remember the pages of this tab, the browser does not tell which ones are in its history.
+ * The number of the current page is part of the state of its entry.
+ */
+function trackHistory() {
+	var state = window.history.state,
+		data = read('sessionStorage', HISTORY_KEY) || {index: -1, pages: []},
+		name = getPageName(),
+		index;
+
+	if (state && typeof state.portalIndex === 'number' && state.portalIndex <= data.pages.length) {
+		index = state.portalIndex;
+	} else {
+		// The browser replaces the entry if the same address is opened again
+		index = data.length === window.history.length && data.url === window.location.href ? Math.max(0, data.index) : data.index + 1;
+		data.pages.length = Math.max(0, index);
+		try {
+			state = Object.assign({}, state, {portalIndex: index});
+			window.history.replaceState(state, '');
+		} catch (e) {
+			return;
+		}
+	}
+	data.pages[index] = name;
+	data.index = index;
+	data.length = window.history.length;
+	data.url = window.location.href;
+	write('sessionStorage', HISTORY_KEY, data);
+}
+
+function initHistory() {
+	// The forum might have been opened in a new tab, which gets a copy of the storage
+	if (window.history.length < 2) {
+		write('sessionStorage', HISTORY_KEY, null);
+	}
+	trackHistory();
+	window.addEventListener('pageshow', function(event) {
+		if (event.persisted) {
+			trackHistory();
+		}
+	});
+	// Links to a post on the same page
+	window.addEventListener('hashchange', trackHistory);
+}
+
+/**
+ * Go back to the page the visitor came from, the browser restores its position.
+ * The link leads to the page above and is used if there is no other page.
+ */
+function goBack(event) {
+	var data = read('sessionStorage', HISTORY_KEY),
+		current = getPageName(),
+		index;
+
+	if (!data || event.ctrlKey || event.metaKey || event.shiftKey) {
+		return;
+	}
+	for (index = data.index - 1; index >= 0; index--) {
+		if (data.pages[index] && data.pages[index] !== current) {
+			event.preventDefault();
+			window.history.go(index - data.index);
+			return;
+		}
+	}
+}
+
+/* ---------- pages of the board ---------- */
+
+/**
+ * Titles of unread topics lead to the first new post
+ */
+function initUnread() {
+	if (!root.hasAttribute('data-unread') || !isMobile()) {
+		return;
+	}
+	each(document, '.topiclist.topics li.row a.unread', function(link) {
+		var title = link.closest('li.row').querySelector('a.topictitle');
+		if (title && !link.closest('.portal-module')) {
+			title.href = link.href;
+		}
+	});
+}
+
+/**
+ * Dates in lists are as short as possible on phones
+ */
+function shortenDates(parent) {
+	var language = document.documentElement.lang || undefined,
+		now = new Date();
+
+	if (!isPhone() || !window.Intl || !window.Intl.RelativeTimeFormat) {
+		return;
+	}
+	each(parent, '.topiclist li.row time[datetime]', function(element) {
+		var date = new Date(element.getAttribute('datetime')),
+			days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(date.getFullYear(), date.getMonth(), date.getDate())) / 86400000),
+			options = {day: 'numeric', month: 'short'};
+
+		// phpBB shows the minutes within the first hour
+		if (element.title || isNaN(date) || now - date < 3600000) {
+			return;
+		}
+		element.title = element.textContent.trim();
+		try {
+			if (days === 0) {
+				element.textContent = date.toLocaleTimeString(language, {hour: 'numeric', minute: '2-digit'});
+			} else if (days === 1) {
+				element.textContent = new Intl.RelativeTimeFormat(language, {numeric: 'auto'}).format(-1, 'day');
+			} else {
+				if (date.getFullYear() !== now.getFullYear()) {
+					options = {day: 'numeric', month: 'numeric', year: '2-digit'};
+				}
+				element.textContent = date.toLocaleDateString(language, options);
+			}
+		} catch (e) {
+			// Languages of phpBB do not always have a valid code
+		}
+	});
+}
+
+/**
+ * The rules of a forum are a single line until they are needed
+ */
+function initRules() {
+	if (!header || !isMobile() || !document.documentElement.classList.contains('portal-nav')) {
+		return;
+	}
+	each(document, '#page-body > .rules:not(.rules-link) > .inner', function(rules) {
+		var title = rules.querySelector('strong'),
+			button = create('button', 'portal-rules-button', '<span></span><i class="icon fa-angle-down fa-fw" aria-hidden="true"></i>'),
+			content = create('div');
+
+		if (!title || title.parentNode !== rules) {
+			return;
+		}
+		button.firstChild.textContent = title.textContent;
+		if (title.nextElementSibling && title.nextElementSibling.tagName === 'BR') {
+			title.nextElementSibling.remove();
+		}
+		title.remove();
+		while (rules.firstChild) {
+			content.appendChild(rules.firstChild);
+		}
+		content.hidden = true;
+		button.setAttribute('aria-expanded', 'false');
+		button.addEventListener('click', function() {
+			content.hidden = !content.hidden;
+			button.setAttribute('aria-expanded', String(!content.hidden));
+		});
+		rules.appendChild(button);
+		rules.appendChild(content);
 	});
 }
 
@@ -549,10 +768,10 @@ function initMore() {
 
 	function load() {
 		if (more.classList.contains('portal-loading')) {
-			return;
+			return Promise.resolve();
 		}
 		more.classList.add('portal-loading');
-		window.fetch(more.querySelector('a').href, {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function(response) {
+		return window.fetch(more.querySelector('a').href, {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function(response) {
 			if (!response.ok) {
 				throw new Error(response.status);
 			}
@@ -579,6 +798,7 @@ function initMore() {
 			}
 		});
 	}
+	more.portalLoad = load;
 
 	var observer = window.IntersectionObserver ? new window.IntersectionObserver(function(entries) {
 		if (entries.some(function(entry) {
@@ -617,7 +837,7 @@ function refreshFeed() {
 		content.replaceWith(document.importNode(newContent, true));
 		initImages(feed);
 		initMore();
-		loadCount(true);
+		loadCount(0);
 	});
 }
 
@@ -832,7 +1052,7 @@ function markRead(card, button) {
 			throw new Error('Not marked');
 		}
 		button.remove();
-		loadCount(true);
+		loadCount(0);
 		// Only the unread topics are shown there
 		if (feed.querySelector('.portal-feed-mark')) {
 			card.classList.add('portal-gone');
@@ -869,17 +1089,74 @@ function initFeed() {
 	initFilter();
 	initPull();
 
+	initFeedTabs();
+	initFeedPosition();
+}
+
+/**
+ * The last tab is opened again by the bar
+ */
+function initFeedLink(link) {
+	var tab = read('localStorage', FEED_KEY);
+
+	if (!feed && typeof tab === 'string' && /^\w+$/.test(tab)) {
+		link.href = link.href.replace(/\/(?=\?|$)|(?=\?|$)/, '/' + tab);
+	}
+}
+
+function initFeedTabs() {
 	var active = feed.querySelector('.portal-feed-tabs .portal-active');
-	if (active) {
-		active.parentNode.scrollLeft = active.offsetLeft - 60;
+
+	function show() {
+		var tabs = active.parentNode,
+			box = active.getBoundingClientRect(),
+			outer = tabs.getBoundingClientRect();
+		tabs.scrollLeft += box.left + box.width / 2 - outer.left - outer.width / 2;
+	}
+
+	if (!active) {
+		return;
+	}
+	write('localStorage', FEED_KEY, active.getAttribute('data-portal-tab'));
+	show();
+	// The font of the style and the number of unread topics change the width
+	window.addEventListener('load', show);
+	if (window.ResizeObserver) {
+		new ResizeObserver(show).observe(active);
+	}
+}
+
+/**
+ * Coming back from a topic leads to the same position, even if more topics had been loaded
+ */
+function initFeedPosition() {
+	var saved = read('sessionStorage', FEED_POSITION_KEY),
+		pages = 0;
+
+	function getCount() {
+		return feed.querySelectorAll('.portal-card').length;
+	}
+
+	function restore() {
+		var more = feed.querySelector('.portal-feed-more');
+
+		if (getCount() < saved.count && more && more.portalLoad && pages++ < MAX_FEED_PAGES) {
+			more.portalLoad().then(restore);
+			return;
+		}
+		window.scrollTo(0, saved.top);
+	}
+
+	window.addEventListener('pagehide', function() {
+		write('sessionStorage', FEED_POSITION_KEY, {url: window.location.href, count: getCount(), top: window.pageYOffset});
+	});
+	if (saved && saved.url === window.location.href && isReturning() && getCount() < saved.count) {
+		restore();
 	}
 }
 
 /* ---------- replies and new topics ---------- */
 
-/**
- * Make a photo smaller. This also removes the place where it has been taken.
- */
 /**
  * Like fetch, but the user is able to try it again if the server does not answer
  */
@@ -901,6 +1178,9 @@ function fetchWithTimeout(url, options) {
 	});
 }
 
+/**
+ * Make a photo smaller. This also removes the place where it has been taken.
+ */
 function resizePhoto(file) {
 	if (!window.createImageBitmap || !/^image\/(?!gif|svg)/.test(file.type)) {
 		return Promise.resolve(file);
@@ -929,12 +1209,13 @@ function resizePhoto(file) {
  * Write a post without leaving the page. The form of phpBB is loaded in the background and sent again,
  * therefore all permissions, limits and other extensions still work.
  *
- * @param {HTMLElement} link Link to the form for replies, empty for new topics
+ * @param {HTMLElement} link Link to the form for replies or for topics in a certain forum, empty for all other topics
  */
 function openEditor(link) {
 	var url = link ? link.href : '',
-		title = lang(link ? 'reply' : 'topic'),
-		draftKey = 'board3_portal_draft_' + (link ? url.replace(/[?&]sid=\w+/, '').replace(/^.*[?&]t=(\d+).*$/, '$1') : 'topic'),
+		isReply = !!link && link.hasAttribute('data-portal-reply'),
+		title = lang(isReply ? 'reply' : 'topic'),
+		draftKey = 'board3_portal_draft_' + (link ? (isReply ? '' : 'topic_') + url.replace(/[?&]sid=\w+/, '').replace(/^.*[?&][tf]=(\d+).*$/, '$1') : 'topic'),
 		forumKey = 'board3_portal_forum_' + root.getAttribute('data-user'),
 		dialog = create('dialog', 'portal-sheet'),
 		content = create('div', 'portal-sheet-content'),
@@ -947,25 +1228,27 @@ function openEditor(link) {
 		sending = false,
 		text, message, list, add, input, send, options, forum, subject;
 
-	content.innerHTML = '<h3></h3>' + (link ? '<p class="portal-reply-topic"></p>' :
-			'<select class="portal-reply-field"></select><input type="text" class="portal-reply-field" maxlength="120">') + '<textarea class="portal-reply-text"></textarea>' +
+	content.innerHTML = '<h3></h3>' + (link ? '<p class="portal-reply-topic"></p>' : '<select class="portal-reply-field"></select>') +
+		(isReply ? '' : '<input type="text" class="portal-reply-field" maxlength="120">') + '<textarea class="portal-reply-text"></textarea>' +
 		'<p class="portal-reply-message" role="alert" hidden></p><div class="portal-reply-photos"></div>' +
 		'<div class="portal-reply-buttons"><label class="portal-reply-add" hidden><i class="icon fa-camera fa-fw" aria-hidden="true"></i><span></span>' +
 		'<input type="file" accept="image/*" multiple></label><button type="button" class="portal-reply-options" disabled></button>' +
 		'<button type="button" class="portal-button" disabled></button></div>';
 	content.querySelector('h3').textContent = title;
 	if (link) {
-		content.querySelector('.portal-reply-topic').textContent = link.getAttribute('data-portal-reply');
+		content.querySelector('.portal-reply-topic').textContent = link.getAttribute(isReply ? 'data-portal-reply' : 'data-portal-topic');
 	} else {
 		forum = content.querySelector('select');
 		forum.setAttribute('aria-label', lang('topic-forum'));
+	}
+	if (!isReply) {
 		subject = content.querySelector('input[type="text"]');
 		subject.placeholder = lang('topic-title');
 		subject.setAttribute('aria-label', lang('topic-title'));
 		subject.value = read('sessionStorage', draftKey + '_title') || '';
 	}
 	text = content.querySelector('textarea');
-	text.placeholder = lang(link ? 'placeholder' : 'topic-text');
+	text.placeholder = lang(isReply ? 'placeholder' : 'topic-text');
 	text.setAttribute('aria-label', title);
 	text.value = read('sessionStorage', draftKey) || '';
 	message = content.querySelector('.portal-reply-message');
@@ -1162,10 +1445,16 @@ function openEditor(link) {
 	function finish(result) {
 		var card = link && link.closest('.portal-card'),
 			info = result.page.querySelector('#message p'),
-			sent = lang(link ? 'sent' : 'topic-sent');
+			sent = lang(isReply ? 'sent' : 'topic-sent'),
+			post = result.url.match(/[?&]p=(\d+)/);
 
 		clearDraft();
 		text.value = '';
+		// The new post belongs to this topic or forum
+		if (link && !card && /\/viewtopic\./.test(result.url)) {
+			window.location.href = result.url.replace(/#.*$/, '') + (post ? '#p' + post[1] : '');
+			return;
+		}
 		dialog.portalClose();
 		if (/\/viewtopic\./.test(result.url)) {
 			showToast(sent, result.url, lang('view'));
@@ -1187,7 +1476,7 @@ function openEditor(link) {
 			if (button) {
 				button.remove();
 			}
-			loadCount(true);
+			loadCount(0);
 		}
 	}
 
@@ -1249,16 +1538,17 @@ function openEditor(link) {
 		update();
 	}
 
+	if (subject) {
+		subject.addEventListener('input', function() {
+			write('sessionStorage', draftKey + '_title', subject.value || null);
+			update();
+		});
+	}
 	if (link) {
-		text.focus();
+		(subject || text).focus();
 		loadForm();
 		return;
 	}
-
-	subject.addEventListener('input', function() {
-		write('sessionStorage', draftKey + '_title', subject.value || null);
-		update();
-	});
 
 	function selectForum() {
 		var files = Array.prototype.map.call(list.children, function(item) {
@@ -1330,8 +1620,8 @@ function initEditor() {
 		return;
 	}
 	document.addEventListener('click', function(event) {
-		var link = event.target.closest('a[data-portal-reply]');
-		if (link && isPhone() && !event.defaultPrevented && !event.button && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+		var link = event.target.closest('a[data-portal-reply], a[data-portal-topic]');
+		if (link && isMobile() && !event.defaultPrevented && !event.button && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
 			event.preventDefault();
 			openEditor(link);
 		}
@@ -1362,7 +1652,7 @@ function initResume() {
 		timer = null;
 
 	// Short topics do not need a bookmark
-	if (!topic || !isPhone() || (isLastPage && isFirstPage && posts.length < 8)) {
+	if (!topic || !lang('resume') || !isMobile() || (isLastPage && isFirstPage && posts.length < 8)) {
 		return;
 	}
 
@@ -1438,9 +1728,18 @@ function initResume() {
 setColors();
 initSheets();
 if (bar) {
+	initHistory();
 	initBar();
-} else if (root) {
-	loadCount();
+}
+initCount();
+initUnread();
+shortenDates(document);
+initRules();
+if (window.jQuery) {
+	// Modules that have been loaded again
+	window.jQuery(document).on('board3_portal_content_loaded', function(event, element) {
+		shortenDates(element);
+	});
 }
 initNewTopic();
 initApp();

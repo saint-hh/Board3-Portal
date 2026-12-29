@@ -1,6 +1,10 @@
 {% if U_PORTAL_FEED and not S_IS_BOT %}
+{% set portal_new_topic = S_PORTAL_PEN and SCRIPT_NAME == 'viewforum' and S_DISPLAY_POST_INFO and U_POST_NEW_TOPIC and not S_IS_LOCKED %}
+{% set portal_new_reply = S_PORTAL_PEN and S_PORTAL_VIEWTOPIC and S_DISPLAY_REPLY_INFO and U_POST_REPLY_TOPIC and not S_IS_LOCKED %}
 <div id="portal-mobile" data-user="{{ PORTAL_USER_ID }}" data-count-url="{{ U_PORTAL_COUNT }}"{% if U_PORTAL_FORUMS %} data-forums-url="{{ U_PORTAL_FORUMS }}"{% endif %}
-	{% if S_PORTAL_RESUME and S_PORTAL_VIEWTOPIC and TOPIC_ID %}data-topic="{{ TOPIC_ID }}" data-lang-resume="{{ lang('PORTAL_RESUME_READING') }}"{% endif %}
+	{% if S_PORTAL_VIEWTOPIC and TOPIC_ID %}data-topic="{{ TOPIC_ID }}"{% elseif SCRIPT_NAME == 'viewforum' and FORUM_ID %}data-forum="{{ FORUM_ID }}"{% endif %}
+	{% if S_PORTAL_UNREAD %}data-unread{% endif %}
+	{% if S_PORTAL_RESUME and S_PORTAL_VIEWTOPIC and TOPIC_ID %}data-lang-resume="{{ lang('PORTAL_RESUME_READING') }}"{% endif %}
 	data-lang-close="{{ lang('PORTAL_PANEL_CLOSE') }}"
 	data-lang-reply="{{ lang('PORTAL_REPLY') }}"
 	data-lang-placeholder="{{ lang('PORTAL_REPLY_PLACEHOLDER') }}"
@@ -15,7 +19,7 @@
 	data-lang-watched="{{ lang('PORTAL_WATCH_ON')|e('html_attr') }}"
 	data-lang-unwatched="{{ lang('PORTAL_WATCH_OFF')|e('html_attr') }}"
 	data-lang-copied="{{ lang('PORTAL_SHARE_COPIED')|e('html_attr') }}"
-{% if U_PORTAL_FORUMS %}
+{% if U_PORTAL_FORUMS or portal_new_topic %}
 	data-lang-topic="{{ lang('PORTAL_POST')|e('html_attr') }}"
 	data-lang-topic-forum="{{ lang('PORTAL_POST_FORUM')|e('html_attr') }}"
 	data-lang-topic-title="{{ lang('PORTAL_POST_TITLE')|e('html_attr') }}"
@@ -35,10 +39,22 @@
 {% if U_PORTAL_FORUMS %}
 	<button type="button" class="portal-new-topic" data-portal-new aria-haspopup="dialog" aria-label="{{ lang('PORTAL_POST') }}" title="{{ lang('PORTAL_POST') }}"><i class="icon fa-pencil fa-fw" aria-hidden="true"></i></button>
 {% endif %}
+{% if portal_new_topic %}
+	<a href="{{ U_POST_NEW_TOPIC }}" class="portal-new-topic" data-portal-topic="{{ FORUM_NAME|striptags|replace({'"': '&quot;'}) }}" aria-haspopup="dialog" aria-label="{{ lang('PORTAL_POST') }}" title="{{ lang('PORTAL_POST') }}"><i class="icon fa-pencil fa-fw" aria-hidden="true"></i></a>
+{% elseif portal_new_reply %}
+	<a href="{{ U_POST_REPLY_TOPIC }}" class="portal-new-topic" data-portal-reply="{{ TOPIC_TITLE|striptags|replace({'"': '&quot;'}) }}" aria-haspopup="dialog" aria-label="{{ lang('PORTAL_REPLY') }}" title="{{ lang('PORTAL_REPLY') }}"><i class="icon fa-pencil fa-fw" aria-hidden="true"></i></a>
+{% endif %}
 {% if S_PORTAL_BAR %}
+	{# Forums and topics have a button that leads to the last page, or to the page above if there is none #}
+	{% set portal_links = loops.navlinks|default([]) %}
+	{% set portal_link = portal_links|length - (SCRIPT_NAME == 'viewforum' ? 2 : 1) %}
 	<nav class="portal-bar" aria-label="{{ lang('PORTAL') }}">
 		<a href="{{ U_PORTAL }}" data-portal-bar="portal"><i class="icon {{ PORTAL_ICON }} fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL') }}</span></a>
+	{% if SCRIPT_NAME == 'viewforum' or SCRIPT_NAME == 'viewtopic' %}
+		<a href="{{ portal_link >= 0 ? portal_links[portal_link].U_BREADCRUMB|default(portal_links[portal_link].U_VIEW_FORUM) : U_INDEX }}" data-portal-bar="back"><i class="icon fa-arrow-left fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_BAR_BACK') }}</span></a>
+	{% else %}
 		<a href="{{ U_INDEX }}" data-portal-bar="index"><i class="icon fa-comments fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_BAR_FORUMS') }}</span></a>
+	{% endif %}
 		<a href="{{ U_PORTAL_FEED }}" data-portal-bar="feed"{% if S_PORTAL_FEED %} class="portal-active" aria-current="page"{% endif %}><i class="icon fa-bolt fa-fw" aria-hidden="true"></i><span>{{ lang('PORTAL_FEED') }}</span><strong class="portal-count" hidden></strong></a>
 	{% if S_REGISTERED_USER %}
 		{% set portal_messages = (S_DISPLAY_PM ? PRIVATE_MESSAGE_COUNT : 0) + (S_NOTIFICATIONS_DISPLAY ? NOTIFICATIONS_COUNT : 0) %}

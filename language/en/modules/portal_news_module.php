@@ -74,6 +74,6 @@ $lang = array_merge($lang, [
 	'PORTAL_NEWS_ICONS_EXP'					=> 'Do not select anything to show all topics.<br>Select/deselect multiple icons by holding <samp>CTRL</samp> and clicking.',
 	'PORTAL_NEWS_THUMBS'					=> 'Show thumbnails',
 	'PORTAL_NEWS_THUMBS_EXP'				=> 'Shows the first image of the post (attachment or [img]) next to the text. Not available for the compact block style.',
-	'PORTAL_NEWS_ATTACHMENTS'				=> 'Number of attachments',
-	'PORTAL_NEWS_ATTACHMENTS_EXP'			=> 'Maximum number of attachments below a post. -1 means unlimited, 0 hides them. Attachments that are placed inside of the text are not affected.',
+	'PORTAL_NEWS_ATTACHMENTS'				=> 'Show attachments',
+	'PORTAL_NEWS_ATTACHMENTS_EXP'			=> 'Shows the attachments below the posts, but not more than the number in the field. 0 means all. Attachments that are placed inside of the text are not affected.',
 ]);

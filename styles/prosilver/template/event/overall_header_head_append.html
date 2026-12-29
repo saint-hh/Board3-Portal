@@ -8,6 +8,7 @@
 {% endif %}
 {% if U_PORTAL_FEED %}
 	{% INCLUDECSS '@board3_portal/portal_mobile.css' %}
+	{% if not S_IS_BOT %}{% INCLUDE 'portal/_mobile_device.html' %}{% endif %}
 {% endif %}
 {% if S_PORTAL_APP %}
 	<link rel="manifest" href="{{ U_PORTAL_MANIFEST }}">

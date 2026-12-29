@@ -260,14 +260,28 @@ class helper
 	}
 
 	/**
+	* Add modules that could not be loaded to the log
+	*
+	* @param \board3\portal\portal\modules\guard $guard Handles errors of modules
+	*/
+	public function report_broken_modules($guard)
+	{
+		foreach ($this->portal_helper->get_broken_modules() as $service => $exception)
+		{
+			$guard->report($service, $guard->get_message($exception));
+		}
+	}
+
+	/**
 	* Assign module's template vars
 	*
 	* @param array $row Database row of module
 	* @param mixed $template_module Template data as returned by module
+	* @param \board3\portal\portal\modules\guard $guard Handles errors of modules
 	*
 	* @return null
 	*/
-	public function assign_module_vars($row, $template_module)
+	public function assign_module_vars($row, $template_module, $guard)
 	{
 		$fa_styles = json_decode($this->config['board3_portal_fa_styles']);
 		$use_fa = !empty($fa_styles) && in_array(
@@ -303,6 +317,10 @@ class helper
 		*/
 		$vars = ['row', 'module_vars'];
 		extract($this->dispatcher->trigger_event('board3.portal.assign_module_vars', compact($vars)));
+
+		// Nothing may be shown if there was an error so far
+		$guard->check_sql_error();
+		$guard->load_template($module_vars['TEMPLATE_FILE']);
 
 		$this->template->assign_block_vars('modules_' . $this->portal_columns->number_to_string($row['module_column']), $module_vars);
 	}
@@ -376,7 +394,7 @@ class helper
 
 	/**
 	* Check whether the page is requested by the browser of a desktop. The width of the window is not known yet,
-	* so this is only used to skip columns nobody would see. Macs are left out, iPads look like them.
+	* so this is only used to skip columns nobody would see. Macs and Linux are left out, iPads and Android tablets look like them.
 	*
 	* @return bool True if it is a desktop for sure
 	*/
@@ -384,7 +402,7 @@ class helper
 	{
 		$browser = (string) $this->user->browser;
 
-		return (bool) preg_match('#Windows NT|CrOS|X11;#', $browser) && !preg_match('#Mobi|Android|Touch|Tablet#i', $browser);
+		return (bool) preg_match('#Windows NT|CrOS#', $browser) && !preg_match('#Mobi|Android|Touch|Tablet#i', $browser);
 	}
 
 	/**

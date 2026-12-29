@@ -62,6 +62,12 @@ class feed
 	/** @var \phpbb\user */
 	protected $user;
 
+	/** @var string Table with the forums users do not want to see */
+	protected $feed_hide_table;
+
+	/** @var array|null Forums the user does not want to see, null if they have not been loaded yet */
+	protected $hidden_forums;
+
 	/** @var string phpBB root path */
 	protected $phpbb_root_path;
 
@@ -82,10 +88,11 @@ class feed
 	* @param \phpbb\request\request_interface		$request			Request object
 	* @param \phpbb\template\template				$template			Template object
 	* @param \phpbb\user							$user				User object
+	* @param string									$feed_hide_table	Table with the forums users do not want to see
 	* @param string									$phpbb_root_path	phpBB root path
 	* @param string									$php_ext			PHP file extension
 	*/
-	public function __construct($auth, $config, $controller_helper, $db, $language, $portal_helper, $modules_helper, $post_content, $request, $template, $user, $phpbb_root_path, $php_ext)
+	public function __construct($auth, $config, $controller_helper, $db, $language, $portal_helper, $modules_helper, $post_content, $request, $template, $user, $feed_hide_table, $phpbb_root_path, $php_ext)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
@@ -98,6 +105,7 @@ class feed
 		$this->request = $request;
 		$this->template = $template;
 		$this->user = $user;
+		$this->feed_hide_table = $feed_hide_table;
 		$this->phpbb_root_path = $phpbb_root_path;
 		$this->php_ext = $php_ext;
 	}
@@ -130,9 +138,11 @@ class feed
 		foreach ($tabs as $name => $title)
 		{
 			$this->template->assign_block_vars('portal_feed_tabs', [
+				'NAME'			=> $name,
 				'TITLE'			=> $this->language->lang($title),
 				'U_TAB'			=> $this->controller_helper->route('board3_portal_feed_controller', ['tab' => $name]),
 				'S_SELECTED'	=> $name === $tab,
+				'S_UNREAD'		=> $name === 'unread',
 			]);
 		}
 
@@ -279,12 +289,17 @@ class feed
 		// Forums without access at the moment keep their setting
 		$hidden = array_merge(array_diff($this->get_hidden_forums(), $readable), array_diff($readable, $shown));
 		$hidden = $this->remove_other_forums($hidden);
-		sort($hidden);
+		$user_id = (int) $this->user->data['user_id'];
 
-		$sql = 'UPDATE ' . USERS_TABLE . '
-			SET ' . $this->db->sql_build_array('UPDATE', ['user_b3p_feed_hide' => implode(',', $hidden)]) . '
-			WHERE user_id = ' . (int) $this->user->data['user_id'];
+		$this->db->sql_transaction('begin');
+		$sql = 'DELETE FROM ' . $this->feed_hide_table . '
+			WHERE user_id = ' . $user_id;
 		$this->db->sql_query($sql);
+
+		$this->db->sql_multi_insert($this->feed_hide_table, array_map(function ($forum_id) use ($user_id) {
+			return ['user_id' => $user_id, 'forum_id' => $forum_id];
+		}, array_values(array_unique($hidden))));
+		$this->db->sql_transaction('commit');
 
 		return new JsonResponse(['success' => true]);
 	}
@@ -346,12 +361,22 @@ class feed
 	*/
 	protected function get_hidden_forums()
 	{
-		if (!$this->user->data['is_registered'] || empty($this->user->data['user_b3p_feed_hide']))
+		if (!$this->user->data['is_registered'])
 		{
 			return [];
 		}
 
-		return array_map('intval', explode(',', $this->user->data['user_b3p_feed_hide']));
+		if ($this->hidden_forums === null)
+		{
+			$sql = 'SELECT forum_id
+				FROM ' . $this->feed_hide_table . '
+				WHERE user_id = ' . (int) $this->user->data['user_id'];
+			$result = $this->db->sql_query($sql);
+			$this->hidden_forums = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'forum_id'));
+			$this->db->sql_freeresult($result);
+		}
+
+		return $this->hidden_forums;
 	}
 
 	/**

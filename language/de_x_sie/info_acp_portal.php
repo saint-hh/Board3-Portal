@@ -50,6 +50,7 @@ $lang = array_merge($lang, [
 	'LOG_PORTAL_MODUL_CONFIG'		=> '<strong>Portal-Einstellungen geändert</strong><br>&raquo; Modul: %s',
 	'LOG_PORTAL_MODULE_IMPORTED'	=> '<strong>Portal-Modul importiert</strong><br>&raquo; %s',
 	'LOG_PORTAL_RESTORED'			=> '<strong>Portal wiederhergestellt</strong><br>&raquo; Sicherung vom %s',
+	'LOG_PORTAL_MODULE_ERROR'		=> '<strong>Fehler in einem Portal-Modul</strong><br>&raquo; %1$s<br>%2$s',
 	// Variable for Board3 Portal <=v2.3.0
 	'LOG_PORTAL_CONFIG'				=> '<strong>Portal-Einstellungen geändert</strong><br>&raquo; %s',
 ]);

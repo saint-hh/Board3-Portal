@@ -18,7 +18,7 @@
 	{% if loops.portal_feed_tabs|length > 1 %}
 		<nav class="portal-feed-tabs">
 			{% for tab in loops.portal_feed_tabs %}
-				<a href="{{ tab.U_TAB }}"{% if tab.S_SELECTED %} class="portal-active" aria-current="page"{% endif %}>{{ tab.TITLE }}</a>
+				<a href="{{ tab.U_TAB }}" data-portal-tab="{{ tab.NAME }}"{% if tab.S_SELECTED %} class="portal-active" aria-current="page"{% endif %}>{{ tab.TITLE }}{% if tab.S_UNREAD and S_REGISTERED_USER %}<strong class="portal-count" data-portal-unread hidden></strong>{% endif %}</a>
 			{% endfor %}
 		</nav>
 	{% endif %}

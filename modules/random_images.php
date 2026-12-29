@@ -146,6 +146,7 @@ class random_images extends module_base
 		$this->template->assign_block_vars('portal_random_images', [
 			'MODULE_ID'	=> $module_id,
 			'U_RELOAD'	=> $this->modules_helper->route('board3_portal_controller'),
+			'INTERVAL'	=> (int) $this->config['board3_random_images_interval_' . $module_id],
 		]);
 
 		$template_file = 'random_images_' . $type . '.html';
@@ -310,6 +311,7 @@ class random_images extends module_base
 			'vars'	=> [
 				'legend1'	=> 'ACP_PORTAL_RANDOM_IMAGES',
 				'board3_random_images_number_' . $module_id	=> ['lang' => 'PORTAL_RANDOM_IMAGES_NUMBER',	'validate' => 'int:1:20',	'type' => 'number:1:20',	'explain' => true],
+				'board3_random_images_interval_' . $module_id	=> ['lang' => 'PORTAL_RANDOM_IMAGES_INTERVAL',	'validate' => 'int:0:600',	'type' => 'number:0:600',	'explain' => true],
 				'board3_random_images_forum_' . $module_id	=> ['lang' => 'PORTAL_RANDOM_IMAGES_FORUM',	'validate' => 'string',	'type' => 'custom',	'explain' => true, 'method' => ['board3.portal.modules_helper', 'generate_forum_select'], 'submit' => ['board3.portal.modules_helper', 'store_selected_forums']],
 				'board3_random_images_exclude_' . $module_id	=> ['lang' => 'PORTAL_RANDOM_IMAGES_EXCLUDE',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true],
 			],
@@ -322,6 +324,7 @@ class random_images extends module_base
 	public function install($module_id)
 	{
 		$this->config->set('board3_random_images_number_' . $module_id, 1);
+		$this->config->set('board3_random_images_interval_' . $module_id, 0);
 		$this->config->set('board3_random_images_forum_' . $module_id, '');
 		$this->config->set('board3_random_images_exclude_' . $module_id, 0);
 		return true;
@@ -334,6 +337,7 @@ class random_images extends module_base
 	{
 		$del_config = [
 			'board3_random_images_number_' . $module_id,
+			'board3_random_images_interval_' . $module_id,
 			'board3_random_images_forum_' . $module_id,
 			'board3_random_images_exclude_' . $module_id,
 		];

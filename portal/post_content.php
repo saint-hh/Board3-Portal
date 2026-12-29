@@ -244,7 +244,7 @@ class post_content
 
 		if (utf8_strlen($text) > $length)
 		{
-			$text = rtrim(utf8_substr($text, 0, $length)) . '…';
+			$text = rtrim(utf8_substr($text, 0, $length), " \n\r\t\v\x00") . '…';
 		}
 
 		return utf8_htmlspecialchars($text);
@@ -274,7 +274,7 @@ class post_content
 		$text = preg_replace('#(<div class="codebox">)\s*<p>.*?</p>#is', '$1', $text);
 		$text = strip_tags(preg_replace('#<(?:br|/p|/div|/li|/dd|/dt|/h\d)\b[^>]*>#i', ' ', $text));
 
-		return trim(preg_replace('#\s+#u', ' ', html_entity_decode($text, ENT_QUOTES, 'UTF-8')));
+		return trim(preg_replace('#\s+#u', ' ', html_entity_decode($text, ENT_QUOTES, 'UTF-8')), " \n\r\t\v\x00");
 	}
 
 	/**

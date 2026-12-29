@@ -30,9 +30,16 @@ class v330 extends migration
 				],
 				$this->table_prefix . 'users' => [
 					'user_b3p_hide'			=> ['BOOL', 0],
-					// IDs of the forums that are not shown on the page with new posts.
-					// This has to be NULL, MySQL does not support defaults for text columns
-					'user_b3p_feed_hide'	=> ['TEXT', null],
+				],
+			],
+			'add_tables' => [
+				// Forums that are not shown on the page with new posts
+				$this->table_prefix . 'portal_feed_hide' => [
+					'COLUMNS' => [
+						'user_id'			=> ['ULINT', 0],
+						'forum_id'			=> ['UINT', 0],
+					],
+					'PRIMARY_KEY' => ['user_id', 'forum_id'],
 				],
 			],
 		];
@@ -49,8 +56,10 @@ class v330 extends migration
 				],
 				$this->table_prefix . 'users' => [
 					'user_b3p_hide',
-					'user_b3p_feed_hide',
 				],
+			],
+			'drop_tables' => [
+				$this->table_prefix . 'portal_feed_hide',
 			],
 		];
 	}
@@ -72,6 +81,8 @@ class v330 extends migration
 			['config.add', ['board3_mobile_menu', 1]],
 			['config.add', ['board3_mobile_nav', 0]],
 			['config.add', ['board3_mobile_post', 1]],
+			['config.add', ['board3_mobile_tablet', 1]],
+			['config.add', ['board3_mobile_unread', 1]],
 			['config.add', ['board3_resume', 1]],
 			['config.add', ['board3_viewer', 1]],
 

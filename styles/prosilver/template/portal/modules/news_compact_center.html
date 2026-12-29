@@ -12,10 +12,8 @@
 				{% endif %}
 				{{ definition.TITLE }}
 				{{ definition.C_BLOCK_H_R }}
-				<div class="post bg2 portal-no-margin">
-					<div class="inner">
-						<span><strong>{{ lang('NO_NEWS') }}</strong></span>
-					</div>
+				<div class="panel bg1 portal-no-margin">
+					<div class="inner portal-empty"><strong>{{ lang('NO_NEWS') }}</strong></div>
 				</div>
 				{{ definition.C_BLOCK_F_L }}{{ definition.C_BLOCK_F_R }}
 			{% else  %}
@@ -23,24 +21,24 @@
 			<a id="n_{{ definition.MODULE_ID }}"></a>
 			{{ definition.CC_BLOCK_H_L }}{% if definition.S_BLOCK_ICON %}
 			{% if definition.FA_ENABLED %}
-				<dt style="margin-top: -1px;">
+				<dt style="margin-top: -1px;"><div class="list-inner portal-block-title{% if not news.S_DISPLAY_NEWS_RVS %} portal-block-title-wide{% endif %}">
 					<i class="icon b3p-icon fa {{ definition.FA_ICON }}"
 						style="font-size: {{ definition.FA_SIZE }}px;"
 						aria-hidden="true">
 					</i>&nbsp;{{ definition.TITLE }}
-				</dt>
+				</div></dt>
 				{% if news.S_DISPLAY_NEWS_RVS %}
 					<dd class="posts responsive-portal-news">{{ lang('REPLIES') }}</dd>
 					<dd class="views responsive-portal-news">{{ lang('VIEWS') }}</dd>
 				{% endif %}
 			{% else %}
-				<dt style="margin-top: 0px;">
+				<dt style="margin-top: 0px;"><div class="list-inner portal-block-title{% if not news.S_DISPLAY_NEWS_RVS %} portal-block-title-wide{% endif %}">
 					<img src="{{ definition.IMAGE_SRC }}"
 						width="{{ definition.IMAGE_WIDTH }}"
 						height="{{ definition.IMAGE_HEIGHT }}"
 						alt=""
 					>&nbsp;{{ definition.TITLE }}
-				</dt>
+				</div></dt>
 				{% if news.S_DISPLAY_NEWS_RVS %}
 					<dd class="posts responsive-portal-news">{{ lang('REPLIES') }}</dd>
 					<dd class="views responsive-portal-news">{{ lang('VIEWS') }}</dd>
@@ -63,7 +61,7 @@
 										<a href="{{ news_row.U_VIEW_UNREAD }}" class="row-item-link"></a>
 									{% endif %}
 									<div class="list-inner">
-										<a href="{{ news_row.U_VIEW_COMMENTS }}" title="{{ news_row.TITLE }}" class="topictitle">{{ news_row.TITLE }}</a>
+										<a href="{{ news_row.S_UNREAD_INFO ? news_row.U_VIEW_UNREAD : news_row.U_VIEW_COMMENTS }}" title="{{ news_row.TITLE }}" class="topictitle">{{ news_row.TITLE }}</a>
 										{% if U_VIEW_UNREAD_POST and not S_IS_BOT %} &bull; <a href="{{ U_VIEW_UNREAD_POST }}">{{ lang('VIEW_UNREAD_POST') }}</a> &bull; {% endif %}
 										{% if news_row.pagination %}
 											<div class="pagination">
@@ -82,7 +80,7 @@
 										{% endif %}
 										{% if not S_IS_BOT %}
 											<div class="responsive-show" style="display: none;">
-												{{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ news_row.USERNAME_FULL_LAST }} &raquo; <a href="{{ news_row.U_LAST_COMMENTS }}" title="{{ lang('GOTO_LAST_POST') }}"> {{ news_row.LAST_POST_TIME }}</a>
+												{{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ news_row.USERNAME_FULL_LAST }} &raquo; <a href="{{ news_row.U_LAST_COMMENTS }}" title="{{ lang('GOTO_LAST_POST') }}"> <time datetime="{{ news_row.LAST_POST_TIME_RFC3339 }}">{{ news_row.LAST_POST_TIME }}</time></a>
 											</div>
 										{% else %}
 											<br>
@@ -104,7 +102,7 @@
 									<dd class="views" data-skip-responsive="true">{{ news_row.TOPIC_VIEWS }} <dfn>{{ lang('VIEWS') }}</dfn></dd>
 								{% endif %}
 								<dd class="lastpost"><span><dfn>{{ lang('LAST_POST') }}</dfn>{{ lang('POST_BY_AUTHOR') }} {{ news_row.USERNAME_FULL_LAST }} {% if not S_IS_BOT %}{% if news_row.S_UNREAD_INFO %}<a href="{{ news_row.U_VIEW_UNREAD }}" title="{{ lang('VIEW_NEWEST_POST') }}"><i class="icon fa-external-link-square fa-fw icon-red icon-md" aria-hidden="true"></i><span class="sr-only">{{ lang('VIEW_LATEST_POST') }}</span></a>{% else %}<a href="{{ news_row.U_LAST_COMMENTS }}" title="{{ lang('VIEW_LATEST_POST') }}"><i class="icon fa-external-link-square fa-fw icon-lightgray icon-md" aria-hidden="true"></i><span class="sr-only">{{ lang('VIEW_LATEST_POST') }}</span></a>{% endif %}<br>
-									{{ news_row.LAST_POST_TIME }}</span>{% endif %}
+									<time datetime="{{ news_row.LAST_POST_TIME_RFC3339 }}">{{ news_row.LAST_POST_TIME }}</time></span>{% endif %}
 								</dd>
 							</dl>
 						</li>

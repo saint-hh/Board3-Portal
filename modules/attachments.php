@@ -305,7 +305,6 @@ class attachments extends module_base
 					'REAL_FILENAME'		=> $row['real_filename'],
 					'PHYSICAL_FILENAME'	=> basename($row['physical_filename']),
 					'ATTACH_ID'			=> $row['attach_id'],
-					'POST_IDS'			=> (!empty($post_ids[$row['attach_id']])) ? $post_ids[$row['attach_id']] : '',
 					'POST_MSG_ID'		=> $row['post_msg_id'], // grab post ID to redirect to post
 					'U_FILE'			=> append_sid($this->phpbb_root_path . 'download/file.' . $this->php_ext, 'id=' . $row['attach_id']),
 					'U_TOPIC'			=> append_sid($this->phpbb_root_path . 'viewtopic.' . $this->php_ext, 'p='.$row['post_msg_id'].'#p'.$row['post_msg_id']),

@@ -128,7 +128,7 @@ class modules_helper
 		// Build options
 		$options = '<select id="' . $key . '" name="' . $key;
 		$options .= ($multiple) ? '[]" multiple="multiple">' : '">';
-		foreach ($select_ary as $id => $option)
+		foreach ($select_ary as $option)
 		{
 			$options .= '<option value="' . $option['value'] . '"' . ((in_array($option['value'], $selected_options)) ? ' selected' : '') . (!empty($option['disabled']) ? ' disabled="disabled" class="disabled-option"' : '') . '>' . $option['title'] . '</option>';
 		}
@@ -246,6 +246,33 @@ class modules_helper
 	}
 
 	/**
+	* Display whether attachments are shown and how many of them
+	*
+	* @param int	$value	Maximum number of attachments, -1 for all of them and 0 to hide them
+	* @param string	$key	Key of the setting
+	*
+	* @return string HTML code
+	*/
+	public function display_attachments($value, $key)
+	{
+		return h_radio($key, [1 => 'YES', 0 => 'NO'], $value ? 1 : 0, $key) .
+			' <label class="portal-attachments-limit">' . $this->user->lang('PORTAL_ATTACHMENTS_LIMIT') .
+			' <input type="number" name="' . $key . '_limit" value="' . max(0, (int) $value) . '" min="0" max="99"></label>';
+	}
+
+	/**
+	* Store whether attachments are shown and how many of them
+	*
+	* @param string $key Key of the setting
+	*/
+	public function store_attachments($key)
+	{
+		$limit = max(0, min(99, $this->request->variable($key . '_limit', 0)));
+
+		$this->config->set($key, $this->request->variable($key, 0) ? ($limit ?: -1) : 0);
+	}
+
+	/**
 	 * Display radio buttons for the layout on small screens
 	 *
 	 * @param int $value Selected value
@@ -301,7 +328,7 @@ class modules_helper
 	*/
 	public static function validate_icon($icon)
 	{
-		$icon = strtolower(trim($icon));
+		$icon = strtolower(trim($icon, " \n\r\t\v\x00"));
 		$icon = preg_replace('#^(?:fa )?(?:fa-)?(?=[a-z0-9])#', 'fa-', $icon);
 
 		return preg_match('#^fa-[a-z0-9]+(?:-[a-z0-9]+)*$#', $icon) ? $icon : '';
@@ -430,6 +457,7 @@ class modules_helper
 				'REPLIES'		=> $this->format_number($replies),
 				'REPLIES_LABEL'	=> $this->user->lang('PORTAL_REPLIES_LABEL', $replies),
 				'TIME'			=> $this->user->format_date($row['topic_time']),
+				'TIME_RFC3339'	=> gmdate(DATE_RFC3339, $row['topic_time']),
 				'TITLE'			=> character_limit($row['topic_title'], (int) $length),
 				'TOPIC_FOLDER'	=> $folder,
 				'FOLDER_ALT'	=> $this->user->lang($folder_alt),

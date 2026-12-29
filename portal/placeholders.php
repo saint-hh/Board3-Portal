@@ -259,6 +259,6 @@ class placeholders
 		$html = $this->template->assign_display($block);
 		$this->template->destroy_block_vars($block);
 
-		return trim($html);
+		return trim($html, " \n\r\t\v\x00");
 	}
 }

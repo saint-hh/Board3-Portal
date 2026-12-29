@@ -74,6 +74,6 @@ $lang = array_merge($lang, [
 	'PORTAL_NEWS_ICONS_EXP'					=> 'Nichts auswählen, um alle Themen anzuzeigen.<br>Wähle mehrere Symbole aus/ab, indem du beim Klicken die <samp>Strg</samp>-Taste drückst.',
 	'PORTAL_NEWS_THUMBS'					=> 'Vorschaubilder anzeigen',
 	'PORTAL_NEWS_THUMBS_EXP'				=> 'Zeigt das erste Bild des Beitrags (Dateianhang oder [img]) neben dem Text an. Nicht im kompakten Block-Stil.',
-	'PORTAL_NEWS_ATTACHMENTS'				=> 'Anzahl der Dateianhänge',
-	'PORTAL_NEWS_ATTACHMENTS_EXP'			=> 'So viele Dateianhänge werden höchstens unter einem Beitrag angezeigt. -1 bedeutet unbegrenzt, 0 blendet sie aus. Im Text eingefügte Anhänge sind nicht betroffen.',
+	'PORTAL_NEWS_ATTACHMENTS'				=> 'Dateianhänge anzeigen',
+	'PORTAL_NEWS_ATTACHMENTS_EXP'			=> 'Zeigt die Dateianhänge unter den Beiträgen an und höchstens so viele, wie im Feld angegeben. 0 bedeutet alle. Im Text eingefügte Anhänge sind nicht betroffen.',
 ]);

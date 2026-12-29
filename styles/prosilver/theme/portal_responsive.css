@@ -692,6 +692,19 @@
 * Compact layout: the columns are swiped in from the sides of the screen.
 * The colors are taken from the style by portal_modules.js.
 */
+/* tablets have more space for the board in landscape mode, too */
+.portal-tablet #portal-body.portal-all.portal-compact {
+	display: block;
+}
+
+.portal-tablet .portal-all.portal-compact > :is(#portal-left, #portal-right) {
+	display: none;
+}
+
+.portal-tablet.portal-swipe body {
+	touch-action: pan-y pinch-zoom;
+}
+
 @media (max-width: 1100px) {
 	/* the browser scrolls up and down, portal_modules.js takes care of left and right */
 	.portal-swipe body {

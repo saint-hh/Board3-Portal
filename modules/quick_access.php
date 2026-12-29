@@ -267,7 +267,7 @@ class quick_access extends module_base
 
 		foreach (self::TILES as $tile => $icon)
 		{
-			$html .= '<label class="portal-check"><input type="checkbox" class="radio" name="' . $key . '[]" value="' . $tile . '"' . (in_array($tile, $selected) ? ' checked="checked"' : '') . '> ' . $this->lang->lang($this->get_language_key($tile)) . '</label>';
+			$html .= '<label class="portal-check"><input type="checkbox" class="radio" name="' . $key . '[]" value="' . $tile . '"' . (in_array($tile, $selected) ? ' checked' : '') . '> ' . $this->lang->lang($this->get_language_key($tile)) . '</label>';
 		}
 
 		return $html;

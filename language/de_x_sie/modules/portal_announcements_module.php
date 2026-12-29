@@ -76,6 +76,6 @@ $lang = array_merge($lang, [
 	'PORTAL_ANNOUNCEMENTS_GLOBAL_EXP'		=> 'Bekanntmachungen, die nur für ein einzelnes Forum gelten, werden dann nicht angezeigt.',
 	'PORTAL_ANNOUNCEMENTS_THUMBS'			=> 'Vorschaubilder anzeigen',
 	'PORTAL_ANNOUNCEMENTS_THUMBS_EXP'		=> 'Zeigt das erste Bild des Beitrags (Dateianhang oder [img]) neben dem Text an. Nicht im kompakten Block-Stil.',
-	'PORTAL_ANNOUNCEMENTS_ATTACHMENTS'		=> 'Anzahl der Dateianhänge',
-	'PORTAL_ANNOUNCEMENTS_ATTACHMENTS_EXP'	=> 'So viele Dateianhänge werden höchstens unter einem Beitrag angezeigt. -1 bedeutet unbegrenzt, 0 blendet sie aus. Im Text eingefügte Anhänge sind nicht betroffen.',
+	'PORTAL_ANNOUNCEMENTS_ATTACHMENTS'		=> 'Dateianhänge anzeigen',
+	'PORTAL_ANNOUNCEMENTS_ATTACHMENTS_EXP'	=> 'Zeigt die Dateianhänge unter den Beiträgen an und höchstens so viele, wie im Feld angegeben. 0 bedeutet alle. Im Text eingefügte Anhänge sind nicht betroffen.',
 ]);

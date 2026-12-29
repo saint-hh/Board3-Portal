@@ -7,11 +7,14 @@
 {% elseif portal_count > 1 and (SCRIPT_NAME == 'viewforum' or SCRIPT_NAME == 'app') %}
 	{% set portal_parent = portal_links[portal_count - 2] %}
 {% endif %}
+{% set portal_title = SCRIPT_NAME == 'viewtopic' ? TOPIC_TITLE : (SCRIPT_NAME == 'viewforum' ? FORUM_NAME : '') %}
 <div class="portal-header{% if S_PORTAL_ROOT %} portal-header-large{% endif %}" id="portal-header" role="banner">
 {% if S_PORTAL_ROOT %}
 	<a class="portal-header-logo" href="{{ U_PORTAL }}" aria-label="{{ SITENAME }}"><span class="site_logo"></span><span class="portal-header-name">{{ SITENAME }}</span></a>
 {% elseif SCRIPT_NAME == 'posting' and U_VIEW_TOPIC and TOPIC_TITLE %}
 	<a class="portal-header-back" href="{{ U_VIEW_TOPIC }}"><i class="icon fa-angle-left fa-fw" aria-hidden="true"></i><span>{{ TOPIC_TITLE }}</span></a>
+{% elseif portal_title %}
+	<a class="portal-header-back" href="{{ portal_parent ? portal_parent.U_BREADCRUMB|default(portal_parent.U_VIEW_FORUM) : U_INDEX }}"><i class="icon fa-angle-left fa-fw" aria-hidden="true"></i><span class="portal-header-text"><small>{{ portal_parent ? portal_parent.BREADCRUMB_NAME|default(portal_parent.FORUM_NAME) : lang('INDEX') }}</small><strong>{{ portal_title }}</strong></span></a>
 {% elseif portal_parent %}
 	<a class="portal-header-back" href="{{ portal_parent.U_BREADCRUMB|default(portal_parent.U_VIEW_FORUM) }}"><i class="icon fa-angle-left fa-fw" aria-hidden="true"></i><span>{{ portal_parent.BREADCRUMB_NAME|default(portal_parent.FORUM_NAME) }}</span></a>
 {% else %}
@@ -34,6 +37,7 @@
 		original = document.querySelector('.headerbar .site_logo'),
 		link = document.querySelector('.navbar a'),
 		style = board && window.getComputedStyle(board),
+		title = header.querySelector('.portal-header-text > strong'),
 		rgb = style ? style.backgroundColor.match(/[\d.]+/g).map(Number) : [];
 
 	// The logo is made for the background of the header of the board
@@ -60,5 +64,12 @@
 	}
 	document.documentElement.classList.add('portal-nav');
 	document.documentElement.classList.toggle('portal-nav-large', header.classList.contains('portal-header-large'));
+
+	// The title of the page is not repeated if it is completely visible in the header
+	function checkTitle() {
+		document.documentElement.classList.toggle('portal-title-fits', !!title && title.scrollWidth <= title.clientWidth);
+	}
+	checkTitle();
+	window.addEventListener('resize', checkTitle);
 })();
 </script>

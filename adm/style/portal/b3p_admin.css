@@ -184,6 +184,47 @@ a:has(i.acp-icon):hover {
 	color: #bc2a4d;
 }
 
+.portal-module-unavailable {
+	color: #bc2a4d;
+	font-size: 11px;
+}
+
+/* export, import, backup and restore */
+.portal-tool {
+	margin: 0 0 8px;
+}
+
+.portal-tool > summary {
+	display: list-item;
+	padding: 9px 12px;
+	border: 1px solid #b5bac0;
+	border-radius: 4px;
+	background: #f3f3f3;
+	color: #115098;
+	font-size: 14px;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.portal-tool > summary:hover {
+	background: #e3f0f7;
+}
+
+.portal-tool > fieldset {
+	min-width: 0;
+	margin-top: 4px;
+}
+
+/* long names of modules must not make the page wider */
+.portal-tool select {
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+.portal-attachments-limit {
+	white-space: nowrap;
+}
+
 /* modules can be dragged, the arrows are still available */
 .portal-modules-overview tr[draggable="true"] {
 	cursor: grab;
@@ -294,8 +335,8 @@ a:has(i.acp-icon):hover {
 		background: none;
 		color: inherit;
 		font: inherit;
-		font-size: 13px;
-		text-transform: inherit;
+		font-size: 14px;
+		text-transform: none;
 		text-align: start;
 		cursor: pointer;
 	}
@@ -410,9 +451,8 @@ a:has(i.acp-icon):hover {
 		padding: 0;
 		border-top: 1px solid #6dacd2;
 		border-bottom: 1px solid #327aa5;
-		background: #70aed3 url("../../images/gradient2b.gif") bottom left repeat-x;
+		background: #70aed3;
 		color: #fff;
-		text-transform: uppercase;
 	}
 
 	.portal-settings > fieldset > legend + * {
@@ -565,6 +605,11 @@ a:has(i.acp-icon):hover {
 		padding-inline-end: 112px;
 		overflow-wrap: anywhere;
 		hyphens: auto;
+	}
+
+	.portal-attachments-limit {
+		display: inline-block;
+		margin-top: 4px;
 	}
 
 	.portal-settings #format-buttons {

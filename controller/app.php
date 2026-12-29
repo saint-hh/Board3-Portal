@@ -101,7 +101,7 @@ class app
 	*/
 	protected function get_short_name($name)
 	{
-		$name = trim($name);
+		$name = trim($name, " \n\r\t\v\x00");
 		if (utf8_strlen($name) <= self::SHORT_NAME_LENGTH)
 		{
 			return $name;

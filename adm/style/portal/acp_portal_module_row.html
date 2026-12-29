@@ -1,7 +1,7 @@
 {# One module in the overview, all columns share it. S_COLUMNS: the module can be moved to other columns #}
 <tr class="{% if not module.MODULE_ENABLED %}row3{% elseif module.S_ROW_COUNT is even %}row1{% else %}row2{% endif %}{% if module.S_HIDDEN %} portal-module-hidden{% endif %}" data-module-id="{{ module.MODULE_ID }}" data-columns="{{ module.COLUMNS }}">
 	<td class="portal-module-row">
-		<span class="portal-module-name">{{ module.MODULE_IMAGE }} {{ module.MODULE_NAME }}</span>
+		<span class="portal-module-name">{{ module.MODULE_IMAGE }} {{ module.MODULE_NAME }}{% if module.S_UNAVAILABLE %} <em class="portal-module-unavailable">{{ lang('PORTAL_MODULE_UNAVAILABLE') }}</em>{% endif %}</span>
 		<div class="portal-module-actions{% if S_COLUMNS %} portal-module-actions-columns{% endif %}">
 			<span class="portal-action-up"{% if not module.S_FIRST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_UP_DISABLED }}</span>
 			<span class="portal-action-up"{% if module.S_FIRST_ROW %} style="display: none;"{% endif %}><a href="{{ module.U_MOVE_UP }}" data-ajax="b3p_move_module_up">{{ ICON_MOVE_UP }}</a></span>
@@ -15,7 +15,7 @@
 			{% endif %}
 			<span class="portal-action-down"{% if not module.S_LAST_ROW %} style="display: none;"{% endif %}>{{ ICON_MOVE_DOWN_DISABLED }}</span>
 			<span class="portal-action-down"{% if module.S_LAST_ROW %} style="display: none;"{% endif %}><a href="{{ module.U_MOVE_DOWN }}" data-ajax="b3p_move_module_down">{{ ICON_MOVE_DOWN }}</a></span>
-			<span class="portal-action-edit"><a href="{{ module.U_EDIT }}">{{ ICON_EDIT }}</a></span>
+			{% if module.U_EDIT %}<span class="portal-action-edit"><a href="{{ module.U_EDIT }}">{{ ICON_EDIT }}</a></span>{% endif %}
 			{% set toggle_title = lang(module.S_HIDDEN ? (S_MOBILE_VIEW ? 'PORTAL_SHOW_MOBILE' : 'PORTAL_SHOW_DESKTOP') : (S_MOBILE_VIEW ? 'PORTAL_HIDE_MOBILE' : 'PORTAL_HIDE_DESKTOP')) %}
 			<span class="portal-action-toggle"><a href="{{ module.U_TOGGLE }}" data-ajax="b3p_reload" title="{{ toggle_title }}" aria-label="{{ toggle_title }}"><i class="icon acp-icon portal-acp-icon {{ module.S_HIDDEN ? 'fa-eye-slash' : 'fa-eye' }} fa-fw" aria-hidden="true"></i></a></span>
 			{% if module.U_DELETE %}<span class="portal-action-delete"><a href="{{ module.U_DELETE }}" data-ajax="b3p_delete_module">{{ ICON_DELETE }}</a></span>{% endif %}

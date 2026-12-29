@@ -59,6 +59,12 @@ class manager
 	/** @var string class of acp module */
 	protected $acp_class;
 
+	/** @var \phpbb\config\config */
+	protected $config;
+
+	/** @var guard */
+	protected $guard;
+
 	/**
 	* Constructor for modules manager
 	*
@@ -72,6 +78,8 @@ class manager
 	* @param request_interface			$request				phpBB request
 	* @param user 						$user					phpBB user
 	* @param \phpbb\language\language	$language				Language
+	* @param \phpbb\config\config		$config					phpBB config
+	* @param guard						$guard					Handles errors of modules
 	*/
 	public function __construct(
 		service $cache,
@@ -84,6 +92,8 @@ class manager
 		request_interface $request,
 		user $user,
 		$language,
+		$config,
+		guard $guard,
 	)
 	{
 		$this->cache				= $cache;
@@ -96,6 +106,8 @@ class manager
 		$this->request				= $request;
 		$this->user					= $user;
 		$this->language				= $language;
+		$this->config				= $config;
+		$this->guard				= $guard;
 	}
 
 	/**
@@ -355,11 +367,22 @@ class manager
 		{
 			$module_classname = $this->request->variable('module_classname', '');
 
-			$this->get_module($module_data['module_classname']);
+			// It must be possible to delete modules that are not available anymore or that do not work
+			$module = $this->portal_helper->get_module($module_data['module_classname']);
 
 			if (confirm_box(true))
 			{
-				$this->module->uninstall($module_data['module_id'], $this->db);
+				if ($module instanceof module_interface)
+				{
+					$this->guard->run(function () use ($module, $module_data) {
+						return $module->uninstall($module_data['module_id'], $this->db);
+					}, $module_data['module_classname']);
+				}
+
+				if (!$module instanceof module_interface || $this->guard->get_error() !== '')
+				{
+					$this->delete_settings((int) $module_data['module_id']);
+				}
 
 				$sql = 'DELETE FROM ' . PORTAL_MODULES_TABLE . '
 					WHERE module_id = ' . (int) $module_id;
@@ -384,9 +407,11 @@ class manager
 			}
 			else
 			{
-				if ($this->module->get_language())
+				if ($module instanceof module_interface)
 				{
-					$this->controller_helper->load_module_language($this->module);
+					$this->guard->run(function () use ($module) {
+						$this->controller_helper->load_module_language($module);
+					}, $module_data['module_classname']);
 				}
 				$confirm_text = $this->language->lang($module_data['module_name']) ? sprintf($this->language->lang('DELETE_MODULE_CONFIRM'), $this->language->lang($module_data['module_name'])) : sprintf($this->language->lang('DELETE_MODULE_CONFIRM'), utf8_normalize_nfc($module_data['module_name']));
 				confirm_box(false, $confirm_text, build_hidden_fields([
@@ -400,6 +425,33 @@ class manager
 		}
 
 		$this->cache->destroy('sql', PORTAL_MODULES_TABLE);
+	}
+
+	/**
+	 * Delete the settings of a module that is not able to do this itself.
+	 * Their names end with the module ID, e.g. board3_news_length_13
+	 *
+	 * @param int $module_id Module ID
+	 */
+	protected function delete_settings($module_id)
+	{
+		$pattern = '/^board3_[a-z0-9_]+_' . $module_id . '(?:_[a-z_]+)?$/';
+
+		foreach ($this->config as $name => $value)
+		{
+			if (preg_match($pattern, $name))
+			{
+				$this->config->delete($name);
+			}
+		}
+
+		$names = preg_grep($pattern, array_keys(obtain_portal_config()));
+		if ($names)
+		{
+			$sql = 'DELETE FROM ' . PORTAL_CONFIG_TABLE . '
+				WHERE ' . $this->db->sql_in_set('config_name', $names);
+			$this->db->sql_query($sql);
+		}
 	}
 
 	/**

@@ -40,6 +40,8 @@ class backup
 		'board3_mobile_menu'		=> [0, 1],
 		'board3_mobile_nav'			=> [0, 1],
 		'board3_mobile_post'		=> [0, 1],
+		'board3_mobile_tablet'		=> [0, 1],
+		'board3_mobile_unread'		=> [0, 1],
 		'board3_resume'				=> [0, 1],
 		'board3_right_column'		=> [0, 1],
 		'board3_right_column_width'	=> [150, 400],

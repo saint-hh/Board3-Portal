@@ -11,10 +11,8 @@
 	{% if news.MODULE_ID eq definition.MODULE_ID %}
 	{% for news_row in news.news_row %}
 		{% if news_row.S_NO_TOPICS  %}
-			<div class="post b3p-post bg2">
-				<div class="inner">
-					<span><strong>{{ lang('NO_NEWS') }}</strong></span>
-				</div>
+			<div class="panel bg1 portal-no-margin">
+				<div class="inner portal-empty"><strong>{{ lang('NO_NEWS') }}</strong></div>
 			</div>
 		{% else %}
 			<div class="post b3p-post {% if news_row.S_ROW_COUNT is odd %}bg1{% else %}bg2{% endif %}">

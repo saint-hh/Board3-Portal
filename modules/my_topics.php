@@ -154,6 +154,7 @@ class my_topics extends module_base
 			$this->template->assign_block_vars('portal_my_topics.topic', array_merge($topic_vars[$key], [
 				'AUTHOR'		=> get_username_string('full', $row['topic_last_poster_id'], $row['topic_last_poster_name'], $row['topic_last_poster_colour']),
 				'TIME'			=> $this->user->format_date($row['topic_last_post_time']),
+				'TIME_RFC3339'	=> gmdate(DATE_RFC3339, $row['topic_last_post_time']),
 				'U_TOPIC'		=> $url,
 				'U_TOPIC_NEW'	=> $topic_vars[$key]['S_UNREAD'] ? $url . '&amp;view=unread#unread' : $url . '&amp;p=' . (int) $row['topic_last_post_id'] . '#p' . (int) $row['topic_last_post_id'],
 			]));

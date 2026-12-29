@@ -98,6 +98,9 @@ class main
 	/** @var \phpbb\request\request_interface */
 	protected $request;
 
+	/** @var \board3\portal\portal\modules\guard */
+	protected $guard;
+
 	/**
 	* Constructor
 	* NOTE: The parameters of this method must match in order and type with
@@ -115,6 +118,7 @@ class main
 	* @param string $modules_table Board3 modules table
 	* @param \phpbb\event\dispatcher_interface $dispatcher phpBB event dispatcher
 	* @param \phpbb\request\request_interface $request phpBB request
+	* @param \board3\portal\portal\modules\guard $guard Handles errors of modules
 	*/
 	public function __construct(
 		$portal_columns,
@@ -129,7 +133,8 @@ class main
 		$config_table,
 		$modules_table,
 		$dispatcher,
-		$request
+		$request,
+		$guard
 	)
 	{
 		global $portal_root_path;
@@ -145,6 +150,7 @@ class main
 		$this->php_ext				= $php_ext;
 		$this->dispatcher			= $dispatcher;
 		$this->request				= $request;
+		$this->guard				= $guard;
 
 		$this->includes_path		= $phpbb_root_path . 'ext/board3/portal/includes/';
 		$this->root_path			= $phpbb_root_path . 'ext/board3/portal/';
@@ -185,6 +191,7 @@ class main
 		}
 
 		$this->controller_helper->run_initial_tasks();
+		$this->controller_helper->report_broken_modules($this->guard);
 
 		// Set portal active
 		$this->portal_active = true;
@@ -248,12 +255,23 @@ class main
 
 			$row = ($portal_all && $this->config['board3_mobile_menu']) ? $this->move_to_mobile_side($row) : $row;
 
-			// Load module language file
-			$this->controller_helper->load_module_language($module);
+			// The portal is shown without a module if there is an error in its code or template
+			$is_shown = $this->guard->run(function () use ($row, $module) {
+				$this->controller_helper->load_module_language($module);
 
-			$template_module = $this->get_module_template($row, $module);
+				$template_module = $this->get_module_template($row, $module);
+				if (empty($template_module))
+				{
+					return false;
+				}
 
-			if (empty($template_module))
+				// Custom Blocks that have been defined in the ACP will return an array instead of just the name of the template file
+				$this->controller_helper->assign_module_vars($row, $template_module, $this->guard);
+
+				return true;
+			}, $row['module_classname']);
+
+			if (!$is_shown)
 			{
 				continue;
 			}
@@ -263,13 +281,8 @@ class main
 			++$this->module_count[$column];
 			$desktop_columns[$column] = !empty($desktop_columns[$column]) || !$this->controller_helper->is_mobile_only($row);
 
-			// Custom Blocks that have been defined in the ACP will return an array instead of just the name of the template file
-			$this->controller_helper->assign_module_vars($row, $template_module);
-
 			// Check if we need to show the online list
 			$display_online = $this->controller_helper->check_online_list($row['module_classname'], $display_online);
-
-			unset($template_module);
 		}
 
 		// Redirect to index if there are currently no active modules

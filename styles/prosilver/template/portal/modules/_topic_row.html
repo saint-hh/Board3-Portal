@@ -3,7 +3,7 @@
 	<dl class="row-item {{ topic.TOPIC_FOLDER }}">
 		<dt title="{{ topic.FOLDER_ALT }}">
 			<div class="list-inner">
-				<a href="{{ topic.U_TOPIC_NEW ?: topic.U_TOPIC }}" class="topictitle" title="{{ topic.FULL_TITLE }}">{{ topic.TITLE }}</a>
+				<a href="{{ topic.U_TOPIC_NEW ?: (topic.S_UNREAD ? topic.U_TOPIC ~ '&amp;view=unread#unread' : topic.U_TOPIC) }}" class="topictitle" title="{{ topic.FULL_TITLE }}">{{ topic.TITLE }}</a>
 				{% if topic.PAGES %}
 					<div class="pagination">
 						<span><i class="icon fa-clone fa-fw" aria-hidden="true"></i></span>
@@ -18,7 +18,7 @@
 						</ul>
 					</div>
 				{% endif %}
-				<span class="portal-topic-details">{{ topic.AUTHOR }} &raquo; {{ topic.TIME }}<span class="portal-topic-forum"> &bull; {{ topic.FORUM_NAME }}</span></span>
+				<span class="portal-topic-details">{{ topic.AUTHOR }} &raquo; <time datetime="{{ topic.TIME_RFC3339 }}">{{ topic.TIME }}</time><span class="portal-topic-forum"> &bull; {{ topic.FORUM_NAME }}</span></span>
 			</div>
 		</dt>
 		{% if figure %}

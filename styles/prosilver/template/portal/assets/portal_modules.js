@@ -22,9 +22,16 @@ var STORAGE_KEY = 'board3_portal_collapsed',
 	SCREEN_EDGE = 24,
 	// Panels start at the top again after 30 minutes
 	TAB_KEY = 'board3_portal_recent_tab',
+	RELOAD_LINK = '.portal-reload-link',
 	POSITION_TIME = 1800000,
 	RESTORE_TIME = 3000,
 	MIN_SCROLLBAR = 30,
+	// Columns are only opened again right after the page has been loaded again
+	REOPEN_KEY = 'board3_portal_reopen',
+	REOPEN_TIME = 20000,
+	// Time in which images change the height of a module (milliseconds)
+	KEEP_TIME = 3000,
+	MIN_INTERVAL = 3,
 	SWIPE_START = 10,
 	// Some pages of phpBB are a few pixels too wide
 	PAGE_TOLERANCE = 10,
@@ -44,6 +51,13 @@ function each(parent, selector, callback) {
 
 function matches(query) {
 	return !!window.matchMedia && window.matchMedia(query).matches;
+}
+
+/**
+ * Tablets do not have columns on the pages of the board, no matter how they are held
+ */
+function isTablet() {
+	return document.documentElement.classList.contains('portal-tablet');
 }
 
 function hasReducedMotion() {
@@ -194,6 +208,62 @@ function contentLoaded(element) {
 }
 
 /**
+ * The button to load a module again stays below the finger, no matter how high the new content is
+ *
+ * @param {HTMLElement} module Module
+ * @param {HTMLElement} button Button of the new content
+ * @param {number} top Position of the old button on the screen
+ */
+function keepPosition(module, button, top) {
+	var content = button.previousElementSibling,
+		panel = module.closest('.portal-panel-content'),
+		observer = null,
+		events = ['touchstart', 'pointerdown', 'wheel', 'keydown'];
+
+	function getDistance() {
+		return Math.round(button.getBoundingClientRect().top - top);
+	}
+
+	function update() {
+		var distance = getDistance();
+
+		if (Math.abs(distance) < 2) {
+			return;
+		}
+		(panel || window).scrollBy({left: 0, top: distance, behavior: 'instant'});
+		// There is nothing left to scroll, keep the space of the old content instead
+		distance = getDistance();
+		if (distance < -1 && content) {
+			content.style.minHeight = content.offsetHeight - distance + 'px';
+		} else if (distance > 1) {
+			module.style.marginBottom = parseFloat(window.getComputedStyle(module).marginBottom) + distance + 'px';
+			(panel || window).scrollBy({left: 0, top: distance, behavior: 'instant'});
+		}
+	}
+
+	function stop() {
+		if (observer) {
+			observer.disconnect();
+			observer = null;
+		}
+		events.forEach(function(name) {
+			document.removeEventListener(name, stop, true);
+		});
+	}
+
+	module.style.marginBottom = '';
+	update();
+	if (window.ResizeObserver) {
+		observer = new ResizeObserver(update);
+		observer.observe(module);
+	}
+	events.forEach(function(name) {
+		document.addEventListener(name, stop, true);
+	});
+	window.setTimeout(stop, KEEP_TIME);
+}
+
+/**
  * Replace the content of a module without loading the page again
  *
  * @param {HTMLElement} module Module
@@ -207,6 +277,9 @@ function updateModule(module, url, focus, formData, fallback) {
 
 	module.classList.add('portal-loading');
 	return loadModule(url, id, formData).then(function(newModule) {
+		var button = focus === RELOAD_LINK && module.querySelector(focus),
+			top = button && button.getBoundingClientRect().top;
+
 		module.innerHTML = newModule.innerHTML;
 		module.classList.remove('portal-loading');
 		initCollapse(module);
@@ -214,6 +287,7 @@ function updateModule(module, url, focus, formData, fallback) {
 		each(module, '.portal-carousel', initCarousel);
 		each(module, '.portal-recent', initTabs);
 		each(module, IMAGES, initImage);
+		each(module, '[data-portal-interval]', initRandomImages);
 
 		// Do not lose the position of keyboard users
 		var target = focus && module.querySelector(focus);
@@ -222,6 +296,9 @@ function updateModule(module, url, focus, formData, fallback) {
 			module.setAttribute('tabindex', '-1');
 		}
 		target.focus({preventScroll: true});
+		if (button && target !== module) {
+			keepPosition(module, target, top);
+		}
 		contentLoaded(module);
 	}).catch(function(error) {
 		module.classList.remove('portal-loading');
@@ -337,7 +414,7 @@ function handleClick(event) {
 		};
 	} else if (link.classList.contains('portal-reload-link')) {
 		action = function() {
-			load('.portal-reload-link');
+			load(RELOAD_LINK);
 		};
 	} else if (link.closest('.portal-poll-subtext') && /[?&]polls=/.test(link.search)) {
 		action = function() {
@@ -580,8 +657,115 @@ function initLanguageSelect(form) {
 		if (form.elements.portal_language_hash) {
 			url.searchParams.set('portal_language_hash', form.elements.portal_language_hash.value);
 		}
+		rememberPage();
 		window.location.href = url.href;
 	});
+}
+
+/**
+ * Change the style as soon as it has been selected
+ */
+function handleChange(event) {
+	if (event.target.matches('.portal-stylechanger-select') && !event.target.hasAttribute('onchange')) {
+		rememberPage();
+		window.location.href = event.target.value;
+	}
+}
+
+/**
+ * Show new images after a while. The height never changes, therefore nothing moves while reading.
+ */
+function initRandomImages(container) {
+	var module = container.closest('.portal-module'),
+		link = module.querySelector(RELOAD_LINK),
+		time = Math.max(MIN_INTERVAL, parseInt(container.getAttribute('data-portal-interval'), 10)) * 1000,
+		isTouched = false;
+
+	if (!link || !window.fetch || hasReducedMotion()) {
+		return;
+	}
+
+	function isVisible() {
+		var box = container.getBoundingClientRect();
+
+		return document.visibilityState === 'visible' && !!container.offsetParent && box.height > 0 && box.bottom > 0 && box.top < window.innerHeight;
+	}
+
+	function isPaused() {
+		var dialog = document.querySelector('dialog[open]');
+
+		return isTouched || !isVisible() || module.classList.contains('portal-loading') || (matches('(hover: hover)') && module.matches(':hover')) || !!module.querySelector(':focus-visible') || !!module.querySelector('.portal-collapsed, .portal-collapsing') ||
+			(dialog && !dialog.contains(module));
+	}
+
+	/**
+	 * Keep the space that is needed for most images
+	 */
+	function setHeight() {
+		var limit, height;
+
+		if (container.children.length > 1) {
+			container.style.minHeight = container.offsetHeight + 'px';
+			return;
+		}
+		limit = parseFloat(window.getComputedStyle(container.firstElementChild).maxHeight) || container.offsetWidth * 0.75;
+		height = Math.round(Math.min(limit, container.offsetWidth * 0.75, module.closest('.portal-panel') ? window.innerHeight * 0.55 : 180));
+		container.style.height = height + 'px';
+		container.style.setProperty('--portal-image-limit', height + 'px');
+	}
+
+	function loadImages(images) {
+		return Promise.all(Array.prototype.map.call(images, function(image) {
+			return new Promise(function(resolve) {
+				var copy = new Image();
+				copy.onload = copy.onerror = resolve;
+				copy.src = image.src;
+			});
+		}));
+	}
+
+	function next() {
+		if (!document.contains(container)) {
+			return;
+		}
+		if (isPaused()) {
+			window.setTimeout(next, 1000);
+			return;
+		}
+		loadModule(link.href, module.getAttribute('data-module-id')).then(function(newModule) {
+			var images = newModule.querySelector('.portal-random-images');
+
+			return loadImages(images.querySelectorAll('img')).then(function() {
+				if (isPaused() || !document.contains(container)) {
+					return;
+				}
+				setHeight();
+				container.innerHTML = images.innerHTML;
+				each(container, 'img', initImage);
+				if (container.animate) {
+					container.animate([{opacity: 0}, {opacity: 1}], {duration: 400});
+				}
+				contentLoaded(container);
+			});
+		}).then(function() {
+			window.setTimeout(next, time);
+		}, function() {
+			// E.g. there is no connection, do not try it again
+		});
+	}
+
+	module.addEventListener('touchstart', function() {
+		isTouched = true;
+	}, {passive: true});
+	['touchend', 'touchcancel'].forEach(function(name) {
+		module.addEventListener(name, function() {
+			isTouched = false;
+		}, {passive: true});
+	});
+	if (isVisible() && container.firstElementChild) {
+		setHeight();
+	}
+	window.setTimeout(next, time);
 }
 
 /**
@@ -1158,6 +1342,10 @@ function initPanels() {
 		modules = [],
 		lastScroll = window.pageYOffset;
 
+	// The columns are for phones and tablets only, the window of a computer might be small as well
+	if (portalBody.classList.contains('portal-mobile-only') && !window.navigator.maxTouchPoints) {
+		return;
+	}
 	if (!portalBody.classList.contains('portal-compact') || !document.createElement('dialog').showModal || !window.matchMedia) {
 		return;
 	}
@@ -1169,7 +1357,7 @@ function initPanels() {
 		var list = module.classList,
 			isRight = column.id === 'portal-right';
 
-		if (!matches(TABLET)) {
+		if (!matches(TABLET) && (isPortal || !isTablet())) {
 			// Only the right column is missing if there is not enough space for both of them next to the content of the board
 			return !isPortal && isRight && matches(SMALL_DESKTOP) && portalBody.classList.contains('portal-has-left') &&
 				!portalBody.classList.contains('portal-left-mobile') && !portalBody.classList.contains('portal-mobile-only') &&
@@ -1275,19 +1463,46 @@ function initPanels() {
 }
 
 /**
+ * The page is loaded again because of a setting. It should look like it has been before.
+ */
+function rememberPage() {
+	var open = panels.filter(function(panel) {
+		return panel.dialog.open;
+	})[0];
+
+	try {
+		window.sessionStorage.setItem(REOPEN_KEY, JSON.stringify({side: open ? open.side : '', top: window.pageYOffset, time: Date.now()}));
+	} catch (e) {
+		// The page starts at the top
+	}
+}
+
+/**
  * Open the panel again that was open when the page was left. This is only necessary if the browser loads the page again.
  */
 function reopenPanel() {
-	var entry = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0];
+	var entry = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType('navigation')[0],
+		page = null,
+		side = '';
 
-	if (entry && entry.type === 'back_forward') {
-		panels.forEach(function(panel) {
-			if (!panel.tab.hidden && window.history.state && window.history.state.portalPanel === panel.side) {
-				panel.setProgress(1);
-				panel.show();
-			}
-		});
+	try {
+		page = JSON.parse(window.sessionStorage.getItem(REOPEN_KEY));
+		window.sessionStorage.removeItem(REOPEN_KEY);
+	} catch (e) {
+		// There is nothing to open
 	}
+	if (page && Date.now() - page.time < REOPEN_TIME) {
+		side = page.side;
+		window.scrollTo(0, page.top);
+	} else if (entry && (entry.type === 'back_forward' || entry.type === 'reload') && window.history.state) {
+		side = window.history.state.portalPanel;
+	}
+	panels.forEach(function(panel) {
+		if (!panel.tab.hidden && panel.side === side) {
+			panel.setProgress(1);
+			panel.show();
+		}
+	});
 }
 
 setColors();
@@ -1298,6 +1513,8 @@ each(document, '.portal-recent', initTabs);
 each(document, IMAGES, initImage);
 each(document, '.portal-language-select', initLanguageSelect);
 reopenPanel();
+each(document, '[data-portal-interval]', initRandomImages);
+document.addEventListener('change', handleChange);
 document.addEventListener('click', handleClick);
 document.addEventListener('submit', handleSubmit);
 

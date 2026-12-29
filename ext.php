@@ -57,50 +57,6 @@ class ext extends \phpbb\extension\base
 	}
 
 	/**
-	* Enable the extension, this repairs the database of boards with a previous beta
-	*
-	* @param mixed $old_state State of the previous step
-	*
-	* @return mixed State of this step
-	*/
-	public function enable_step($old_state)
-	{
-		if ($old_state === false)
-		{
-			$this->repair_users_table();
-		}
-
-		return parent::enable_step($old_state);
-	}
-
-	/**
-	* The betas 3.3.0-b10 to 3.3.0-b16 have added a column without a default value to the users table.
-	* MySQL and MariaDB refuse to add new users because of this, so nobody was able to register.
-	*/
-	private function repair_users_table()
-	{
-		$db = $this->container->get('dbal.conn');
-
-		if (!in_array($db->get_sql_layer(), ['mysqli', 'mysql_41', 'mysql4'], true))
-		{
-			return;
-		}
-
-		$users_table = $this->container->getParameter('tables.users');
-
-		$sql = 'SHOW COLUMNS FROM ' . $users_table . "
-			LIKE 'user_b3p_feed_hide'";
-		$result = $db->sql_query($sql);
-		$column = $db->sql_fetchrow($result);
-		$db->sql_freeresult($result);
-
-		if ($column && $column['Null'] === 'NO')
-		{
-			$this->container->get('dbal.tools')->sql_column_change($users_table, 'user_b3p_feed_hide', ['TEXT', null]);
-		}
-	}
-
-	/**
 	* Delete the data of the extension, this includes the backup that is kept after restoring the portal
 	*
 	* @param mixed $old_state State of the previous step
